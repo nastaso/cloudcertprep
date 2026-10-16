@@ -193,7 +193,7 @@ const certs = parseCertRegistry()
 const providers = Array.from(new Set(certs.map(c => c.provider)))
 
 // Committed freshness ledger, read once. Cert + domain landing <lastmod> values
-// below come from here (falling back to `today` at render if a cert is missing).
+// below come from here (omitted from the sitemap if a cert is missing).
 const bankLedger = readLedger()
 
 // Distinct providers that have at least one *active* cert. Mirrors the
@@ -209,12 +209,31 @@ const isSingleProvider = activeProviders.length <= 1
 // /reset-password are noindex. /stats is temporarily noindex (community sample
 // too small to publish yet), so it is excluded from the sitemap until re-enabled.
 // Most recent commit date (YYYY-MM-DD) across the given repo-relative source
-// paths, or null if git history is unavailable (e.g. a shallow CI clone), so
-// the caller falls back to the build date. Gives each route a real
-// content-change <lastmod> instead of bumping every URL to the build date on
-// each deploy (which trains crawlers to ignore the field). (technical-SEO audit)
+// paths, or null if git history is unavailable, so the route ships with no
+// <lastmod> at all. Gives each route a real content-change <lastmod> instead of
+// bumping every URL to the build date on each deploy (which trains crawlers to
+// ignore the field). (technical-SEO audit)
+// A shallow clone counts as unavailable: Cloudflare Pages builds from one, and
+// there `git log -1 -- <path>` answers with the HEAD commit for every path, so
+// a test-only merge used to stamp /, /about, /privacy, /terms and /contribute
+// as changed that day (live sitemap, 2026-10-16). Google uses <lastmod> only
+// "if it's consistently and verifiably accurate"
+// (https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap).
 const REPO_ROOT = resolve(__dirname, '..')
+function isShallowClone() {
+  try {
+    return execSync('git rev-parse --is-shallow-repository', {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim() === 'true'
+  } catch {
+    return true
+  }
+}
+const SHALLOW = isShallowClone()
 function gitLastmod(...relPaths) {
+  if (SHALLOW) return null
   try {
     let latest = ''
     for (const rel of relPaths) {
@@ -306,11 +325,10 @@ const ROUTES = [
   ...DOMAIN_LANDING_ROUTES,
 ]
 
-const today = new Date().toISOString().slice(0, 10)
-
 // --- Blog routes (the /blog index + one URL per non-draft post) ---------
 // Post <lastmod> comes from the post's own frontmatter (`updated ?? date`),
-// NOT the build timestamp (R4.18). The /blog index uses the build date.
+// NOT the build timestamp (R4.18). The /blog index takes the newest post's
+// date: it only changes when a post is published or updated.
 const BLOG_DIR = resolve(__dirname, '../src/content/blog')
 
 function parseBlogFrontmatter(raw) {
@@ -342,11 +360,12 @@ try {
     path: `/blog/${p.slug}`,
     changefreq: 'monthly',
     priority: '0.6',
-    lastmod: (p.updated ?? p.date ?? today).slice(0, 10),
+    lastmod: (p.updated ?? p.date)?.slice(0, 10),
     image: '/og/og-blog.png',
   }))
   if (blogRoutes.length > 0) {
-    ROUTES.push({ path: '/blog', changefreq: 'weekly', priority: '0.7' })
+    const newestPost = blogRoutes.map(r => r.lastmod).filter(Boolean).sort().at(-1)
+    ROUTES.push({ path: '/blog', changefreq: 'weekly', priority: '0.7', lastmod: newestPost })
     ROUTES.push(...blogRoutes)
   }
 } catch {
@@ -356,8 +375,8 @@ try {
 const urls = ROUTES.map(
   ({ path, changefreq, priority, lastmod, image }) =>
     `  <url>
-    <loc>${SITE_URL}${path}</loc>
-    <lastmod>${lastmod ?? today}</lastmod>
+    <loc>${SITE_URL}${path}</loc>${lastmod ? `
+    <lastmod>${lastmod}</lastmod>` : ''}
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>${image ? `
     <image:image>
@@ -373,7 +392,8 @@ ${urls}
 `
 
 writeFileSync(OUTPUT_PATH, xml)
-console.log(`✓ sitemap.xml regenerated with lastmod=${today} (${ROUTES.length} routes, ${certs.length} certs)`)
+const withLastmod = ROUTES.filter(r => r.lastmod).length
+console.log(`✓ sitemap.xml regenerated (${ROUTES.length} routes, ${withLastmod} with a real <lastmod>${SHALLOW ? ', shallow clone: git dates omitted' : ''}, ${certs.length} certs)`)
 
 // --- Emit src/lib/generated/question-counts.ts ---
 mkdirSync(GENERATED_DIR, { recursive: true })
