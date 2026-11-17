@@ -27,6 +27,15 @@ async function emulateGoogleTranslate(page: import('@playwright/test').Page): Pr
 }
 
 /**
+ * Wait until the Astro island that holds `inner` has hydrated (Astro drops the
+ * `ssr` attribute then). Mutating the DOM before hydration makes React report a
+ * hydration mismatch (#418) instead of exercising the post-hydration update.
+ */
+async function waitForIslandHydration(page: import('@playwright/test').Page, inner: string): Promise<void> {
+  await expect(page.locator(`astro-island:has(${inner})`).first()).not.toHaveAttribute('ssr', { timeout: 15000 })
+}
+
+/**
  * PR-2: localStorage crash safety + stuck dashboard error state.
  * Runs in CI with the seeded-session fixture (no real backend / Turnstile).
  * Source: EDGE-CASE-FINDINGS-2026-06-28.md, surfaces 3 + 7.
@@ -44,6 +53,7 @@ test('footer theme toggle survives Google Translate DOM changes', async ({ page 
 
   const toggle = page.getByRole('button', { name: 'Switch to dark mode' })
   await expect(toggle).toBeVisible({ timeout: 15000 })
+  await waitForIslandHydration(page, 'button[aria-label="Switch to dark mode"]')
   await emulateGoogleTranslate(page)
 
   await toggle.click()
@@ -57,6 +67,7 @@ test('practice exam starts and advances after Google Translate DOM changes', asy
 
   const startExam = page.getByRole('button', { name: 'Start exam' })
   await expect(startExam).toBeVisible({ timeout: 15000 })
+  await waitForIslandHydration(page, 'button:has-text("Start exam")')
 
   // Starting the exam swaps the button label for its loading state. Without a
   // stable label wrapper, React tries to remove the text node that Translate
@@ -68,11 +79,15 @@ test('practice exam starts and advances after Google Translate DOM changes', asy
   // Translate also processes the freshly-rendered question and answer text.
   // Moving to the next question must replace those values rather than leaving
   // the previous question visible inside nested <font> elements.
+  // Questions are drawn at random, so compare against whatever Question 1 was
+  // instead of a fixed stem.
+  const stem = page.locator('h2.cc-question-stem')
+  const firstStem = (await stem.innerText()).trim()
   await emulateGoogleTranslate(page)
   await page.getByRole('button', { name: 'Next' }).click()
 
   await expect(page.getByText('Question 2 of 65', { exact: true })).toBeVisible()
-  await expect(page.locator('h2.cc-question-stem')).toContainText('A company has users across multiple geographic regions')
+  await expect(stem).not.toContainText(firstStem)
   await expect(page.getByText(/something went wrong/i)).toHaveCount(0)
 })
 
