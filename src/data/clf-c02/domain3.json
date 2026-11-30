@@ -1020,7 +1020,8 @@
     },
     "answer": "C",
     "explanation": "Edge locations cache and deliver content with low latency to global users and also improve upload performance through services like S3 Transfer Acceleration, but they do not distribute traffic across multiple compute instances. Distributing traffic across instances is the function of Elastic Load Balancing, making distributing traffic across multiple instances the statement that does not describe an edge location benefit.\nCaching the most recent responses is a genuine edge location benefit, as CloudFront stores copies of content closer to end users to reduce origin fetches. Improving upload performance for end users is a genuine edge location benefit, as S3 Transfer Acceleration routes uploads through the nearest edge location for faster transfer. Distributing content to global users with low latency is the primary purpose of edge locations and a core CloudFront benefit.",
-    "isMultiAnswer": false
+    "isMultiAnswer": false,
+    "lastVerified": "2026-11-30"
   },
   {
     "id": "q230",
@@ -2812,7 +2813,8 @@
     },
     "answer": "B",
     "explanation": "Amazon S3 is designed to provide virtually unlimited storage capacity. There is no fixed maximum on the total amount of data an account can store, and S3 automatically scales to accommodate any volume of objects.\n100 petabytes is a fixed storage limit that does not apply to Amazon S3; the total volume of data an account can store in Amazon S3 is unlimited. 5 terabytes is not a total storage limit for an account, and a single S3 object can now be up to 50 terabytes; the total amount of data stored across all objects in an account is not capped. 10 exabytes is a fixed storage limit that does not apply to Amazon S3; the service scales automatically to any volume without a declared maximum.",
-    "isMultiAnswer": false
+    "isMultiAnswer": false,
+    "lastVerified": "2026-11-30"
   },
   {
     "id": "q534",
@@ -4134,7 +4136,8 @@
     },
     "answer": "B",
     "explanation": "AWS Control Tower automates the setup of a secure, multi-account AWS environment using landing zones and guardrails that enforce governance policies, making it the service for automating and managing secure, well-architected multi-account environments.\nThe AWS shared responsibility model describes which security tasks belong to AWS and which belong to the customer, but it is a concept rather than a service that automates or manages accounts. AWS Security Hub gives a view of your security state and helps assess your environment against industry standards and best practices, but it does not set up or govern multi-account environments. The AWS Well-Architected Tool helps you review workloads against best practices, but it does not automate the setup or management of accounts.",
-    "isMultiAnswer": false
+    "isMultiAnswer": false,
+    "lastVerified": "2026-11-30"
   },
   {
     "id": "q905",
