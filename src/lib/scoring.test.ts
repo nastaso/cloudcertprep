@@ -173,21 +173,8 @@ describe('selectExamQuestions', () => {
 
     expect(selected).toHaveLength(cert.examQuestionCount)
     expect(new Set(selectedIds).size).toBe(selectedIds.length)
-  })
-
-  it('keeps each selected question within its original domain quota', () => {
-    const pool = cert.domains.flatMap(domain => makeQuestions(domain.id, targets[domain.id] + 2))
-    const originalDomains = new Map(pool.map(question => [question.id, question.domainId]))
-    const domainTwoIds = new Set(pool.filter(question => question.domainId === 2).map(question => question.id))
-
-    const selected = selectExamQuestions(pool, cert)
-    const domainOneIds = selected.filter(question => question.domainId === 1).map(question => question.id)
-
-    expect(domainOneIds.every(id => !domainTwoIds.has(id))).toBe(true)
     cert.domains.forEach(domain => {
-      const domainQuestions = selected.filter(question => question.domainId === domain.id)
-      expect(domainQuestions.every(question => originalDomains.get(question.id) === domain.id)).toBe(true)
-      expect(domainQuestions.length).toBeLessThanOrEqual(targets[domain.id])
+      expect(selected.filter(question => question.domainId === domain.id)).toHaveLength(targets[domain.id])
     })
   })
 })

@@ -220,18 +220,22 @@ describe('shuffleAndMapQuestions', () => {
   })
 
   it('round-trips a multi-answer set to its original keys', () => {
-    const original: Question = {
-      ...baseQuestion,
-      id: 'multi-round-trip',
-      answer: ['A', 'C'],
-      isMultiAnswer: true,
-    }
-    const { questions, keyMaps } = shuffleAndMapQuestions([original])
-    const keyMap = keyMaps.get(original.id)
+    // Looped for the same reason as the single-answer test: one shuffle can
+    // leave A and C in place, so a broken toOriginalAnswer would pass by luck.
+    for (let i = 0; i < 30; i++) {
+      const original: Question = {
+        ...baseQuestion,
+        id: 'multi-round-trip',
+        answer: ['A', 'C'],
+        isMultiAnswer: true,
+      }
+      const { questions, keyMaps } = shuffleAndMapQuestions([original])
+      const keyMap = keyMaps.get(original.id)
 
-    expect(keyMap).toBeDefined()
-    const roundTripped = toOriginalAnswer(questions[0].answer, keyMap!) as string[]
-    expect([...roundTripped].sort()).toEqual([...(original.answer as string[])].sort())
+      expect(keyMap).toBeDefined()
+      const roundTripped = toOriginalAnswer(questions[0].answer, keyMap!) as string[]
+      expect([...roundTripped].sort()).toEqual([...(original.answer as string[])].sort())
+    }
   })
 })
 
