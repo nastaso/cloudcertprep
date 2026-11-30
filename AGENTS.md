@@ -90,6 +90,11 @@ are no migrations in the repo - and **RLS is the security boundary**, not app co
   `PW_PORT=4399 PW_REUSE_SERVER=0 npm run e2e`.
 - **RLS is the only auth boundary.** Client code is untrusted; never assume an app-level
   check protects data.
+- **Google Translate rewrites text nodes behind React.** In a React island, text that
+  changes and sits next to other children (an icon, a number, a conditional element)
+  must be the only child of its own element: `<span>{label}</span>`, or one template
+  literal instead of `Text {n} more`. Otherwise a translated page crashes or shows
+  stale text. `e2e/crash-safety.spec.ts` fakes Translate; see #275.
 
 ## Pointers
 
