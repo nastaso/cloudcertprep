@@ -1515,7 +1515,7 @@
     "options": {
       "A": "Use the AWS Pricing Calculator service to monitor the costs incurred by each department",
       "B": "Use Amazon Aurora to forecast AWS spending based on usage",
-      "C": "Apply cost allocation tags to segment AWS costs by different e projects and departments",
+      "C": "Apply cost allocation tags to segment AWS costs by different projects and departments",
       "D": "Configure AWS Price List API to receive billing updates for each department automatically"
     },
     "answer": "C",
