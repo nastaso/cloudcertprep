@@ -1515,12 +1515,13 @@
     "options": {
       "A": "Use the AWS Pricing Calculator service to monitor the costs incurred by each department",
       "B": "Use Amazon Aurora to forecast AWS spending based on usage",
-      "C": "Apply cost allocation tags to segment AWS costs by different e projects and departments",
+      "C": "Apply cost allocation tags to segment AWS costs by different projects and departments",
       "D": "Configure AWS Price List API to receive billing updates for each department automatically"
     },
     "answer": "C",
     "explanation": "Cost allocation tags are key-value metadata that you apply to AWS resources, enabling you to segment and categorize costs by project, department, or environment in Cost Explorer and billing reports.\nThe AWS Pricing Calculator is used to estimate future costs for new AWS service configurations before deploying them, and does not monitor or categorize actual spending incurred by active workloads. Amazon Aurora is a fully managed relational database service compatible with MySQL and PostgreSQL, and is a database engine with no capability to forecast AWS spending or categorize costs by department. The AWS Price List API provides programmatic access to AWS service pricing data for building custom pricing tools, and delivers pricing information rather than automatically updating billing categories based on department usage.",
-    "isMultiAnswer": false
+    "isMultiAnswer": false,
+    "lastVerified": "2026-11-30"
   },
   {
     "id": "q495",

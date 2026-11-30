@@ -1023,8 +1023,9 @@
       "D": "MFA"
     },
     "answer": "D",
-    "explanation": "AWS IAM Multi-Factor Authentication adds a second verification layer requiring a one-time code from a hardware or virtual device on top of the username and password, providing an additional authentication factor that significantly increases account security.\nEncryption is a data protection mechanism used to secure data at rest or in transit, and while it protects the confidentiality of stored information, it does not add an authentication layer on top of username and password for account login. AWS Access Advisor shows which AWS services IAM users and roles have accessed and when, helping administrators reduce permissions to only those actually used, but it is a permissions visibility tool rather than an authentication security mechanism. Least privilege access is a permissions management principle that involves granting users only the minimum permissions needed for their tasks, reducing the blast radius of compromised credentials, but it does not add an additional authentication factor on top of the login process.",
-    "isMultiAnswer": false
+    "explanation": "AWS IAM Multi-Factor Authentication adds a second verification layer requiring a one-time code from a hardware or virtual device on top of the username and password, providing an additional authentication factor that significantly increases account security.\nA key pair, made of a public key and a private key, is a set of credentials used to prove identity when connecting to an Amazon EC2 instance, so it does not add a second factor to an IAM sign-in. Access keys are long-term credentials used to sign programmatic requests to the AWS CLI or AWS API, so they serve code and scripts rather than adding a layer on top of the username and password. The SDK is a toolkit that applications use to call AWS services, and it is not a sign-in security feature.",
+    "isMultiAnswer": false,
+    "lastVerified": "2026-11-30"
   },
   {
     "id": "q312",
@@ -2776,8 +2777,9 @@
       "D": "AWS IAM"
     },
     "answer": "A",
-    "explanation": "Amazon CloudWatch can monitor for root user console sign-in events through CloudTrail integration, and can be configured to send alerts via SNS when the root user logs in, enabling security teams to detect and respond to unexpected root account access.\nAWS CloudTrail records all API calls and management events including root user sign-ins, and is the source of the sign-in event data, but does not itself send alerts or notifications when specific events occur without integration with CloudWatch Events or EventBridge. AWS Config continuously monitors resource configurations and evaluates compliance, and while it tracks resource state changes, it is not used to send real-time alerts for specific account login events such as root user console sign-ins. AWS Artifact provides on-demand access to AWS compliance reports and certifications, and is a documentation portal with no capability to monitor or alert on AWS account activity or login events.",
-    "isMultiAnswer": false
+    "explanation": "Amazon CloudWatch can monitor for root user console sign-in events through CloudTrail integration, and can be configured to send alerts via SNS when the root user logs in, enabling security teams to detect and respond to unexpected root account access.\nAWS Trusted Advisor inspects an account and recommends ways to save money, improve availability and performance, or close security gaps, but it is not a tool for alerting on sign-in events. AWS Config continuously monitors resource configurations and evaluates compliance, and while it tracks resource state changes, it is not used to send real-time alerts for specific account login events such as root user console sign-ins. AWS IAM manages identities and permissions for the account, but AWS recommends using Amazon CloudWatch to be notified about root user sign-in activity.",
+    "isMultiAnswer": false,
+    "lastVerified": "2026-11-30"
   },
   {
     "id": "q839",
@@ -2875,8 +2877,9 @@
       "D": "AWS Firewall Manager"
     },
     "answer": "C",
-    "explanation": "AWS Identity and Access Management is the service that allows you to create and manage AWS users and groups, assign permissions through policies, and control which users have access to which AWS services and resources securely.\nAmazon Cognito is an identity service for web and mobile application users that enables sign-up, sign-in, and federated access with external identity providers, and is designed for application-level user management rather than managing AWS service access for administrators. AWS Single Sign-On, now called AWS IAM Identity Center, provides single sign-on access to multiple AWS accounts and applications using one set of credentials, and while it builds on IAM, the foundational service for creating and managing users and groups within AWS is IAM itself. AWS Directory Service provides managed Microsoft Active Directory for enterprise identity management and integrates with IAM for AWS console access, but the primary service for creating and managing the users, groups, and access controls used within AWS itself is IAM.",
-    "isMultiAnswer": false
+    "explanation": "AWS Identity and Access Management is the service that allows you to create and manage AWS users and groups, assign permissions through policies, and control which users have access to which AWS services and resources securely.\nAWS Direct Connect links an internal network to AWS over a dedicated network connection, so it does not create or manage users and groups. Amazon Connect is a cloud contact center service for customer support, not an identity service. AWS Firewall Manager centrally manages firewall rules, such as AWS WAF rules and security groups, across accounts, but it does not create users or grant access to AWS resources. IAM is offered at no additional charge.",
+    "isMultiAnswer": false,
+    "lastVerified": "2026-11-30"
   },
   {
     "id": "q859",
@@ -2983,8 +2986,9 @@
       "D": "AWS Certificate Manager"
     },
     "answer": "C",
-    "explanation": "AWS KMS manages encryption keys and integrates natively with CloudTrail to encrypt log files stored in S3, ensuring that CloudTrail log data is protected at rest using KMS-managed keys.\nAWS Certificate Manager provisions and manages SSL/TLS certificates for encrypting data in transit between applications and end users, and is a certificate management service rather than a service for encrypting data received and stored by CloudTrail. Amazon Macie uses machine learning to discover and classify sensitive data stored in S3, and while it can identify sensitive content in CloudTrail logs stored in S3, it does not perform the encryption of that data. AWS Shield provides managed DDoS protection at the network and transport layers, and is a traffic protection service with no capability to encrypt data stored by CloudTrail or any other AWS service.",
-    "isMultiAnswer": false
+    "explanation": "AWS KMS manages encryption keys and integrates natively with CloudTrail to encrypt log files stored in S3, ensuring that CloudTrail log data is protected at rest using KMS-managed keys.\nAWS Certificate Manager provisions and manages SSL/TLS certificates for encrypting data in transit between applications and end users, and is a certificate management service rather than a service for encrypting data received and stored by CloudTrail. AWS Secrets Manager helps manage, retrieve, and rotate credentials, API keys, and other secrets, so it protects secrets rather than encrypting CloudTrail log data. AWS Systems Manager is an operations service for viewing and controlling AWS resources, and it is not the service used to encrypt CloudTrail data.",
+    "isMultiAnswer": false,
+    "lastVerified": "2026-11-30"
   },
   {
     "id": "q895",
@@ -3242,8 +3246,9 @@
       "D": "Using an AWS Security Hub managed insight"
     },
     "answer": "C",
-    "explanation": "IAM password policies allow administrators to enforce password complexity requirements such as minimum length, character type requirements, and expiration intervals, ensuring all IAM users must create passwords that meet the defined standards.\nAWS Secrets Manager stores, rotates, and manages access to secrets such as database credentials and API keys, and is a secrets lifecycle management service rather than a tool for setting password complexity requirements for AWS Management Console users. Amazon Inspector is an automated vulnerability assessment service that scans EC2 instances and container images for software vulnerabilities and unintended network exposure, and has no capability to enforce password requirements for AWS console users. AWS Directory Service provides managed Microsoft Active Directory for enterprise identity management and domain joining, and while it can enforce password policies for Active Directory users, the correct service for enforcing password requirements for IAM users accessing the AWS Management Console is the IAM password policy.",
-    "isMultiAnswer": false
+    "explanation": "IAM password policies allow administrators to enforce password complexity requirements such as minimum length, character type requirements, and expiration intervals, ensuring all IAM users must create passwords that meet the defined standards.\nAn IAM user policy grants or denies permissions to actions and resources, and it has no setting for password length or character requirements. An AWS Organizations service control policy sets the maximum permissions available in member accounts. It does not grant permissions and does not control password complexity. An AWS Security Hub managed insight is a collection of related findings used to review security issues, so it reports on problems rather than setting password rules.",
+    "isMultiAnswer": false,
+    "lastVerified": "2026-11-30"
   },
   {
     "id": "q970",
@@ -3268,8 +3273,9 @@
       "D": "Use an AWS service that is in scope for PCI compliance and apply PCI controls at the application layer"
     },
     "answer": "D",
-    "explanation": "Deploying applications on the correct services in compliance with PCI DSS requirements is the customer's responsibility, as customers must choose PCI-eligible AWS services and configure them correctly to meet the applicable PCI DSS controls on the customer's side of the shared responsibility model.\nAWS does not ensure that all physical facilities and data centers meet PCI requirements on the customer's behalf; rather, AWS obtains and maintains PCI DSS certification for its infrastructure, and this certification is available to customers through AWS Artifact as evidence that the underlying platform is PCI-compliant. AWS does not patch all AWS systems used in the environment on the customer's behalf; for managed services AWS handles patching, but for services like EC2 the customer is responsible for patching the guest operating system and any installed software. Configuring network ACLs on AWS on the customer's behalf is not an AWS responsibility; customers configure their own VPC network ACLs to control traffic as part of their PCI-compliant network security architecture.",
-    "isMultiAnswer": false
+    "explanation": "Deploying applications on the correct services in compliance with PCI DSS requirements is the customer's responsibility, as customers must choose PCI-eligible AWS services and configure them correctly to meet the applicable PCI DSS controls on the customer's side of the shared responsibility model.\nUsing any AWS service is wrong because the AWS PCI DSS assessment covers only in-scope services, so a service outside that scope cannot support a compliant workload. Raising a support ticket is also wrong, because there is nothing to switch on: there is no separate environment or special API to use, and no ticket enables PCI compliance on a service or at the application layer. Customers must apply their own PCI DSS controls and validate their own environment.",
+    "isMultiAnswer": false,
+    "lastVerified": "2026-11-30"
   },
   {
     "id": "q977",
@@ -3367,8 +3373,9 @@
       "D": "AWS Trusted Advisor"
     },
     "answer": "D",
-    "explanation": "AWS Trusted Advisor identifies potential security vulnerabilities by checking for common misconfigurations such as unrestricted security group access, missing MFA on the root account, and publicly accessible S3 buckets, helping customers address security weaknesses proactively.\nAmazon Detective is an investigation service that analyzes security data from GuardDuty, CloudTrail, and VPC Flow Logs to help security teams investigate the root cause of suspicious activity, and is a forensic investigation tool rather than a service for identifying security vulnerabilities in an AWS account configuration. Amazon Macie uses machine learning to discover and classify sensitive data in Amazon S3, and is a data classification service for detecting potential data exposure rather than a tool for auditing account-wide security configurations and vulnerabilities. AWS Shield provides managed DDoS protection at the network and transport layers, and is a traffic protection service rather than a security vulnerability identification tool.",
-    "isMultiAnswer": false
+    "explanation": "AWS Trusted Advisor identifies potential security vulnerabilities by checking for common misconfigurations such as unrestricted security group access, missing MFA on the root account, and publicly accessible S3 buckets, helping customers address security weaknesses proactively.\nAWS Secrets Manager helps manage, retrieve, and rotate database credentials, API keys, and other secrets, so it protects secrets rather than identifying security vulnerabilities in an AWS account. Amazon Macie uses machine learning to discover and classify sensitive data in Amazon S3, and is a data classification service for detecting potential data exposure rather than a tool for auditing account-wide security configurations and vulnerabilities. Amazon Cognito is an identity platform for web and mobile apps that handles user sign-up and sign-in, not a tool for finding security weaknesses in an account.",
+    "isMultiAnswer": false,
+    "lastVerified": "2026-11-30"
   },
   {
     "id": "q997",
@@ -3445,8 +3452,9 @@
       "D": "IAM policy"
     },
     "answer": "C",
-    "explanation": "AWS WAF is a web application firewall that inspects HTTP and HTTPS traffic and can be configured with rules to detect and block SQL injection attempts before they reach the application.\nAmazon VPC provides network isolation and security controls at the infrastructure level through security groups and network ACLs, but does not inspect application-layer HTTP traffic content for SQL injection patterns the way WAF does. AWS Shield provides managed DDoS protection at the network and transport layers to defend against volumetric attacks, and is not designed to inspect or block application-layer exploits such as SQL injection. AWS CloudTrail records API calls and management events for auditing purposes, and while it logs activity in the AWS environment, it does not inspect web application traffic or block SQL injection attacks.",
-    "isMultiAnswer": false
+    "explanation": "AWS WAF is a web application firewall that inspects HTTP and HTTPS traffic and can be configured with rules to detect and block SQL injection attempts before they reach the application.\nSecurity groups act as a virtual firewall that allows only the traffic permitted by their rules, based on protocol, port, and source, so they do not inspect the content of web requests for SQL injection patterns. Network ACLs allow or deny inbound and outbound traffic at the subnet level, so they also cannot recognize malicious SQL in a request. IAM policies control which identities can perform actions on AWS resources, not what the web requests sent to an application contain.",
+    "isMultiAnswer": false,
+    "lastVerified": "2026-11-30"
   },
   {
     "id": "q1104",
