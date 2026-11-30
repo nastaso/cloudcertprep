@@ -27,12 +27,13 @@ async function emulateGoogleTranslate(page: import('@playwright/test').Page): Pr
 }
 
 /**
- * Wait until the Astro island that holds `inner` has hydrated (Astro drops the
- * `ssr` attribute then). Mutating the DOM before hydration makes React report a
- * hydration mismatch (#418) instead of exercising the post-hydration update.
+ * Wait until every Astro island on the page has hydrated (Astro drops the `ssr`
+ * attribute then). Mutating the DOM before an island hydrates makes React report
+ * a hydration mismatch (#418) instead of exercising the post-hydration update,
+ * and `client:idle` islands hydrate in no fixed order, so wait for all of them.
  */
-async function waitForIslandHydration(page: import('@playwright/test').Page, inner: string): Promise<void> {
-  await expect(page.locator(`astro-island:has(${inner})`).first()).not.toHaveAttribute('ssr', { timeout: 15000 })
+async function waitForAllIslands(page: import('@playwright/test').Page): Promise<void> {
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0, { timeout: 15000 })
 }
 
 /**
@@ -53,7 +54,7 @@ test('footer theme toggle survives Google Translate DOM changes', async ({ page 
 
   const toggle = page.getByRole('button', { name: 'Switch to dark mode' })
   await expect(toggle).toBeVisible({ timeout: 15000 })
-  await waitForIslandHydration(page, 'button[aria-label="Switch to dark mode"]')
+  await waitForAllIslands(page)
   await emulateGoogleTranslate(page)
 
   await toggle.click()
@@ -67,7 +68,7 @@ test('practice exam starts and advances after Google Translate DOM changes', asy
 
   const startExam = page.getByRole('button', { name: 'Start exam' })
   await expect(startExam).toBeVisible({ timeout: 15000 })
-  await waitForIslandHydration(page, 'button:has-text("Start exam")')
+  await waitForAllIslands(page)
 
   // Starting the exam swaps the button label for its loading state. Without a
   // stable label wrapper, React tries to remove the text node that Translate

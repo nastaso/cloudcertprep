@@ -838,7 +838,7 @@ export function DomainPractice() {
                 <>
                   {multiAnswerWarning && selectedCount < requiredCount && (
                     <Alert tone="warning" role="alert" className="mb-3 text-sm">
-                      Select {requiredCount} answers to continue. You have {selectedCount} of {requiredCount} selected.
+                      {`Select ${requiredCount} answers to continue. You have ${selectedCount} of ${requiredCount} selected.`}
                     </Alert>
                   )}
                   {/* Enabled even when incomplete: a silently-disabled button left
