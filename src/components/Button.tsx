@@ -1,6 +1,18 @@
-import { forwardRef } from 'react'
+import { Children, forwardRef } from 'react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { buttonClass, type ButtonVariant, type ButtonSize } from '../lib/buttonStyles'
+
+/**
+ * Google Translate replaces text nodes with <font> elements. Wrapping each
+ * text child in a stable <span> lets React swap the wrapper instead of a node
+ * Translate already replaced. Element children are left as they are, so each
+ * one stays its own flex item and keeps the button's gap and justify layout.
+ */
+function wrapTextChildren(children: ReactNode): ReactNode {
+  return Children.map(children, child =>
+    typeof child === 'string' || typeof child === 'number' ? <span>{child}</span> : child,
+  )
+}
 
 /** Inline button spinner: small, no flex wrapper, current text colour. */
 function ButtonSpinner() {
@@ -86,12 +98,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {loading ? (
         <>
           <ButtonSpinner />
-          {loadingText ?? children}
+          {wrapTextChildren(loadingText ?? children)}
         </>
       ) : (
         <>
           {leftIcon}
-          {children}
+          {wrapTextChildren(children)}
           {rightIcon}
           {arrow && <ButtonArrow />}
         </>
