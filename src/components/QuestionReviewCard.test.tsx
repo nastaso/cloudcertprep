@@ -8,7 +8,7 @@ import type { Question } from '../types'
 const q280 = {
   id: 'q280',
   domainId: 2,
-  question: 'Which AWS features act as firewalls? (Select TWO.)',
+  question: 'Which AWS features act as firewalls?',
   options: {
     A: 'Network Access Control Lists (NACLs)',
     B: 'Key Pairs',
@@ -53,5 +53,20 @@ describe('QuestionReviewCard option states', () => {
     )
     expect(html).not.toContain('Your answer')
     expect(html.match(/Correct answer, not picked/g)).toHaveLength(2)
+  })
+
+  it('shows the "(Select N)" hint on a multi-answer question, as the exam screen does', () => {
+    const html = renderToStaticMarkup(
+      <QuestionReviewCard question={q280} userAnswer="A" isCorrect={false} questionNumber={1} totalQuestions={65} />,
+    )
+    expect(html).toContain('(Select 2)')
+  })
+
+  it('shows no select hint on a single-answer question', () => {
+    const single = { ...q280, answer: 'A', isMultiAnswer: false } as unknown as Question
+    const html = renderToStaticMarkup(
+      <QuestionReviewCard question={single} userAnswer="A" isCorrect={true} questionNumber={1} totalQuestions={65} />,
+    )
+    expect(html).not.toContain('(Select')
   })
 })

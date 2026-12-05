@@ -66,7 +66,10 @@ export function QuestionReviewCard({
 
       {/* Question Text */}
       <h3 className="text-sm md:text-base text-text-primary mb-3">
-        {question.question}
+        <span>{question.question}</span>
+        {qType === 'multi' && (
+          <span className="font-semibold ml-2">{`(Select ${correctAnswerArray.length})`}</span>
+        )}
       </h3>
 
       {/* Answer Options / response */}
