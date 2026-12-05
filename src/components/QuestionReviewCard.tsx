@@ -4,7 +4,7 @@ import { MatchingInput } from './MatchingInput'
 import type { Question, OptionKey } from '../types'
 import { getCertDomains, DEFAULT_CERT_ID } from '../data/certifications'
 import { buildGitHubIssueUrl } from '../lib/constants'
-import { getQuestionType } from '../lib/utils'
+import { getQuestionType, gradedOptionState } from '../lib/utils'
 import { trackEvent } from '../lib/analytics'
 import { Flag, Check, X } from 'lucide-react'
 
@@ -90,12 +90,7 @@ export function QuestionReviewCard({
           />
         ) : (
           Object.entries(question.options).map(([key, value]) => {
-            const isUserAnswer = userAnswerArray.includes(key)
-            const isCorrectAnswer = correctAnswerArray.includes(key)
-
-            let state: 'default' | 'selected' | 'correct' | 'wrong' = 'default'
-            if (isCorrectAnswer) state = 'correct'
-            else if (isUserAnswer) state = 'wrong'
+            const state = gradedOptionState(userAnswerArray.includes(key), correctAnswerArray.includes(key))
 
             return (
               <AnswerButton

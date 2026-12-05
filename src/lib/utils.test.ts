@@ -10,6 +10,7 @@ import {
   toOriginalMatchTokens,
   encodeAnswerForDb,
   groupBy,
+  gradedOptionState,
 } from './utils'
 import type { Question } from '../types'
 
@@ -341,5 +342,15 @@ describe('groupBy', () => {
     const byNumber = groupBy([1.1, 2.2, 1.9], n => Math.floor(n))
     expect([...byNumber.keys()]).toEqual([1, 2])
     expect(byNumber.get(1)).toEqual([1.1, 1.9])
+  })
+})
+
+describe('gradedOptionState', () => {
+  // Issue #204: a correct option the user did not pick must not look like one they did.
+  it('tells the four graded states apart', () => {
+    expect(gradedOptionState(true, true)).toBe('correct')
+    expect(gradedOptionState(true, false)).toBe('wrong')
+    expect(gradedOptionState(false, true)).toBe('missed')
+    expect(gradedOptionState(false, false)).toBe('default')
   })
 })

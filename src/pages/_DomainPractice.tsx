@@ -28,7 +28,7 @@ import { loadDomainQuestions } from '../data/questions'
 import { isAnswerCorrect, correctAnswerFor } from '../lib/scoring'
 import { trackEvent } from '../lib/analytics'
 import { useSpacedRepetition } from '../hooks/useSpacedRepetition'
-import { shuffleAndMapQuestions, toggleMultiAnswer, getQuestionType, encodeAnswerForDb, type OptionKeyMap } from '../lib/utils'
+import { shuffleAndMapQuestions, toggleMultiAnswer, getQuestionType, gradedOptionState, encodeAnswerForDb, type OptionKeyMap } from '../lib/utils'
 import {
   MAX_MULTI_ANSWER,
   ANSWER_FEEDBACK_DELAY_MS,
@@ -786,20 +786,10 @@ export function DomainPractice() {
                     : 0
                   const isLimitReached = currentQuestion.isMultiAnswer && !isSelected && currentSelections >= requiredCount
 
-                  let state: 'default' | 'selected' | 'correct' | 'wrong' = 'default'
-
-                  if (showFeedback) {
-                    const correctAnswers = Array.isArray(currentQuestion.answer) ? currentQuestion.answer : [currentQuestion.answer]
-                    const isCorrectAnswer = correctAnswers.includes(key)
-
-                    if (isCorrectAnswer) {
-                      state = 'correct'
-                    } else if (isSelected) {
-                      state = 'wrong'
-                    }
-                  } else if (isSelected) {
-                    state = 'selected'
-                  }
+                  const correctAnswers = Array.isArray(currentQuestion.answer) ? currentQuestion.answer : [currentQuestion.answer]
+                  const state = showFeedback
+                    ? gradedOptionState(isSelected, correctAnswers.includes(key))
+                    : isSelected ? 'selected' : 'default'
 
                   return (
                     <AnswerButton
