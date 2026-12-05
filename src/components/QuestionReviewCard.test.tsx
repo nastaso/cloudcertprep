@@ -69,4 +69,32 @@ describe('QuestionReviewCard option states', () => {
     )
     expect(html).not.toContain('(Select')
   })
+
+  it('a blank question says NOT ANSWERED, not INCORRECT', () => {
+    const html = renderToStaticMarkup(
+      <QuestionReviewCard question={q280} userAnswer="" isCorrect={false} questionNumber={1} totalQuestions={65} />,
+    )
+    expect(html).toContain('NOT ANSWERED')
+    expect(html).not.toContain('INCORRECT')
+  })
+
+  it('a partial answer with no wrong pick says how many were picked and that it scores zero', () => {
+    const html = renderToStaticMarkup(
+      <QuestionReviewCard question={q280} userAnswer={['E']} isCorrect={false} questionNumber={1} totalQuestions={65} />,
+    )
+    expect(html).toContain('INCORRECT')
+    expect(html).toContain('Partly right: 1 of 2. No points for part of an answer.')
+  })
+
+  it('no partly-right line when a pick is wrong or the answer is complete', () => {
+    const wrongPick = renderToStaticMarkup(
+      <QuestionReviewCard question={q280} userAnswer="A,B" isCorrect={false} questionNumber={1} totalQuestions={65} />,
+    )
+    const right = renderToStaticMarkup(
+      <QuestionReviewCard question={q280} userAnswer="A,E" isCorrect={true} questionNumber={1} totalQuestions={65} />,
+    )
+    expect(wrongPick).not.toContain('Partly right')
+    expect(right).not.toContain('Partly right')
+    expect(right).toContain('CORRECT')
+  })
 })
