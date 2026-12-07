@@ -1076,7 +1076,7 @@
     "options": {
       "A": "Protecting sensitive data",
       "B": "Patching of the underlying infrastructure",
-      "C": "Setup and operation of managed databases",
+      "C": "Managing the hypervisor",
       "D": "Maintaining consistent hardware components",
       "E": "Installing and configuring third-party software"
     },
@@ -1084,7 +1084,7 @@
       "A",
       "E"
     ],
-    "explanation": "Customers using Amazon EC2 are responsible for managing user access to their EC2 instances, including configuring operating system users and SSH keys, and for protecting data at rest and in transit on those instances through encryption and access controls.\nPreventing physical access to EC2 hardware is AWS's responsibility as customers have no access to or visibility into the physical data center facilities where EC2 instances run. Patching the network infrastructure is AWS's responsibility as the underlying physical and virtual networking components that connect EC2 instances are managed and maintained entirely by AWS. Managing the hypervisor is AWS's responsibility as the virtualization layer that abstracts physical hardware into EC2 instances is part of the AWS infrastructure that customers cannot access or modify.",
+    "explanation": "Customers using Amazon EC2 are responsible for protecting their sensitive data, for example through encryption and access controls. They also manage any application software or utilities they install on their instances, so installing and configuring third-party software is their task.\nPatching the underlying infrastructure is AWS's responsibility, while customers patch their guest operating system and applications. Managing the hypervisor is AWS's responsibility as the virtualization layer that abstracts physical hardware into EC2 instances is part of the AWS infrastructure that customers cannot access or modify. Maintaining consistent hardware components is AWS's responsibility too, because AWS operates, manages, and controls the physical components that EC2 runs on.",
     "isMultiAnswer": true
   },
   {
