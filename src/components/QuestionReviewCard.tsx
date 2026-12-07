@@ -4,9 +4,9 @@ import { MatchingInput } from './MatchingInput'
 import type { Question, OptionKey } from '../types'
 import { getCertDomains, DEFAULT_CERT_ID } from '../data/certifications'
 import { buildGitHubIssueUrl } from '../lib/constants'
-import { getQuestionType } from '../lib/utils'
+import { getQuestionType, gradedOptionState } from '../lib/utils'
 import { trackEvent } from '../lib/analytics'
-import { Flag, Check, X } from 'lucide-react'
+import { Flag, Check, X, Minus } from 'lucide-react'
 
 interface QuestionReviewCardProps {
   question: Question
@@ -34,6 +34,14 @@ export function QuestionReviewCard({
   // the old `.split(',') + includes(key)` membership test would mis-handle).
   const userAnswerArray = Array.isArray(userAnswer) ? userAnswer : userAnswer ? userAnswer.split(',') : []
   const correctAnswerArray = Array.isArray(question.answer) ? question.answer : [question.answer]
+  // Blank and partly right answers say so in words (#204: an all-green card
+  // under INCORRECT read as "right answers marked wrong").
+  const notAnswered = userAnswerArray.length === 0
+  const partlyRight =
+    qType === 'multi' &&
+    !notAnswered &&
+    userAnswerArray.length < correctAnswerArray.length &&
+    userAnswerArray.every((k) => correctAnswerArray.includes(k))
 
   return (
     <div className="bg-bg-card rounded-2xl p-4 md:p-5 shadow-card border border-border-hairline">
@@ -50,12 +58,18 @@ export function QuestionReviewCard({
           )}
         </div>
         <div className={`flex items-center gap-1 px-2 py-0.5 rounded-lg font-semibold text-xs ${
-          isCorrect ? 'bg-success/20 text-success' : 'bg-danger/20 text-danger'
+          isCorrect ? 'bg-success/20 text-success' : notAnswered ? 'bg-text-muted/15 text-text-muted' : 'bg-danger/20 text-danger'
         }`}>
-          {isCorrect ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
-          <span>{isCorrect ? 'CORRECT' : 'INCORRECT'}</span>
+          {isCorrect ? <Check className="w-3 h-3" /> : notAnswered ? <Minus className="w-3 h-3" /> : <X className="w-3 h-3" />}
+          <span>{isCorrect ? 'CORRECT' : notAnswered ? 'NOT ANSWERED' : 'INCORRECT'}</span>
         </div>
       </div>
+
+      {partlyRight && (
+        <p className="text-xs md:text-sm text-text-muted mb-2">
+          {`Partly right: ${userAnswerArray.length} of ${correctAnswerArray.length}. No points for part of an answer.`}
+        </p>
+      )}
 
       {/* Domain Badge */}
       <div className="mb-2">
@@ -66,7 +80,10 @@ export function QuestionReviewCard({
 
       {/* Question Text */}
       <h3 className="text-sm md:text-base text-text-primary mb-3">
-        {question.question}
+        <span>{question.question}</span>
+        {qType === 'multi' && (
+          <>{' '}<span className="font-semibold whitespace-nowrap">{`(Select ${correctAnswerArray.length})`}</span></>
+        )}
       </h3>
 
       {/* Answer Options / response */}
@@ -90,12 +107,7 @@ export function QuestionReviewCard({
           />
         ) : (
           Object.entries(question.options).map(([key, value]) => {
-            const isUserAnswer = userAnswerArray.includes(key)
-            const isCorrectAnswer = correctAnswerArray.includes(key)
-
-            let state: 'default' | 'selected' | 'correct' | 'wrong' = 'default'
-            if (isCorrectAnswer) state = 'correct'
-            else if (isUserAnswer) state = 'wrong'
+            const state = gradedOptionState(userAnswerArray.includes(key), correctAnswerArray.includes(key))
 
             return (
               <AnswerButton
