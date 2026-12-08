@@ -3489,7 +3489,7 @@
   },
   {
     "id": "q712",
-    "question": "Which services use AWS edge locations?",
+    "question": "Which services operate at AWS edge locations?",
     "options": {
       "A": "Amazon CloudFront",
       "B": "AWS Shield",
@@ -3501,7 +3501,7 @@
       "A",
       "B"
     ],
-    "explanation": "Amazon CloudFront uses edge locations to cache and deliver content to users from the nearest point of presence, and AWS Shield provides DDoS protection at the edge by inspecting and mitigating attack traffic before it reaches the origin infrastructure.\nAmazon EC2 instances are deployed in Availability Zones within AWS Regions, not at edge locations; EC2 is a regional compute service whose instances run in data centers rather than in the edge Points of Presence used by CloudFront and Shield. Amazon RDS is a fully managed relational database service that runs in specific AWS Regions and Availability Zones, not at edge locations, and is a regional service without an edge presence. Amazon ElastiCache provides in-memory caching within AWS Regions to reduce database load, and while it improves latency for applications within a Region, it does not operate at edge locations and is not a globally distributed edge service.",
+    "explanation": "Amazon CloudFront uses edge locations to cache and deliver content to users from the nearest point of presence, and AWS Shield provides DDoS protection at the edge by inspecting and mitigating attack traffic before it reaches the origin infrastructure.\nAmazon EC2 instances are deployed in Availability Zones within AWS Regions, not at edge locations; EC2 is a regional compute service whose instances run in data centers rather than in the edge Points of Presence used by CloudFront and Shield. Amazon RDS is a fully managed relational database service that runs in specific AWS Regions and Availability Zones, not at edge locations, and is a regional service without an edge presence. Amazon ElastiCache also caches, but it keeps application data in memory on nodes placed in Availability Zones within a Region, often to reduce database load, while CloudFront caches content at edge locations close to users.",
     "isMultiAnswer": true
   },
   {
