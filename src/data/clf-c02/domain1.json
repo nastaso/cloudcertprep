@@ -1001,7 +1001,7 @@
   },
   {
     "id": "q583",
-    "question": "What costs are included when comparing AWS Total Cost of Ownership (TCO) with on-premises TCO?",
+    "question": "When comparing AWS with on-premises Total Cost of Ownership (TCO), which cost applies only on premises?",
     "options": {
       "A": "Project management",
       "B": "Antivirus software licensing",

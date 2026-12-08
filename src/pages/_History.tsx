@@ -701,7 +701,7 @@ export function History() {
                             {expandedAttempt === attempt.id
                               ? <ChevronDown className="w-4 h-4" aria-hidden="true" />
                               : <ChevronRight className="w-4 h-4" aria-hidden="true" />}
-                            View details
+                            <span>View details</span>
                           </button>
 
                           {expandedAttempt === attempt.id && (
