@@ -466,11 +466,11 @@
     "options": {
       "A": "Amazon Rekognition provides automatic watermarking of images",
       "B": "Amazon Rekognition provides automatic detection of objects appearing in pictures",
-      "C": "Amazon Recognition provides the ability to resize millions of images automatically",
+      "C": "Amazon Rekognition provides the ability to resize millions of images automatically",
       "D": "Amazon Rekognition uses Amazon Mechanical Turk to allow humans to bid on object detection jobs"
     },
     "answer": "B",
-    "explanation": "Amazon Rekognition automatically analyzes images and videos to detect objects, scenes, faces, text, and activities using machine learning, eliminating the time that would otherwise be spent on manual image review or building custom ML pipelines.\nAutomatic watermarking of images is not a feature of Amazon Rekognition, which is an analysis and detection service rather than an image editing or rights management tool. Resizing millions of images automatically is not a Rekognition capability and describes an image processing task better suited to a custom solution or a service like AWS Lambda with an image library. Amazon Rekognition does not use Amazon Mechanical Turk or involve human bidding on jobs, as its detection capabilities are fully automated through deep learning models without human intervention.",
+    "explanation": "Amazon Rekognition automatically analyzes images and videos to detect objects, scenes, faces, text, and activities using machine learning, eliminating the time that would otherwise be spent on manual image review or building custom ML pipelines.\nAutomatic watermarking of images is not a feature of Amazon Rekognition, which is an analysis and detection service rather than an image editing or rights management tool. Resizing millions of images automatically is not a Rekognition capability and describes an image processing task better suited to a custom solution or a service like AWS Lambda with an image library. Amazon Rekognition does not use Amazon Mechanical Turk or involve human bidding on jobs, as its detection capabilities are automated through deep learning models.",
     "isMultiAnswer": false
   },
   {
@@ -1019,8 +1019,9 @@
       "D": "Edge locations are used by CloudFront to distribute content to global users with low latency"
     },
     "answer": "C",
-    "explanation": "Edge locations cache and deliver content with low latency to global users and also improve upload performance through services like S3 Transfer Acceleration, but they do not distribute traffic across multiple compute instances. Distributing traffic across instances is the function of Elastic Load Balancing, making C the statement that does not describe an edge location benefit.\nCaching the most recent responses is a genuine edge location benefit, as CloudFront stores copies of content closer to end users to reduce origin fetches. Improving upload performance for end users is a genuine edge location benefit, as S3 Transfer Acceleration routes uploads through the nearest edge location for faster transfer. Distributing content to global users with low latency is the primary purpose of edge locations and a core CloudFront benefit.",
-    "isMultiAnswer": false
+    "explanation": "Edge locations cache and deliver content with low latency to global users and also improve upload performance through services like S3 Transfer Acceleration, but they do not distribute traffic across multiple compute instances. Distributing traffic across instances is the function of Elastic Load Balancing, making distributing traffic across multiple instances the statement that does not describe an edge location benefit.\nCaching the most recent responses is a genuine edge location benefit, as CloudFront stores copies of content closer to end users to reduce origin fetches. Improving upload performance for end users is a genuine edge location benefit, as S3 Transfer Acceleration routes uploads through the nearest edge location for faster transfer. Distributing content to global users with low latency is the primary purpose of edge locations and a core CloudFront benefit.",
+    "isMultiAnswer": false,
+    "lastVerified": "2026-11-30"
   },
   {
     "id": "q230",
@@ -1634,7 +1635,7 @@
     "question": "Both AWS and traditional IT distributors provide a wide range of virtual servers to meet their customers' requirements. What is the name of these virtual servers in AWS?",
     "options": {
       "A": "Amazon EBS Snapshots",
-      "B": "Amazon VP",
+      "B": "Amazon VPC",
       "C": "Amazon Lightsail",
       "D": "Amazon EC2 Instances"
     },
@@ -1876,7 +1877,7 @@
       "D": "AWS Step Functions"
     },
     "answer": "A",
-    "explanation": "Amazon SQS is a fully managed message queuing service that decouples application components by allowing each component to send and receive messages independently, enabling a monolithic application to be broken into loosely coupled parts that communicate asynchronously.\nAmazon SNS is a publish/subscribe messaging service that broadcasts messages to multiple subscribers simultaneously, which is useful for fan-out notification patterns but is not the primary service for decoupling monolithic application components through asynchronous message queuing. Amazon EventBridge is a serverless event bus that routes events between AWS services, SaaS applications, and custom applications based on event patterns; while it supports decoupled architectures, it is event-driven routing rather than a message queue for decoupling component dependencies in a monolithic application. AWS Step Functions is a serverless workflow orchestration service that coordinates multiple AWS services into structured workflows, which handles workflow state management rather than providing the message queuing mechanism needed to decouple monolithic application components.",
+    "explanation": "Amazon SQS is a fully managed message queuing service that decouples application components by allowing each component to send and receive messages independently, enabling a monolithic application to be broken into loosely coupled parts that communicate asynchronously.\nAmazon SNS is a publish/subscribe messaging service that broadcasts messages to multiple subscribers simultaneously, which is useful for fan-out notification patterns and can also decouple applications, but it pushes messages to subscribers instead of storing them in a queue. Amazon EventBridge is a serverless event bus that routes events between AWS services, SaaS applications, and custom applications based on event patterns; while it supports decoupled architectures, it routes events to targets by pattern rather than acting as a message queue. AWS Step Functions is a serverless workflow orchestration service that coordinates multiple AWS services into structured workflows, which handles workflow state management rather than providing the message queuing mechanism needed to decouple monolithic application components.",
     "isMultiAnswer": false
   },
   {
@@ -2492,7 +2493,7 @@
       "D": "Amazon Elastic Container Service"
     },
     "answer": "A",
-    "explanation": "AWS Auto Scaling dynamically adjusts the number of EC2 instances based on real-time demand metrics such as CPU and memory utilization, automatically adding or removing capacity as workload requirements change.\nElastic Load Balancing distributes incoming traffic across multiple targets to improve availability and prevent any single instance from being overwhelmed, but it does not add or remove compute resources in response to changing CPU and RAM requirements. Amazon Route 53 is a DNS and traffic routing service that resolves domain names and directs users to application endpoints, and has no capability to provision or adjust compute resources. Amazon Elastic Container Service is a container orchestration service for running and managing containerised applications, and while it can scale tasks, it is not the purpose-built solution for dynamically adjusting EC2 compute resources based on unpredictable load.",
+    "explanation": "AWS Auto Scaling automatically adds or removes capacity as load changes, using metrics such as CPU utilization, and works with resources including Amazon EC2 instances and Amazon ECS tasks.\nElastic Load Balancing distributes incoming traffic across multiple targets to improve availability and prevent any single instance from being overwhelmed, but it does not add or remove compute resources in response to changing CPU and RAM requirements. Amazon Route 53 is a DNS and traffic routing service that resolves domain names and directs users to application endpoints, and has no capability to provision or adjust compute resources. Amazon Elastic Container Service is a container orchestration service for running and managing containerized applications. It can scale its tasks by using the Application Auto Scaling service, but the question does not mention containers, so a general scaling service fits better.",
     "isMultiAnswer": false
   },
   {
@@ -2569,12 +2570,12 @@
     "question": "Which AWS service can be used to route end users to the nearest AWS Region to reduce latency?",
     "options": {
       "A": "Amazon CloudFront",
-      "B": "AWS Global Accelerator",
+      "B": "Elastic Load Balancing",
       "C": "AWS Direct Connect",
       "D": "Amazon Route 53"
     },
     "answer": "D",
-    "explanation": "Amazon Route 53 supports latency-based routing, which directs user requests to the AWS Region that provides the lowest latency for the end user, routing traffic to the endpoint that will respond fastest based on measured network conditions.\nAmazon CloudFront is a content delivery network that caches content at edge locations to reduce latency for end users, but it caches static and dynamic content rather than routing application traffic to the nearest Region based on latency measurements. AWS Global Accelerator improves global application availability and performance by routing traffic over the AWS global network to the nearest healthy endpoint, and while it also reduces latency, the question specifically asks about routing end users to the nearest AWS Region. AWS Direct Connect provides a dedicated private network connection between an on-premises data center and AWS, reducing latency on hybrid workloads, but it does not route end users to the nearest AWS Region for cloud-hosted applications.",
+    "explanation": "Amazon Route 53 supports latency-based routing, which directs user requests to the AWS Region that provides the lowest latency for the end user, based on latency measured between users and AWS data centers.\nAmazon CloudFront is a content delivery network that caches content at edge locations to reduce latency for end users, but it caches static and dynamic content rather than routing application traffic to the nearest Region based on latency measurements. Elastic Load Balancing distributes incoming traffic across targets such as Amazon EC2 instances in one or more Availability Zones of a Region, so it does not choose a Region for the user. AWS Direct Connect provides a dedicated private network connection between an on-premises data center and AWS, reducing latency on hybrid workloads, but it does not route end users to the nearest AWS Region for cloud-hosted applications.",
     "isMultiAnswer": false
   },
   {
@@ -2811,8 +2812,9 @@
       "D": "10 exabytes"
     },
     "answer": "B",
-    "explanation": "Amazon S3 is designed to provide virtually unlimited storage capacity. There is no fixed maximum on the total amount of data an account can store, and S3 automatically scales to accommodate any volume of objects.\n100 petabytes is a fixed storage limit that does not apply to Amazon S3; individual objects have a maximum size of 5 terabytes, but this is a per-object limit rather than a total account storage cap. 5 terabytes is the maximum size of a single S3 object, not the total storage limit for an account; the total amount of data stored across all objects in an account is not capped. 10 exabytes is a fixed storage limit that does not apply to Amazon S3; the service scales automatically to any volume without a declared maximum.",
-    "isMultiAnswer": false
+    "explanation": "Amazon S3 is designed to provide virtually unlimited storage capacity. There is no fixed maximum on the total amount of data an account can store, and S3 automatically scales to accommodate any volume of objects.\n100 petabytes is a fixed storage limit that does not apply to Amazon S3; the total volume of data an account can store in Amazon S3 is unlimited. 5 terabytes is not a total storage limit for an account, and a single S3 object can now be up to 50 terabytes; the total amount of data stored across all objects in an account is not capped. 10 exabytes is a fixed storage limit that does not apply to Amazon S3; the service scales automatically to any volume without a declared maximum.",
+    "isMultiAnswer": false,
+    "lastVerified": "2026-11-30"
   },
   {
     "id": "q534",
@@ -3487,7 +3489,7 @@
   },
   {
     "id": "q712",
-    "question": "Which services use AWS edge locations?",
+    "question": "Which services operate at AWS edge locations?",
     "options": {
       "A": "Amazon CloudFront",
       "B": "AWS Shield",
@@ -3499,7 +3501,7 @@
       "A",
       "B"
     ],
-    "explanation": "Amazon CloudFront uses edge locations to cache and deliver content to users from the nearest point of presence, and AWS Shield provides DDoS protection at the edge by inspecting and mitigating attack traffic before it reaches the origin infrastructure.\nAmazon EC2 instances are deployed in Availability Zones within AWS Regions, not at edge locations; EC2 is a regional compute service whose instances run in data centers rather than in the edge Points of Presence used by CloudFront and Shield. Amazon RDS is a fully managed relational database service that runs in specific AWS Regions and Availability Zones, not at edge locations, and is a regional service without an edge presence. Amazon ElastiCache provides in-memory caching within AWS Regions to reduce database load, and while it improves latency for applications within a Region, it does not operate at edge locations and is not a globally distributed edge service.",
+    "explanation": "Amazon CloudFront uses edge locations to cache and deliver content to users from the nearest point of presence, and AWS Shield provides DDoS protection at the edge by inspecting and mitigating attack traffic before it reaches the origin infrastructure.\nAmazon EC2 instances are deployed in Availability Zones within AWS Regions, not at edge locations; EC2 is a regional compute service whose instances run in data centers rather than in the edge Points of Presence used by CloudFront and Shield. Amazon RDS is a fully managed relational database service that runs in specific AWS Regions and Availability Zones, not at edge locations, and is a regional service without an edge presence. Amazon ElastiCache also caches, but it keeps application data in memory on nodes placed in Availability Zones within a Region, often to reduce database load, while CloudFront caches content at edge locations close to users.",
     "isMultiAnswer": true
   },
   {
@@ -4133,8 +4135,9 @@
       "D": "AWS Well-Architected Tool"
     },
     "answer": "B",
-    "explanation": "AWS Control Tower automates the setup of a secure, multi-account AWS environment using landing zones and guardrails that enforce governance policies, making it the service for automating and managing secure, well-architected multi-account environments.\nAWS Config monitors and records resource configurations against compliance rules within accounts, and while it supports governance, it is a per-account compliance evaluation service rather than a service that automates the provisioning and management of entire multi-account environments. AWS Artifact provides on-demand access to AWS compliance reports and certifications, and is a documentation portal rather than a service that automates the creation or management of multi-account AWS environments. AWS CloudFormation is an infrastructure as code service for provisioning AWS resources through templates, and while it can be used to set up environments, it requires custom template development and does not provide the out-of-the-box multi-account governance and guardrails that Control Tower delivers.",
-    "isMultiAnswer": false
+    "explanation": "AWS Control Tower automates the setup of a secure, multi-account AWS environment using landing zones and guardrails that enforce governance policies, making it the service for automating and managing secure, well-architected multi-account environments.\nThe AWS shared responsibility model describes which security tasks belong to AWS and which belong to the customer, but it is a concept rather than a service that automates or manages accounts. AWS Security Hub gives a view of your security state and helps assess your environment against industry standards and best practices, but it does not set up or govern multi-account environments. The AWS Well-Architected Tool helps you review workloads against best practices, but it does not automate the setup or management of accounts.",
+    "isMultiAnswer": false,
+    "lastVerified": "2026-11-30"
   },
   {
     "id": "q905",
@@ -4220,11 +4223,11 @@
     "options": {
       "A": "Use an Amazon CloudFront Content Delivery Network (CDN) to cache data globally",
       "B": "Set up Amazon S3 cross-region replication to another AWS Region",
-      "C": "Configure the AWS Backup service to back up to the data to another AWS Region",
+      "C": "Turn on S3 Versioning for the bucket",
       "D": "Take Amazon S3 bucket snapshots and copy that data to another AWS Region"
     },
     "answer": "B",
-    "explanation": "Amazon S3 cross-region replication automatically copies objects uploaded to a source bucket in one Region to a destination bucket in another Region, ensuring that a backup of the critical data exists in a geographically separate location.\nUsing Amazon CloudFront to cache data globally distributes content to edge locations for faster access by end users, but CDN caching is not a durable backup mechanism; cached content is temporary and can be evicted, and CloudFront is not designed for storing permanent backup copies of S3 data. AWS Backup can back up data from various AWS services including S3, but for continuous cross-region replication of S3 objects the native S3 cross-region replication feature is the direct, purpose-built solution. Taking Amazon S3 bucket snapshots is not a native S3 feature; S3 does not have a native snapshot capability like EBS, and the correct approach for S3 backup to another Region is cross-region replication rather than snapshots.",
+    "explanation": "Amazon S3 cross-region replication automatically copies objects uploaded to a source bucket in one Region to a destination bucket in another Region, ensuring that a backup of the critical data exists in a geographically separate location.\nUsing Amazon CloudFront to cache data globally distributes content to edge locations for faster access by end users, but CDN caching is not a durable backup mechanism; cached content is temporary and can be evicted, and CloudFront is not designed for storing permanent backup copies of S3 data. S3 Versioning must be turned on for replication, but by itself it only keeps object versions in the same bucket and does not copy them to another Region. Amazon S3 has no native bucket snapshots like the snapshots of Amazon EBS.",
     "isMultiAnswer": false
   },
   {

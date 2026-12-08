@@ -3,7 +3,7 @@ import { Check, X } from 'lucide-react'
 interface AnswerButtonProps {
   label: 'A' | 'B' | 'C' | 'D' | 'E'
   text: string
-  state: 'default' | 'selected' | 'correct' | 'wrong' | 'disabled'
+  state: 'default' | 'selected' | 'correct' | 'wrong' | 'missed' | 'disabled'
   onClick?: () => void
   disabled?: boolean
   compact?: boolean
@@ -21,6 +21,7 @@ export function AnswerButton({ label, text, state, onClick, disabled, compact }:
     selected: 'border-brand bg-brand/10',
     correct: 'border-success bg-success/10',
     wrong: 'border-danger bg-danger/10',
+    missed: 'border-success bg-bg-card',
     disabled: 'border-border-hairline bg-bg-card opacity-50 cursor-not-allowed',
   }
 
@@ -29,13 +30,20 @@ export function AnswerButton({ label, text, state, onClick, disabled, compact }:
     selected: 'text-brand',
     correct: 'text-success',
     wrong: 'text-danger',
+    missed: 'text-success',
     disabled: 'text-text-muted',
   }
 
   // Only emit aria-pressed for actual toggle states. Once feedback resolves
-  // (correct / wrong / disabled), the button is no longer a live toggle, so
+  // (correct / wrong / missed / disabled), the button is no longer a live toggle, so
   // SR users would otherwise hear "not pressed" on a question they answered.
   const isToggleState = state === 'default' || state === 'selected'
+
+  const graded =
+    state === 'correct' ? { words: 'Your answer, correct', icon: 'check', tone: 'text-success' }
+    : state === 'wrong' ? { words: 'Your answer, wrong', icon: 'x', tone: 'text-danger' }
+    : state === 'missed' ? { words: 'Correct answer, not picked', icon: 'check', tone: 'text-success' }
+    : null
 
   return (
     <button
@@ -51,19 +59,19 @@ export function AnswerButton({ label, text, state, onClick, disabled, compact }:
         {label}
       </span>
       <div className={`flex-1 text-text-primary ${compact ? 'pt-0' : 'pt-0 md:pt-0.5'}`}>
-        {text}
+        <span>{text}</span>
+        {/* Graded states say what they mean in words (color alone fails
+            colorblind users; #204: a missed correct option must not read as
+            a pick). The words are part of the button's accessible name. */}
+        {graded && (
+          <span className={`mt-1 flex items-center gap-1 font-semibold ${graded.tone}`}>
+            {graded.icon === 'check'
+              ? <Check aria-hidden="true" className="w-4 h-4 flex-shrink-0" />
+              : <X aria-hidden="true" className="w-4 h-4 flex-shrink-0" />}
+            <span>{graded.words}</span>
+          </span>
+        )}
       </div>
-      {/* Non-color cue for the graded states (color alone fails colorblind
-          users): a check on the correct answer, an X on a wrong pick. */}
-      {(state === 'correct' || state === 'wrong') && (
-        <span
-          className={`flex-shrink-0 ${compact ? 'pt-0.5' : 'pt-0.5 md:pt-1'} ${state === 'correct' ? 'text-success' : 'text-danger'}`}
-        >
-          {state === 'correct'
-            ? <Check role="img" aria-label="Correct answer" className={compact ? 'w-4 h-4' : 'w-4 h-4 md:w-5 md:h-5'} />
-            : <X role="img" aria-label="Your answer (incorrect)" className={compact ? 'w-4 h-4' : 'w-4 h-4 md:w-5 md:h-5'} />}
-        </span>
-      )}
     </button>
   )
 }

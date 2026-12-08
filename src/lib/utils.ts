@@ -59,6 +59,16 @@ export function encodeAnswerForDb(
 }
 
 /**
+ * Look of one option once an answer is checked (review card, practice
+ * feedback). A correct option the user did not pick is `missed`, never the
+ * same as a correct pick (issue #204).
+ */
+export function gradedOptionState(isPicked: boolean, isCorrect: boolean): 'default' | 'correct' | 'wrong' | 'missed' {
+  if (isPicked) return isCorrect ? 'correct' : 'wrong'
+  return isCorrect ? 'missed' : 'default'
+}
+
+/**
  * Fisher-Yates shuffle for unbiased random ordering.
  * Shared utility, used by scoring.ts (exam selection) and useSpacedRepetition.ts (practice selection).
  */
