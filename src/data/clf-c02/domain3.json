@@ -466,11 +466,11 @@
     "options": {
       "A": "Amazon Rekognition provides automatic watermarking of images",
       "B": "Amazon Rekognition provides automatic detection of objects appearing in pictures",
-      "C": "Amazon Recognition provides the ability to resize millions of images automatically",
+      "C": "Amazon Rekognition provides the ability to resize millions of images automatically",
       "D": "Amazon Rekognition uses Amazon Mechanical Turk to allow humans to bid on object detection jobs"
     },
     "answer": "B",
-    "explanation": "Amazon Rekognition automatically analyzes images and videos to detect objects, scenes, faces, text, and activities using machine learning, eliminating the time that would otherwise be spent on manual image review or building custom ML pipelines.\nAutomatic watermarking of images is not a feature of Amazon Rekognition, which is an analysis and detection service rather than an image editing or rights management tool. Resizing millions of images automatically is not a Rekognition capability and describes an image processing task better suited to a custom solution or a service like AWS Lambda with an image library. Amazon Rekognition does not use Amazon Mechanical Turk or involve human bidding on jobs, as its detection capabilities are fully automated through deep learning models without human intervention.",
+    "explanation": "Amazon Rekognition automatically analyzes images and videos to detect objects, scenes, faces, text, and activities using machine learning, eliminating the time that would otherwise be spent on manual image review or building custom ML pipelines.\nAutomatic watermarking of images is not a feature of Amazon Rekognition, which is an analysis and detection service rather than an image editing or rights management tool. Resizing millions of images automatically is not a Rekognition capability and describes an image processing task better suited to a custom solution or a service like AWS Lambda with an image library. Amazon Rekognition does not use Amazon Mechanical Turk or involve human bidding on jobs, as its detection capabilities are automated through deep learning models.",
     "isMultiAnswer": false
   },
   {
