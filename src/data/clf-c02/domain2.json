@@ -1135,7 +1135,7 @@
       "C",
       "E"
     ],
-    "explanation": "Data center operations including physical facility management, power, cooling, and hardware decommissioning, and infrastructure security including the physical and virtual networking, hypervisor, and server hardware, are entirely AWS's responsibility and are not tasks the customer performs.\nRunning penetration tests is the customer's own responsibility; AWS allows customers to conduct penetration testing on their own resources following the Acceptable Use Policy, but the decision to run tests and the tests themselves are not something AWS performs for customers. Reserving capacity, such as purchasing Reserved Instances or Savings Plans for predictable workloads, is a customer decision and action taken to optimize costs rather than an AWS-managed task. Auditing and regulatory compliance is a shared responsibility; AWS provides compliance reports and certifications through AWS Artifact, but customers are responsible for applying those to their own applications and ensuring their workloads meet regulatory requirements.",
+    "explanation": "Data center operations including physical facility management, power, cooling, and hardware decommissioning, and infrastructure security including the physical network, hypervisor, and server hardware, are entirely AWS's responsibility and are not tasks the customer performs.\nRunning penetration tests is the customer's own responsibility; AWS allows customers to conduct penetration testing on their own resources following the AWS policy for penetration testing, and it is the customer who decides to run a test, even when an AWS tool carries it out. Reserving capacity, such as creating On-Demand Capacity Reservations for workloads that need guaranteed availability of instances, is a customer decision and action rather than an AWS-managed task. Auditing and regulatory compliance is a shared responsibility; AWS provides compliance reports and certifications through AWS Artifact, but customers are responsible for applying those to their own applications and ensuring their workloads meet regulatory requirements.",
     "isMultiAnswer": true
   },
   {
@@ -2074,11 +2074,11 @@
     "options": {
       "A": "Amazon Connect",
       "B": "AWS Directory Service",
-      "C": "Amazon Pinpoint",
+      "C": "Amazon Simple Email Service (Amazon SES)",
       "D": "Amazon Rekognition"
     },
     "answer": "B",
-    "explanation": "AWS Directory Service integrates with Microsoft Active Directory, enabling single sign-on to the AWS Management Console using existing corporate usernames and passwords without creating separate IAM users for each employee.\nAmazon Connect is a cloud-based contact center service that handles customer interactions through voice and chat channels, and has no capability to enable corporate credential federation or single sign-on authentication to the AWS Management Console. Amazon Pinpoint is an outbound communications service for sending targeted messages via email, SMS, and push notifications to application users, and is a marketing and engagement service with no connection to SSO or corporate identity federation for console access. Amazon Rekognition is a machine learning service for analyzing images and videos to detect objects, faces, and scenes, and is a visual analysis service with no role in enabling corporate credential single sign-on.",
+    "explanation": "AWS Directory Service integrates with Microsoft Active Directory, enabling single sign-on to the AWS Management Console using existing corporate usernames and passwords without creating separate IAM users for each employee. For centralized access management, AWS recommends AWS IAM Identity Center, which can use an Active Directory connected through AWS Directory Service as its identity source.\nAmazon Connect is a cloud-based contact center service that handles customer interactions through voice and chat channels; it supports single sign-on for its own users, but it does not sign users in to the AWS Management Console. Amazon Simple Email Service (Amazon SES) is a service for sending and receiving email, and it does not sign users in to the AWS Management Console. Amazon Rekognition is a machine learning service for analyzing images and videos to detect objects, faces, and scenes, and is a visual analysis service with no role in enabling corporate credential single sign-on.",
     "isMultiAnswer": false
   },
   {
@@ -2653,7 +2653,7 @@
   },
   {
     "id": "q808",
-    "question": "Which AWS service will provide a way to generate encryption keys that can be used to encrypt data?",
+    "question": "Which AWS services will provide a way to generate encryption keys that can be used to encrypt data?",
     "options": {
       "A": "Amazon Macie",
       "B": "AWS Certificate Manager",
@@ -2665,7 +2665,7 @@
       "C",
       "E"
     ],
-    "explanation": "AWS KMS generates and manages encryption keys through a software-based, AWS-managed infrastructure, and AWS CloudHSM provides dedicated hardware security modules that give customers full control over key generation and management. Both services provide ways to generate encryption keys that can be used to encrypt data.\nAmazon Macie uses machine learning to discover and classify sensitive data in Amazon S3, and is a data classification service rather than a key generation service that provides encryption keys for protecting data. AWS Certificate Manager provisions and manages SSL/TLS certificates for encrypting data in transit, and does not generate general-purpose encryption keys for use in protecting customer data at rest. AWS Secrets Manager stores, rotates, and manages access to secrets such as database credentials and API keys, and while it uses encryption to protect stored secrets, it is not a service that generates encryption keys for customers to use in their own data encryption workflows.",
+    "explanation": "AWS KMS generates and manages encryption keys through AWS-managed infrastructure backed by FIPS validated hardware security modules, and AWS CloudHSM provides dedicated hardware security modules that give customers full control over key generation and management. Both services provide ways to generate encryption keys that can be used to encrypt data.\nAmazon Macie uses machine learning to discover and classify sensitive data in Amazon S3, and is a data classification service rather than a key generation service that provides encryption keys for protecting data. AWS Certificate Manager provisions and manages SSL/TLS certificates for encrypting data in transit, and does not generate general-purpose encryption keys for use in protecting customer data at rest. AWS Secrets Manager stores, rotates, and manages access to secrets such as database credentials and API keys, and while it uses encryption to protect stored secrets, it is not a service that generates encryption keys for customers to use in their own data encryption workflows.",
     "isMultiAnswer": true
   },
   {
