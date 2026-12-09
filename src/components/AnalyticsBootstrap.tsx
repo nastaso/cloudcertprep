@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { trackEvent } from '../lib/analytics'
-import { logError } from '../lib/logger'
+import { logError, isAddonNoise, errorFile } from '../lib/logger'
 
 declare global {
   interface Window {
@@ -79,12 +79,19 @@ export default function AnalyticsBootstrap() {
       windowCount += 1
       return windowCount > MAX_ERRORS_PER_WINDOW
     }
+    // Add-on noise is dropped BEFORE the throttle, so it cannot use up the
+    // budget of real errors. onError also says which script and line threw.
     const onError = (e: ErrorEvent) => {
-      if (overThrottle()) return
-      logError('window.onerror', e.error ?? e.message)
+      const err = e.error ?? e.message
+      if (isAddonNoise(err) || overThrottle()) return
+      logError('window.onerror', err, {
+        file: errorFile(e.filename ?? '', window.location.origin),
+        line: e.lineno ?? 0,
+        column: e.colno ?? 0,
+      })
     }
     const onRejection = (e: PromiseRejectionEvent) => {
-      if (overThrottle()) return
+      if (isAddonNoise(e.reason) || overThrottle()) return
       logError('unhandledrejection', e.reason)
     }
     window.addEventListener('error', onError)

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { logError } from './logger'
+import { logError, isAddonNoise, errorFile } from './logger'
 
 // In production logError reports through analytics (Umami), so trackEvent is
 // mocked here and each test checks what it was called with.
@@ -63,6 +63,23 @@ describe('logError', () => {
     expect(console.error).not.toHaveBeenCalled()
   })
 
+  it('adds the extra fields to the event', () => {
+    // Arrange
+    setEnv(false, true)
+
+    // Act
+    logError('window.onerror', new Error('boom'), { file: '/_astro/x.js', line: 3, column: 7 })
+
+    // Assert
+    expect(trackEvent).toHaveBeenCalledWith('client_error', {
+      context: 'window.onerror',
+      message: 'boom',
+      file: '/_astro/x.js',
+      line: 3,
+      column: 7,
+    })
+  })
+
   it('cuts the message to 200 characters', () => {
     // Arrange
     setEnv(false, true)
@@ -105,5 +122,43 @@ describe('logError', () => {
     expect(console.error).toHaveBeenCalledWith('[PrerenderContext]', err)
     expect(console.error).toHaveBeenCalledTimes(1)
     expect(trackEvent).not.toHaveBeenCalled()
+  })
+})
+
+describe('isAddonNoise', () => {
+  // Real messages from the client_error events (Umami, 30 days to 9 Dec 2026).
+  it.each([
+    "Cannot read properties of undefined (reading 'M_ID')",
+    'Failed to connect to MetaMask',
+    "undefined is not an object (evaluating 'window.ethereum.selectedAddress = undefined')",
+    "undefined is not an object (evaluating 'window.__firefox__.reader')",
+    'func sseError not found',
+    'Permission denied to access property "closest"',
+    'Error invoking postMessage: Java object is gone',
+  ])('is true for browser add-on noise: %s', (message) => {
+    expect(isAddonNoise(new Error(message))).toBe(true)
+  })
+
+  it.each([
+    '{"code":"PGRST303","details":null,"hint":null,"message":"JWT expired"}',
+    "Failed to execute 'insertBefore' on 'Node': The node before which the new node is to be inserted is not a child of this node.",
+    'Script error.',
+    'Maximum call stack size exceeded.',
+  ])('is false for errors we want to see: %s', (message) => {
+    expect(isAddonNoise(message)).toBe(false)
+  })
+})
+
+describe('errorFile', () => {
+  const origin = 'https://www.cloudcertprep.io'
+
+  it('keeps the path of our own bundled scripts', () => {
+    expect(errorFile(`${origin}/_astro/MockExam.Ab12Cd.js`, origin)).toBe('/_astro/MockExam.Ab12Cd.js')
+  })
+
+  it('says "other" for anything else', () => {
+    expect(errorFile('chrome-extension://abc/inpage.js', origin)).toBe('other')
+    expect(errorFile(`${origin}/aws/clf-c02`, origin)).toBe('other')
+    expect(errorFile('', origin)).toBe('other')
   })
 })

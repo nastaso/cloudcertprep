@@ -30,7 +30,24 @@ function toMessage(err: unknown): string {
   return raw.slice(0, MAX_MESSAGE_LEN)
 }
 
-export function logError(context: string, err: unknown): void {
+// Errors thrown by browser add-ons (crypto wallets, in-app readers), never by
+// our code. Half of all client_error events in Nov 2026 (CCP-117); they also
+// used up the global throttle, so real errors in the same minute were lost.
+// "Script error." is left visible on purpose: it can hide a real error.
+const ADDON_NOISE =
+  /M_ID|MetaMask|window\.ethereum|__firefox__|Object Not Found Matching Id|func sseError not found|^Permission denied to access property "(__reactFiber\$|closest)|Java object is gone|userScripts is not defined|Window message "chrome/
+
+export function isAddonNoise(err: unknown): boolean {
+  return ADDON_NOISE.test(toMessage(err))
+}
+
+/** The script an error came from: our bundle path, or "other" (extensions,
+ * inline scripts, other sites). Never a full URL, so nothing else leaks. */
+export function errorFile(filename: string, origin: string): string {
+  return filename.startsWith(`${origin}/_astro/`) ? filename.slice(origin.length).split(/[?#]/)[0] : 'other'
+}
+
+export function logError(context: string, err: unknown, extra?: Record<string, string | number>): void {
   // Development: console for debugging (unchanged behavior).
   if (import.meta.env.DEV) {
     console.error(`[${context}]`, err)
@@ -48,7 +65,7 @@ export function logError(context: string, err: unknown): void {
   // Route to Umami. trackEvent is a no-op if the tracker is not loaded, and is
   // wrapped so telemetry can never itself throw and mask the original error.
   try {
-    trackEvent('client_error', { context, message: toMessage(err) })
+    trackEvent('client_error', { context, message: toMessage(err), ...extra })
   } catch (trackErr) {
     console.error('[client_error tracking failed]', trackErr)
     console.error(`[${context}]`, err)
