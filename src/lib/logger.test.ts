@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { logError } from './logger'
 
+// In production logError reports through analytics (Umami), so trackEvent is
+// mocked here and each test checks what it was called with.
+const { trackEvent } = vi.hoisted(() => ({ trackEvent: vi.fn() }))
+vi.mock('./analytics', () => ({ trackEvent }))
+
 // import.meta.env.DEV / .PROD are typed as readonly booleans by Vite's
 // client types. vi.stubEnv only accepts strings and, in this setup, does
 // not reliably coerce 'true'/'false' back into real booleans (a stubbed
@@ -29,6 +34,7 @@ describe('logError', () => {
     setEnv(originalDev, originalProd)
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
+    trackEvent.mockReset()
   })
 
   it('logs to console in development', () => {
@@ -44,52 +50,60 @@ describe('logError', () => {
     expect(console.error).toHaveBeenCalledTimes(1)
   })
 
-  it('sends errors to Sentry in production', () => {
+  it('sends errors to analytics in production', () => {
     // Arrange
     setEnv(false, true)
-    const captureException = vi.fn()
-    window.Sentry = { captureException }
     const err = new Error('prod boom')
 
     // Act
     logError('ProdContext', err)
 
     // Assert
-    expect(captureException).toHaveBeenCalledWith(err, { tags: { context: 'ProdContext' } })
+    expect(trackEvent).toHaveBeenCalledWith('client_error', { context: 'ProdContext', message: 'prod boom' })
     expect(console.error).not.toHaveBeenCalled()
   })
 
-  it('falls back to console when Sentry throws', () => {
+  it('cuts the message to 200 characters', () => {
     // Arrange
     setEnv(false, true)
-    const sentryErr = new Error('sentry is down')
-    window.Sentry = {
-      captureException: vi.fn(() => {
-        throw sentryErr
-      }),
-    }
+
+    // Act
+    logError('LongContext', 'x'.repeat(500))
+
+    // Assert
+    expect(trackEvent).toHaveBeenCalledWith('client_error', { context: 'LongContext', message: 'x'.repeat(200) })
+  })
+
+  it('falls back to console when tracking throws', () => {
+    // Arrange
+    setEnv(false, true)
+    const trackErr = new Error('analytics is down')
+    trackEvent.mockImplementationOnce(() => {
+      throw trackErr
+    })
     const err = new Error('prod boom')
 
     // Act
-    logError('FallbackContext', err)
+    expect(() => logError('FallbackContext', err)).not.toThrow()
 
     // Assert
-    expect(console.error).toHaveBeenNthCalledWith(1, '[Sentry Error]', sentryErr)
+    expect(console.error).toHaveBeenNthCalledWith(1, '[client_error tracking failed]', trackErr)
     expect(console.error).toHaveBeenNthCalledWith(2, '[FallbackContext]', err)
     expect(console.error).toHaveBeenCalledTimes(2)
   })
 
-  it('logs to console when Sentry is unavailable', () => {
+  it('logs to console when there is no window (prerender)', () => {
     // Arrange
     setEnv(false, true)
-    // window.Sentry left unset on the fresh stubbed window from beforeEach
-    const err = new Error('no sentry boom')
+    vi.unstubAllGlobals()
+    const err = new Error('prerender boom')
 
     // Act
-    logError('NoSentryContext', err)
+    logError('PrerenderContext', err)
 
     // Assert
-    expect(console.error).toHaveBeenCalledWith('[NoSentryContext]', err)
+    expect(console.error).toHaveBeenCalledWith('[PrerenderContext]', err)
     expect(console.error).toHaveBeenCalledTimes(1)
+    expect(trackEvent).not.toHaveBeenCalled()
   })
 })
