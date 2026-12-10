@@ -1041,7 +1041,7 @@
       "D": "A method of training a model"
     },
     "answer": "C",
-    "explanation": "A hallucination is an output that is incorrect or fabricated but is presented by the model as if it were factual.\nA hallucination is not a visual output, a type of model architecture, or a method of training a model. These options describe unrelated concepts.",
+    "explanation": "A hallucination is an output that is incorrect or fabricated but is presented by the model as if it were factual.\nA visual output describes the format, while a hallucination can also be a false claim in text. Model architecture describes how the model is built, while a hallucination describes an error in what it produces. A training method describes how a model learns from data, while a hallucination occurs when the trained model generates a response.",
     "isMultiAnswer": false,
     "taskStatement": "2.2",
     "lastVerified": "2026-06-02",

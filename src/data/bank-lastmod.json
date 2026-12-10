@@ -2,8 +2,8 @@
   "_comment": "Freshness ledger for the question banks. Each entry pins a cert bank (src/data/<cert>/domainN.json) to { contentHash, lastmod }, where lastmod is the date that bank content last changed. The production build READS lastmod (sitemap <lastmod>, Course.dateModified, the visible \"Last updated\" stamp) and NEVER mutates this file, so freshness reflects real content change, not deploy time. Maintainer workflow: after editing a bank run `npm run bank:lastmod` and commit this file. `npm run validate` warns and the unit suite fails if it drifts.",
   "certs": {
     "aif-c01": {
-      "contentHash": "0e4a81c8d362b0aef5126c58d0aaf802df8b8f8cb47a6ff1ed1c6843de8c7e42",
-      "lastmod": "2026-07-04"
+      "contentHash": "c9afef000b52527317f56c1b5180942fa00fd61d26e113967753575d986a727c",
+      "lastmod": "2026-12-10"
     },
     "clf-c02": {
       "contentHash": "2fc080a00af53ab6fa8563b47a8dc1d78d626aef997644b744bd9613a1efacdf",
