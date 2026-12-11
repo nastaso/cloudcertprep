@@ -806,7 +806,7 @@
       "D": "A model evaluation metric"
     },
     "answer": "C",
-    "explanation": "A token is the basic unit of text, such as a word or sub-word, that a model processes and generates, which is what the term refers to.\nSafety and content filtering are handled by features such as Amazon Bedrock Guardrails, whereas tokens are units of text. A foundation model uses a neural network architecture to process tokens rather than being a token itself. Model evaluation jobs score outputs using metrics such as correctness, faithfulness, and completeness, while tokens measure text length.",
+    "explanation": "A token is the basic unit of text, such as a word or sub-word, that a model processes and generates, which is what the term refers to.\nA security feature protects a system or its content, as Amazon Bedrock Guardrails does with its content filters. A neural network is the architecture that a foundation model uses to process tokens. Model evaluation jobs score outputs using metrics such as correctness, faithfulness, and completeness.",
     "isMultiAnswer": false,
     "taskStatement": "2.1",
     "lastVerified": "2026-06-02",
@@ -977,7 +977,7 @@
       "D": "The process of labeling training data for supervised learning"
     },
     "answer": "B",
-    "explanation": "Prompt engineering is the practice of designing and refining input prompts, for example by adding context, constraints, or examples, to guide a generative model toward accurate, relevant outputs.\nThe model compression option aims for faster execution, and prompt engineering refines the input instructions the model receives. Neural network design concerns the model's structure, which is already in place when a trained model receives a prompt. Data labeling supplies labeled examples for the model to learn from during training.",
+    "explanation": "Prompt engineering is the practice of designing and refining input prompts, for example by adding context, constraints, or examples, to guide a generative model toward accurate, relevant outputs.\nModel compression makes a model smaller so that it runs faster. Neural network design concerns the model's structure, which is already in place when a trained model receives a prompt. Data labeling supplies labeled examples for the model to learn from during training.",
     "isMultiAnswer": false,
     "taskStatement": "2.1",
     "lastVerified": "2026-06-02",
@@ -1057,7 +1057,7 @@
       "D": "Simplicity"
     },
     "answer": "C",
-    "explanation": "Inaccuracy is a known disadvantage of generative AI, which can produce incorrect, biased, or fabricated information that requires validation and human oversight.\nA (Adaptability) means the model can adjust to different tasks and inputs, which is an advantage, not a drawback. B (Responsiveness) means the model reacts to requests and produces results quickly, which is also an advantage. D (Simplicity) means something is plain and easy to work with, and being simple is not a disadvantage of generative AI.",
+    "explanation": "Inaccuracy is a known disadvantage of generative AI, which can produce incorrect, biased, or fabricated information that requires validation and human oversight.\nAdaptability means the model can adjust to different tasks and inputs, which is an advantage. Responsiveness means the model reacts to requests and produces results quickly, which is also an advantage. Simplicity means something is plain and easy to work with, which is not a drawback.",
     "isMultiAnswer": false,
     "taskStatement": "2.2",
     "lastVerified": "2026-06-02",
