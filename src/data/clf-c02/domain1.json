@@ -84,7 +84,9 @@
     "answer": "B",
     "explanation": "Decoupling means designing components to operate independently so that a failure in one part does not cascade into failures across the rest of the application, improving overall resilience.\nTreating an application as a single cohesive unit describes a monolithic architecture, which is the opposite of decoupling and creates tightly coupled dependencies between components. Allowing quick updates to a monolithic application describes an advantage of a well-structured monolith, not of decoupling, and updating a monolith typically requires deploying the entire application as a unit. Tracking API calls made to AWS services describes the function of AWS CloudTrail, which is an auditing and logging service unrelated to application architecture design.",
     "isMultiAnswer": false,
-    "services": []
+    "services": [
+      "AWS CloudTrail"
+    ]
   },
   {
     "id": "q019",
@@ -631,20 +633,20 @@
     "isMultiAnswer": false
   },
   {
-  "id": "aif-q329",
-  "question": "Which of the following is an example of unsupervised learning?",
-  "options": {
-    "A": "Predicting house prices",
-    "B": "Spam detection",
-    "C": "Clustering customer segments",
-    "D": "Image classification"
-  },
-  "answer": "C",
-  "explanation": "Clustering customer segments is an example of unsupervised learning because the algorithm groups data points based on similarity without being given any labeled examples or predefined categories to learn from. The model discovers the structure in the data on its own.\nPredicting house prices uses labeled training data where each example has a known price, making it a supervised regression task. Spam detection trains a model on emails already labeled as spam or not spam, making it a supervised classification task. Image classification trains a model on images with known labels, such as cat or dog, also making it a supervised classification task.",
-  "isMultiAnswer": false,
-  "taskStatement": "1.1",
-  "lastVerified": "2026-05-30",
-  "services": []
+    "id": "aif-q329",
+    "question": "Which of the following is an example of unsupervised learning?",
+    "options": {
+      "A": "Predicting house prices",
+      "B": "Spam detection",
+      "C": "Clustering customer segments",
+      "D": "Image classification"
+    },
+    "answer": "C",
+    "explanation": "Clustering customer segments is an example of unsupervised learning because the algorithm groups data points based on similarity without being given any labeled examples or predefined categories to learn from. The model discovers the structure in the data on its own.\nPredicting house prices uses labeled training data where each example has a known price, making it a supervised regression task. Spam detection trains a model on emails already labeled as spam or not spam, making it a supervised classification task. Image classification trains a model on images with known labels, such as cat or dog, also making it a supervised classification task.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.1",
+    "lastVerified": "2026-05-30",
+    "services": []
   },
   {
     "id": "q330",
