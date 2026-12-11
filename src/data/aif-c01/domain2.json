@@ -822,7 +822,7 @@
       "D": "It removes the need for any human oversight"
     },
     "answer": "C",
-    "explanation": "Adaptability means a generative model can be applied to a wide range of tasks and domains, which is its key advantage.\nGenerative AI is not limited to structured data, it does not always produce perfect results, and it does not remove the need for human oversight; these claims misstate its capabilities.",
+    "explanation": "Adaptability means a generative model can be applied to a wide range of tasks and domains, which is its key advantage.\nGenerative AI and foundation models are trained on large amounts of generalized, unlabeled, and unstructured data such as text, images, and audio, rather than being restricted to structured data. Because foundation models rely on probabilistic generation, they can still produce inaccurate or fabricated outputs known as hallucinations. Human oversight and human-in-the-loop review remain necessary to test outputs, catch errors, and keep responses aligned with factual truth.",
     "isMultiAnswer": false,
     "taskStatement": "2.2",
     "lastVerified": "2026-06-02",
