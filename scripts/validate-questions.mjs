@@ -13,19 +13,25 @@
  *       matching -> `targets` (keys 1-5) + `correctMatches` map every option key
  *                   to a valid target key
  *   - explanation is non-empty
+ *   - explanation never names an option by its letter (the site shuffles them)
  *   - No em dashes (only ASCII punctuation)
  *
  * Run via `npm run validate`.
  * Exits with code 0 on success, 1 on any validation error.
  */
 
+import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findStaleCerts } from './generate-bank-lastmod.mjs'
+import { findOptionLetter } from './option-letters.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const dataDir = join(__dirname, '..', 'src', 'data')
+
+// sha256 of the explanation of clf-c02 q047 before its repair. Delete it with the repair.
+const Q047_OLD_TEXT = 'a51abab3a3d6d108c933e3554ba3954583dcde9f7f5227c6d99a8c5b3f8626ab'
 
 const errors = []
 const warnings = []
@@ -199,6 +205,17 @@ function validateQuestion(q, certCode, domainNum, idx, seenIds, regEntry) {
     if (newlines !== 1) {
       formatIssue(`${where} (${q.id}): explanation must have exactly one \\n (two paragraphs), found ${newlines}`)
     }
+  }
+
+  // Options are shuffled on the site, so a letter in the explanation points
+  // the learner at the wrong option. q047 is waiting for its repair: exactly its
+  // old text is let through, any other text is checked as usual.
+  const letter = typeof q.explanation === 'string' ? findOptionLetter(q.explanation, q.options) : null
+  const isOldQ047 = q.id === 'q047' && createHash('sha256').update(String(q.explanation)).digest('hex') === Q047_OLD_TEXT
+  if (letter?.sure && !isOldQ047) {
+    err(`${where} (${q.id}): explanation names an option by its letter ("${letter.words}"). The site shuffles the options, use the option's text.`)
+  } else if (letter) {
+    warn(`${where} (${q.id}): explanation may name an option by its letter ("${letter.words}"). If it does, use the option's text.`)
   }
 
   // Copy hygiene: a sentence period directly followed by a capital letter
