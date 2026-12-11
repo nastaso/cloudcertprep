@@ -806,7 +806,7 @@
       "D": "A model evaluation metric"
     },
     "answer": "C",
-    "explanation": "A token is the basic unit of text, such as a word or sub-word, that a model processes and generates, which is what the term refers to.\nA token is not a security feature, not a type of neural network, and not a model evaluation metric; those describe unrelated concepts.",
+    "explanation": "A token is the basic unit of text, such as a word or sub-word, that a model processes and generates, which is what the term refers to.\nA security feature protects a system or its content, as Amazon Bedrock Guardrails does with its content filters. A neural network is the architecture that a foundation model uses to process tokens. Model evaluation jobs score outputs using metrics such as correctness, faithfulness, and completeness.",
     "isMultiAnswer": false,
     "taskStatement": "2.1",
     "lastVerified": "2026-06-02",
@@ -822,7 +822,7 @@
       "D": "It removes the need for any human oversight"
     },
     "answer": "C",
-    "explanation": "Adaptability means a generative model can be applied to a wide range of tasks and domains, which is its key advantage.\nGenerative AI is not limited to structured data, it does not always produce perfect results, and it does not remove the need for human oversight; these claims misstate its capabilities.",
+    "explanation": "Adaptability means a generative model can be applied to a wide range of tasks and domains, which is its key advantage.\nGenerative AI and foundation models are trained on large amounts of generalized, unlabeled, and unstructured data such as text, images, and audio, rather than being restricted to structured data. Because foundation models rely on probabilistic generation, they can still produce inaccurate or fabricated outputs known as hallucinations. Human oversight and human-in-the-loop review remain necessary to test outputs, catch errors, and keep responses aligned with factual truth.",
     "isMultiAnswer": false,
     "taskStatement": "2.2",
     "lastVerified": "2026-06-02",
@@ -977,7 +977,7 @@
       "D": "The process of labeling training data for supervised learning"
     },
     "answer": "B",
-    "explanation": "Prompt engineering is the practice of designing and refining input prompts, for example by adding context, constraints, or examples, to guide a generative model toward accurate, relevant outputs.\nIt is not model compression, not the design of a neural network architecture, and not the labeling of training data.",
+    "explanation": "Prompt engineering is the practice of designing and refining input prompts, for example by adding context, constraints, or examples, to guide a generative model toward accurate, relevant outputs.\nModel compression makes a model smaller so that it runs faster. Neural network design concerns the model's structure, which is already in place when a trained model receives a prompt. Data labeling supplies labeled examples for the model to learn from during training.",
     "isMultiAnswer": false,
     "taskStatement": "2.1",
     "lastVerified": "2026-06-02",
@@ -1057,7 +1057,7 @@
       "D": "Simplicity"
     },
     "answer": "C",
-    "explanation": "Inaccuracy is a known disadvantage of generative AI, which can produce incorrect, biased, or fabricated information that requires validation and human oversight.\nAdaptability and responsiveness are advantages of generative AI, and simplicity is not a disadvantage. None of these represents a drawback of generative AI solutions.",
+    "explanation": "Inaccuracy is a known disadvantage of generative AI, which can produce incorrect, biased, or fabricated information that requires validation and human oversight.\nAdaptability means the model can adjust to different tasks and inputs, which is an advantage. Responsiveness means the model reacts to requests and produces results quickly, which is also an advantage. Simplicity means something is plain and easy to work with, which is not a drawback.",
     "isMultiAnswer": false,
     "taskStatement": "2.2",
     "lastVerified": "2026-06-02",
@@ -1232,7 +1232,7 @@
       "D": "Cost depends on the number of concurrent users"
     },
     "answer": "B",
-    "explanation": "Token-based pricing charges for the total number of input and output tokens processed in each request, so including long conversation histories increases the input token count on every call and directly drives up costs.\nAmazon Bedrock does not charge a flat fee per API call regardless of content. Pricing is not based on processing time or concurrent user count; it is based on token volume.",
+    "explanation": "Token-based pricing charges for the total number of input and output tokens processed in each request, so including long conversation histories increases the input token count on every call and directly drives up costs.\nAmazon Bedrock does not charge a flat fee per API call regardless of content. On-Demand inference bills per input and output token processed rather than by per-request processing duration, whereas Provisioned Throughput bills hourly by model unit. Concurrent user count affects capacity planning rather than the per-token price, because On-Demand charges are based on total token volume.",
     "isMultiAnswer": false,
     "taskStatement": "2.1",
     "lastVerified": "2026-06-03",

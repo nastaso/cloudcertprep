@@ -1620,7 +1620,7 @@
       "D": "To train new models"
     },
     "answer": "B",
-    "explanation": "The primary purpose of model monitoring in production is to detect issues such as model drift or data drift so teams can act before performance degrades.\nCollecting more data, performing feature engineering, and training new models are separate lifecycle activities, not the purpose of monitoring a deployed model.",
+    "explanation": "The primary purpose of model monitoring in production is to detect issues such as model drift or data drift so teams can act before performance degrades.\nCollecting more data is an early step in building a model; monitoring captures inference inputs and outputs to compare production data with a baseline. Feature engineering extracts and transforms variables from raw data before a model is trained. Training or retraining a model can be a corrective action after monitoring detects a deviation, rather than the monitoring task itself.",
     "isMultiAnswer": false,
     "taskStatement": "1.3",
     "lastVerified": "2026-06-02",
@@ -2200,7 +2200,7 @@
       "D": "Deep Learning always requires less data than traditional Machine Learning"
     },
     "answer": "B",
-    "explanation": "Deep Learning uses neural networks with many layers that automatically discover useful feature representations directly from raw data, removing the need for manual feature engineering that traditional Machine Learning typically requires.\nTraditional Machine Learning is the approach that usually depends on manually engineered features, so option A reverses the relationship. Deep Learning applies to images, audio, text, and other data types, not only text. Deep Learning generally requires more data than traditional Machine Learning because its multi-layered networks have many more parameters to train.",
+    "explanation": "Deep Learning uses neural networks with many layers that automatically discover useful feature representations directly from raw data, removing the need for manual feature engineering that traditional Machine Learning typically requires.\nTraditional Machine Learning is the approach that usually depends on manually engineered features, so the claim that Deep Learning requires them reverses the relationship. Deep Learning applies to images, audio, text, and other data types, not only text. Deep Learning generally requires more data than traditional Machine Learning because its multi-layered networks have many more parameters to train.",
     "isMultiAnswer": false,
     "taskStatement": "1.1",
     "lastVerified": "2026-06-03",

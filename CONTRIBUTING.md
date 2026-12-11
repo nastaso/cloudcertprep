@@ -77,6 +77,35 @@ Some certs (AIF-C01) also use **ordering** (arrange steps into a sequence) and *
 }
 ```
 
+### How an explanation is written
+
+A learner who picked a wrong option should understand why after reading. An explanation has two paragraphs, separated by one `\n`:
+
+1. **Why the right answer is right.** Say what it does and connect it to the words of the question.
+2. **Why each wrong option is wrong.** One sentence or clause per option: name the option by its text, say what it is or does, and why it does not fit here.
+
+Good, from `aif-q017`, a question about grouping customers without labels:
+
+> Reinforcement learning trains an agent through rewards and penalties as it interacts with an environment, which does not apply to segmenting a static dataset of customers.
+
+To avoid, the old text of `aif-q337`, "what is a hallucination?":
+
+> A hallucination is not a visual output, a type of model architecture, or a method of training a model. These options describe unrelated concepts.
+
+It only says what the answer is not, so the learner never finds out what the options are.
+
+- **Never name an option by its letter** ("option A", "A (Transparency)"). The site shuffles the options, so learners see other letters. `npm run validate` stops on the clear cases and warns about the others.
+- **No closing sentence that sums up the wrong options** ("None of these ...").
+- **Take every fact from a page of the vendor** (for AWS exams `docs.aws.amazon.com` or `aws.amazon.com`) and put the address in the pull request.
+- American spelling. About 70 to 120 words for AIF-C01 and 90 to 160 for CLF-C02, both paragraphs together. A short question can need less.
+- In ordering and matching questions, the first paragraph explains the order or the pairs, and the second one the key distinction or a common mistake. Name steps and pairs by their text too.
+
+These rules are for text you write or change. Please do not send pull requests that only restyle old explanations.
+
+If your pull request only fixes an explanation, leave the other fields as they are, including `taskStatement`, `services` and `lastVerified`. If you think the answer, a tag or a service is out of date, say so in the pull request and I will check it.
+
+After any change to a question, run `npm run bank:lastmod` and commit `src/data/bank-lastmod.json`. The tests fail without it.
+
 ### Validation rules (enforced by `npm run validate`)
 
 - Every entry must have: `id`, `question`, `options`, `explanation` (plus the correct-answer field for its `type`).
@@ -87,6 +116,7 @@ Some certs (AIF-C01) also use **ordering** (arrange steps into a sequence) and *
 - For `type: "ordering"`: `correctOrder` is an array that is a permutation of every non-empty option key.
 - For `type: "matching"`: `targets` has keys `1`-`5`, and `correctMatches` maps every option key to a valid target key.
 - `explanation` should be non-empty (warning, not error). For live banks, `npm run validate` enforces exactly two paragraphs separated by one `\n`: correct-answer rationale first, then distractor rationales.
+- `explanation` must not name an option by its letter (error when it is clear, warning when it may be). See "How an explanation is written" above.
 - No em dashes (use ASCII punctuation: `,`, `.`, `:`, `;`, ` - `).
 
 Run validation locally before opening a PR:

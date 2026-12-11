@@ -76,6 +76,9 @@ are no migrations in the repo - and **RLS is the security boundary**, not app co
 
 ## Top gotchas
 
+- **Writing or fixing a question's explanation?** Follow "How an explanation is written" in
+  `CONTRIBUTING.md`. Name options by their text, never by letter: the site shuffles them.
+  Then run `npm run bank:lastmod` and commit `src/data/bank-lastmod.json`, or the tests fail.
 - **Turnstile blocks `localhost` login.** The login page Turnstile widget rejects
   localhost origins; test auth on a deployed preview, not local dev.
 - **Restore `.env.local` byte-identical** after any QA toggle (e.g. flipping a noindex or
