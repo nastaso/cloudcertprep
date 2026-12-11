@@ -977,7 +977,7 @@
       "D": "The process of labeling training data for supervised learning"
     },
     "answer": "B",
-    "explanation": "Prompt engineering is the practice of designing and refining input prompts, for example by adding context, constraints, or examples, to guide a generative model toward accurate, relevant outputs.\nIt is not model compression, not the design of a neural network architecture, and not the labeling of training data.",
+    "explanation": "Prompt engineering is the practice of designing and refining input prompts, for example by adding context, constraints, or examples, to guide a generative model toward accurate, relevant outputs.\nThe model compression option aims for faster execution, and prompt engineering refines the input instructions the model receives. Neural network design concerns the model's structure, which is already in place when a trained model receives a prompt. Data labeling supplies labeled examples for the model to learn from during training.",
     "isMultiAnswer": false,
     "taskStatement": "2.1",
     "lastVerified": "2026-06-02",
