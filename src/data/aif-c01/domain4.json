@@ -287,7 +287,7 @@
       "D": "Explainability"
     },
     "answer": "B",
-    "explanation": "Training on a dataset that does not represent all demographic groups can lead to biased predictions, which is a fairness concern. Fairness is the responsible AI dimension focused on equitable outcomes across groups.\nTransparency and explainability concern revealing how the model makes decisions, and privacy and security concern protecting data. None of these describes the bias introduced by an unrepresentative training dataset.",
+    "explanation": "Training on a dataset that does not represent all demographic groups can lead to biased predictions, which is a fairness concern. Fairness is the responsible AI dimension focused on equitable outcomes across groups.\nA (Transparency) is about making an AI system understandable and testable for stakeholders, not about who appears in the training data. C (Privacy and security) is about data protection and appropriate data access, not about how representative the training data is. D (Explainability) is about understanding and evaluating how a model works and why it produces its outputs, not about whether the training data covers all demographic groups.",
     "isMultiAnswer": false,
     "taskStatement": "4.1",
     "lastVerified": "2026-06-02",
