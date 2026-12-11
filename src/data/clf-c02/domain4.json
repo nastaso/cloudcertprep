@@ -3187,5 +3187,157 @@
     "answer": "B",
     "explanation": "Service Quotas allows customers to view their current quota values for AWS services, monitor usage against those quotas, and submit requests to increase specific limits such as the maximum number of VPCs per Region, all from a single console.\nAWS Support can be used to submit a support case to request limit increases, but Service Quotas provides a more direct and self-service approach specifically designed for viewing and managing resource limits without needing to create a support case. AWS Config tracks the configuration state of AWS resources and evaluates compliance against rules, but it does not monitor or manage service quota limits or provide the ability to request increases. AWS Budgets is a cost management tool for setting spending and usage thresholds and receiving alerts when those thresholds are approached, and has no capability to view or manage service resource limits.",
     "isMultiAnswer": false
+  },
+  {
+    "id": "q1142",
+    "question": "Which AWS Support plan is automatically included for all AWS accounts at no additional charge and provides access to documentation, whitepapers, support forums, and the AWS Health Dashboard?",
+    "options": {
+      "A": "AWS Basic Support",
+      "B": "AWS Developer Support",
+      "C": "AWS Business Support",
+      "D": "AWS Enterprise On-Ramp Support"
+    },
+    "answer": "A",
+    "explanation": "AWS Basic Support is included free for every AWS customer and provides 24/7 access to customer service for account and billing inquiries, documentation, whitepapers, support forums, the AWS Health Dashboard, and seven core AWS Trusted Advisor checks.\nAWS Developer Support is a paid plan aimed at early development and testing that adds business-hours email access to Cloud Support Associates for technical questions. AWS Business Support is a paid plan for production workloads that provides 24/7 phone, chat, and email access to Cloud Support Engineers plus the full set of Trusted Advisor checks. AWS Enterprise On-Ramp Support is a paid tier for production or business-critical workloads that includes a pool of Technical Account Managers and a sub-30-minute response target for business-critical outages.",
+    "isMultiAnswer": false,
+    "taskStatement": "4.3",
+    "lastVerified": "2026-12-11",
+    "services": [
+      "AWS Support",
+      "AWS Health Dashboard",
+      "AWS Trusted Advisor"
+    ]
+  },
+  {
+    "id": "q1143",
+    "question": "A startup is experimenting and building non-production workloads on AWS and wants the lowest-cost paid AWS Support plan that lets one primary contact open technical support cases via email during business hours. Which plan should they choose?",
+    "options": {
+      "A": "AWS Basic Support",
+      "B": "AWS Developer Support",
+      "C": "AWS Business Support",
+      "D": "AWS Enterprise Support"
+    },
+    "answer": "B",
+    "explanation": "AWS Developer Support is designed for testing and early development, offering unlimited technical cases for one primary contact with business-hours email access to Cloud Support Associates and target response times under 24 hours for general guidance and under 12 hours for system impaired issues.\nAWS Basic Support is free, but it only covers account and billing inquiries and does not allow opening technical support cases. AWS Business Support provides 24/7 phone, chat, and email access for unlimited contacts and is intended for production workloads at a higher cost. AWS Enterprise Support is the highest-tier paid plan with a dedicated Technical Account Manager and sub-15-minute response times, which is far beyond what early non-production testing requires.",
+    "isMultiAnswer": false,
+    "taskStatement": "4.3",
+    "lastVerified": "2026-12-11",
+    "services": [
+      "AWS Support"
+    ]
+  },
+  {
+    "id": "q1144",
+    "question": "Which AWS Support plan is the minimum tier required to get 24/7 phone, chat, and email access to Cloud Support Engineers as well as programmatic access via the AWS Support API?",
+    "options": {
+      "A": "AWS Basic Support",
+      "B": "AWS Developer Support",
+      "C": "AWS Business Support",
+      "D": "AWS Enterprise On-Ramp Support"
+    },
+    "answer": "C",
+    "explanation": "AWS Business Support is the lowest-cost plan that includes 24/7 phone, chat, and email access to Cloud Support Engineers, programmatic case and Trusted Advisor integration through the AWS Support API, and a sub-1-hour target response time for production system down cases.\nAWS Basic Support does not include technical support cases or the AWS Support API. AWS Developer Support restricts technical support to email during local business hours and does not include access to the AWS Support API. AWS Enterprise On-Ramp Support also includes 24/7 engineering support and the AWS Support API, but it is a higher-priced tier than Business Support.",
+    "isMultiAnswer": false,
+    "taskStatement": "4.3",
+    "lastVerified": "2026-12-11",
+    "services": [
+      "AWS Support"
+    ]
+  },
+  {
+    "id": "q1145",
+    "question": "Which AWS Support plan provides access to a pool of Technical Account Managers (TAMs), one annual Infrastructure Event Management engagement, and a target response time of less than 30 minutes for business-critical system down cases?",
+    "options": {
+      "A": "AWS Developer Support",
+      "B": "AWS Business Support",
+      "C": "AWS Enterprise On-Ramp Support",
+      "D": "AWS Enterprise Support"
+    },
+    "answer": "C",
+    "explanation": "AWS Enterprise On-Ramp Support bridges Business Support and full Enterprise Support by providing proactive guidance from a pool of Technical Account Managers, one Infrastructure Event Management engagement per year, and a sub-30-minute response target for business-critical system down cases.\nAWS Developer Support has no Technical Account Managers and only offers business-hours email support with a 12-hour target for system impaired cases. AWS Business Support offers a 1-hour target for production system down cases and optional paid Infrastructure Event Management, without Technical Account Manager access. AWS Enterprise Support provides a dedicated Technical Account Manager rather than a shared pool, includes Infrastructure Event Management at no extra cost, and has a sub-15-minute response target for business-critical outages.",
+    "isMultiAnswer": false,
+    "taskStatement": "4.3",
+    "lastVerified": "2026-12-11",
+    "services": [
+      "AWS Support"
+    ]
+  },
+  {
+    "id": "q1146",
+    "question": "A global financial company runs mission-critical workloads on AWS and requires a dedicated Technical Account Manager (TAM) who understands its architecture, plus Concierge Support for billing and account inquiries. Which AWS Support plan meets these requirements?",
+    "options": {
+      "A": "AWS Basic Support",
+      "B": "AWS Business Support",
+      "C": "AWS Enterprise On-Ramp Support",
+      "D": "AWS Enterprise Support"
+    },
+    "answer": "D",
+    "explanation": "AWS Enterprise Support is the only tier that assigns a dedicated Technical Account Manager to partner with the customer on architecture reviews, operational readiness, and cost optimization, while also providing the Concierge Support Team for billing and account inquiries.\nAWS Basic Support and AWS Business Support do not include a Technical Account Manager or the dedicated Concierge Support Team. AWS Enterprise On-Ramp Support provides access to a pool of Technical Account Managers rather than a single dedicated TAM.",
+    "isMultiAnswer": false,
+    "taskStatement": "4.3",
+    "lastVerified": "2026-12-11",
+    "services": [
+      "AWS Support"
+    ]
+  },
+  {
+    "id": "q1147",
+    "question": "How does AWS Trusted Advisor check availability differ across AWS Support plans?",
+    "options": {
+      "A": "Basic and Developer plans receive seven core checks, while Business, Enterprise On-Ramp, and Enterprise plans receive the full set of checks",
+      "B": "Only Enterprise Support includes AWS Trusted Advisor checks",
+      "C": "Developer Support includes the full set of checks, while Basic Support includes none",
+      "D": "All AWS Support plans receive the full set of checks at no extra charge"
+    },
+    "answer": "A",
+    "explanation": "Customers on AWS Basic Support and AWS Developer Support receive access to seven core AWS Trusted Advisor checks covering basic security and service quotas, whereas upgrading to AWS Business Support, Enterprise On-Ramp Support, or Enterprise Support unlocks the full suite of checks across cost optimization, performance, security, fault tolerance, and service quotas.\nEnterprise Support is not the only plan with Trusted Advisor checks, as Basic, Developer, Business, and Enterprise On-Ramp all include either core or full checks. Developer Support is limited to the same seven core checks as Basic Support rather than the full set. All plans do not receive the full set of checks, because full access starts at the Business Support tier.",
+    "isMultiAnswer": false,
+    "taskStatement": "4.3",
+    "lastVerified": "2026-12-11",
+    "services": [
+      "AWS Support",
+      "AWS Trusted Advisor"
+    ]
+  },
+  {
+    "id": "q1148",
+    "question": "A developer on AWS Basic Support wants community-driven answers and AWS-vetted technical articles to troubleshoot an Amazon S3 configuration without purchasing a paid support plan. Which AWS resource should they use?",
+    "options": {
+      "A": "AWS re:Post",
+      "B": "AWS Support Concierge",
+      "C": "AWS Technical Account Manager",
+      "D": "AWS Infrastructure Event Management"
+    },
+    "answer": "A",
+    "explanation": "AWS re:Post is an AWS-managed community question-and-answer site featuring peer-reviewed solutions, official AWS Knowledge Center articles, and community discussions available to all users regardless of support plan.\nAWS Support Concierge is a dedicated billing and account support team included only with higher enterprise tiers, not for technical troubleshooting on Basic Support. A Technical Account Manager is only available with Enterprise On-Ramp or Enterprise Support. Infrastructure Event Management is an architectural planning engagement included with Enterprise tiers or available for a fee on Business Support, not a free self-service resource.",
+    "isMultiAnswer": false,
+    "taskStatement": "4.3",
+    "lastVerified": "2026-12-11",
+    "services": [
+      "AWS Support"
+    ]
+  },
+  {
+    "id": "q1149",
+    "question": "Which TWO capabilities are unlocked when upgrading from AWS Developer Support to AWS Business Support? (Select TWO.)",
+    "options": {
+      "A": "24/7 phone, chat, and email access to Cloud Support Engineers",
+      "B": "Full set of AWS Trusted Advisor checks and recommendations",
+      "C": "A dedicated Technical Account Manager (TAM)",
+      "D": "Less than 15-minute response time for business-critical system down cases",
+      "E": "Consolidated billing across multiple AWS accounts"
+    },
+    "answer": [
+      "A",
+      "B"
+    ],
+    "explanation": "AWS Business Support adds 24/7 phone, chat, and email access to Cloud Support Engineers for unlimited contacts as well as the full set of AWS Trusted Advisor checks across all five pillars, neither of which is included in Developer Support.\nA dedicated Technical Account Manager and a sub-15-minute response time for business-critical system down cases are exclusive to AWS Enterprise Support. Consolidated billing is a free feature of AWS Organizations available on every support tier, including Basic and Developer Support.",
+    "isMultiAnswer": true,
+    "taskStatement": "4.3",
+    "lastVerified": "2026-12-11",
+    "services": [
+      "AWS Support",
+      "AWS Trusted Advisor"
+    ]
   }
 ]
