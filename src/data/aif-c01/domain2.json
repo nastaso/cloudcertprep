@@ -1057,7 +1057,7 @@
       "D": "Simplicity"
     },
     "answer": "C",
-    "explanation": "Inaccuracy is a known disadvantage of generative AI, which can produce incorrect, biased, or fabricated information that requires validation and human oversight.\nAdaptability and responsiveness are advantages of generative AI, and simplicity is not a disadvantage. None of these represents a drawback of generative AI solutions.",
+    "explanation": "Inaccuracy is a known disadvantage of generative AI, which can produce incorrect, biased, or fabricated information that requires validation and human oversight.\nA (Adaptability) means the model can adjust to different tasks and inputs, which is an advantage, not a drawback. B (Responsiveness) means the model reacts to requests and produces results quickly, which is also an advantage. D (Simplicity) means something is plain and easy to work with, and being simple is not a disadvantage of generative AI.",
     "isMultiAnswer": false,
     "taskStatement": "2.2",
     "lastVerified": "2026-06-02",

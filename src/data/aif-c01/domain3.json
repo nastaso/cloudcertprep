@@ -612,7 +612,7 @@
       "D": "It guarantees deterministic, repeatable outputs"
     },
     "answer": "C",
-    "explanation": "RAG retrieves relevant external documents at inference time and conditions generation on them, enriching responses with up-to-date, domain-specific knowledge without retraining the model.\nRAG does not speed up training or reduce the model's parameter count, and it does not make a generative model's outputs deterministic.",
+    "explanation": "RAG retrieves relevant external documents at inference time and conditions generation on them, enriching responses with up-to-date, domain-specific knowledge without retraining the model.\nA (It speeds up training of the underlying language model) is wrong because RAG leaves the model's training untouched and adds a retrieval step at inference time instead. B (It reduces the model's parameter count to save memory) is wrong because the model keeps its parameters; RAG only adds external knowledge at query time. D (It guarantees deterministic, repeatable outputs) is wrong because generation stays probabilistic, and per the Bedrock documentation a lower temperature leads to more deterministic responses, not to guaranteed identical outputs.",
     "isMultiAnswer": false,
     "taskStatement": "3.1",
     "lastVerified": "2026-06-02",
