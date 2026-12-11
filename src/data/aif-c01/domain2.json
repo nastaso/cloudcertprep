@@ -875,7 +875,7 @@
       "D": "They remove the need for any coding"
     },
     "answer": "C",
-    "explanation": "AWS generative AI services provide managed infrastructure, pre-trained foundation models, and APIs, which lower the barrier to entry by removing the need to build and train large models from scratch.\nThese services are not always free, they do not guarantee perfect accuracy, and they do not remove the need for any coding; those statements overstate what the services provide.",
+    "explanation": "AWS generative AI services provide managed infrastructure, pre-trained foundation models, and APIs, which lower the barrier to entry by removing the need to build and train large models from scratch.\n**\"They are always free\"** is wrong because AWS generative AI services such as Amazon Bedrock bill based on usage (for example, per input and output token or provisioned throughput), with only limited free-tier or trial allowances. **\"They guarantee 100% accuracy\"** is wrong because generative AI models are probabilistic and can still produce inaccurate or hallucinated outputs, so applications still need evaluation and guardrails. **\"They remove the need for any coding\"** is wrong because building an application still requires code to call the service APIs, format prompts, and integrate responses into your workflow.",
     "isMultiAnswer": false,
     "taskStatement": "2.3",
     "lastVerified": "2026-06-02",
