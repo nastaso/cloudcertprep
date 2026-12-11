@@ -2200,7 +2200,7 @@
       "D": "Deep Learning always requires less data than traditional Machine Learning"
     },
     "answer": "B",
-    "explanation": "Deep Learning uses neural networks with many layers that automatically discover useful feature representations directly from raw data, removing the need for manual feature engineering that traditional Machine Learning typically requires.\nTraditional Machine Learning is the approach that usually depends on manually engineered features, so option A reverses the relationship. Deep Learning applies to images, audio, text, and other data types, not only text. Deep Learning generally requires more data than traditional Machine Learning because its multi-layered networks have many more parameters to train.",
+    "explanation": "Deep Learning uses neural networks with many layers that automatically discover useful feature representations directly from raw data, removing the need for manual feature engineering that traditional Machine Learning typically requires.\nTraditional Machine Learning is the approach that usually depends on manually engineered features, so the claim that Deep Learning requires them reverses the relationship. Deep Learning applies to images, audio, text, and other data types, not only text. Deep Learning generally requires more data than traditional Machine Learning because its multi-layered networks have many more parameters to train.",
     "isMultiAnswer": false,
     "taskStatement": "1.1",
     "lastVerified": "2026-06-03",
