@@ -1232,7 +1232,7 @@
       "D": "Cost depends on the number of concurrent users"
     },
     "answer": "B",
-    "explanation": "Token-based pricing charges for the total number of input and output tokens processed in each request, so including long conversation histories increases the input token count on every call and directly drives up costs.\nAmazon Bedrock does not charge a flat fee per API call regardless of content. Pricing is not based on processing time or concurrent user count; it is based on token volume.",
+    "explanation": "Token-based pricing charges for the total number of input and output tokens processed in each request, so including long conversation histories increases the input token count on every call and directly drives up costs.\nAmazon Bedrock does not charge a flat fee per API call regardless of content. On-Demand inference bills per input and output token processed rather than by per-request processing duration, whereas Provisioned Throughput bills hourly by model unit. Concurrent user count affects capacity planning rather than the per-token price, because On-Demand charges are based on total token volume.",
     "isMultiAnswer": false,
     "taskStatement": "2.1",
     "lastVerified": "2026-06-03",
