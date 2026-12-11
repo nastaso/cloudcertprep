@@ -806,7 +806,7 @@
       "D": "A model evaluation metric"
     },
     "answer": "C",
-    "explanation": "A token is the basic unit of text, such as a word or sub-word, that a model processes and generates, which is what the term refers to.\nA token is not a security feature, not a type of neural network, and not a model evaluation metric; those describe unrelated concepts.",
+    "explanation": "A token is the basic unit of text, such as a word or sub-word, that a model processes and generates, which is what the term refers to.\nSafety and content filtering are handled by features such as Amazon Bedrock Guardrails, whereas tokens are units of text. A foundation model uses a neural network architecture to process tokens rather than being a token itself. Model evaluation jobs score outputs using metrics such as correctness, faithfulness, and completeness, while tokens measure text length.",
     "isMultiAnswer": false,
     "taskStatement": "2.1",
     "lastVerified": "2026-06-02",
