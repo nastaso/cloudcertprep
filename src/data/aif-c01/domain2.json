@@ -576,7 +576,7 @@
       "D": "Translation"
     },
     "answer": "C",
-    "explanation": "A prompt is the input instruction or query provided to a foundation model that guides what it should do, helping it produce a more accurate response.\nDirection and dialog are not the term for the model's input instruction. Translation is a task type, not the instruction itself.",
+    "explanation": "A prompt is the input instruction or query provided to a foundation model that guides what it should do, helping it produce a more accurate response.\n**\"Direction\"** is wrong because it is a general term for guidance or orientation, not the name of an input passed to a foundation model. **\"Dialog\"** is wrong because it refers to a multi-turn conversation exchange rather than an individual instruction or query sent to the model. **\"Translation\"** is wrong because it is a task type the model can perform, not the instruction itself.",
     "isMultiAnswer": false,
     "taskStatement": "2.1",
     "lastVerified": "2026-06-02",
