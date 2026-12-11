@@ -480,10 +480,10 @@
       "A": "AWS Auto Scaling",
       "B": "Amazon Redshift",
       "C": "AWS CloudTrail",
-      "D": "AWS Lambda"
+      "D": "Amazon CloudWatch"
     },
     "answer": "A",
-    "explanation": "AWS Auto Scaling automatically adjusts the number of EC2 instances based on defined policies, eliminating the need for manual capacity planning decisions and ensuring the application always has the right amount of compute capacity.\nAmazon Redshift is a fully managed data warehouse service designed for running analytical queries across large datasets, and has no capability to automatically scale application infrastructure. AWS CloudTrail is a logging and auditing service that records API calls and account activity across an AWS environment, and does not manage or adjust application capacity. AWS Lambda is a serverless compute service that runs code in response to events without provisioning servers, but it is an event-driven execution environment rather than a service that scales existing application infrastructure up and down.",
+    "explanation": "AWS Auto Scaling monitors your applications and automatically adjusts the capacity of scalable resources, such as Amazon EC2 Auto Scaling groups, Amazon ECS tasks, Amazon DynamoDB tables, and Amazon Aurora replicas, so the application scales up and down with demand without you making capacity planning decisions in advance.\nAmazon Redshift is a fully managed data warehouse service designed for running analytical queries across large datasets, and has no capability to automatically scale application infrastructure. AWS CloudTrail is a logging and auditing service that records API calls and account activity across an AWS environment, and does not manage or adjust application capacity. Amazon CloudWatch collects metrics and raises alarms that scaling policies can act on, but CloudWatch itself only monitors resources and does not add or remove capacity.",
     "isMultiAnswer": false
   },
   {
