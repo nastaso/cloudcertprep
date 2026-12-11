@@ -23,7 +23,12 @@
     },
     "answer": "B",
     "explanation": "The AWS Support Concierge, available exclusively on the Enterprise Support plan, is a dedicated team for billing and account inquiries, providing fast and personalized assistance.\nAWS Health Dashboard provides real-time and personalized alerts about AWS service events that may affect your resources, and is a service health monitoring tool rather than a billing or account support contact. AWS Customer Service handles general account and billing enquiries for all customers but does not provide the dedicated, personalized support that the Concierge team offers to Enterprise plan holders. AWS Business Support provides 24/7 access to Cloud Support Engineers for technical issues and includes Infrastructure Event Management for an additional fee, but does not include a dedicated Concierge team for billing and account guidance.",
-    "isMultiAnswer": false
+    "isMultiAnswer": false,
+    "taskStatement": "4.3",
+    "lastVerified": "2026-12-11",
+    "services": [
+      "AWS Support"
+    ]
   },
   {
     "id": "q016",
@@ -36,7 +41,13 @@
     },
     "answer": "D",
     "explanation": "AWS Cost and Usage Reports provide the most detailed and comprehensive breakdown of actual AWS spending, including EC2 billing activity, by time period and resource.\nAWS Budgets lets you set custom cost and usage thresholds and receive alerts when those thresholds are exceeded, and is a cost governance and alerting tool rather than a service for reviewing historical billing activity. The AWS Pricing Calculator estimates future costs for AWS services before provisioning them, and does not provide reports on historical billing activity. AWS Systems Manager provides operational tools for managing and automating tasks across AWS infrastructure, and has no connection to billing reporting or cost analysis.",
-    "isMultiAnswer": false
+    "isMultiAnswer": false,
+    "taskStatement": "4.2",
+    "lastVerified": "2026-12-11",
+    "services": [
+      "AWS Cost and Usage Reports",
+      "Amazon EC2"
+    ]
   },
   {
     "id": "q017",
