@@ -631,20 +631,20 @@
     "isMultiAnswer": false
   },
   {
-  "id": "aif-q329",
-  "question": "Which of the following is an example of unsupervised learning?",
-  "options": {
-    "A": "Predicting house prices",
-    "B": "Spam detection",
-    "C": "Clustering customer segments",
-    "D": "Image classification"
-  },
-  "answer": "C",
-  "explanation": "Clustering customer segments is an example of unsupervised learning because the algorithm groups data points based on similarity without being given any labeled examples or predefined categories to learn from. The model discovers the structure in the data on its own.\nPredicting house prices uses labeled training data where each example has a known price, making it a supervised regression task. Spam detection trains a model on emails already labeled as spam or not spam, making it a supervised classification task. Image classification trains a model on images with known labels, such as cat or dog, also making it a supervised classification task.",
-  "isMultiAnswer": false,
-  "taskStatement": "1.1",
-  "lastVerified": "2026-05-30",
-  "services": []
+    "id": "aif-q329",
+    "question": "Which of the following is an example of unsupervised learning?",
+    "options": {
+      "A": "Predicting house prices",
+      "B": "Spam detection",
+      "C": "Clustering customer segments",
+      "D": "Image classification"
+    },
+    "answer": "C",
+    "explanation": "Clustering customer segments is an example of unsupervised learning because the algorithm groups data points based on similarity without being given any labeled examples or predefined categories to learn from. The model discovers the structure in the data on its own.\nPredicting house prices uses labeled training data where each example has a known price, making it a supervised regression task. Spam detection trains a model on emails already labeled as spam or not spam, making it a supervised classification task. Image classification trains a model on images with known labels, such as cat or dog, also making it a supervised classification task.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.1",
+    "lastVerified": "2026-05-30",
+    "services": []
   },
   {
     "id": "q330",
@@ -2611,5 +2611,22 @@
     "answer": "B",
     "explanation": "Rehosting, or lift and shift, moves the application to AWS without any changes to the code or architecture, while replatforming, or lift, tinker, and shift, makes targeted optimizations during migration such as switching to a managed database or changing the caching layer, without fundamentally redesigning the application.\nRehosting does not change any application code, and replatforming makes only targeted changes, so the first option reverses the relationship between the two strategies. Rehosting moves the existing application to the cloud rather than replacing it with SaaS, which would be the repurchase strategy. Rehosting is generally faster than replatforming because it requires fewer changes and less testing, not slower, since the application is moved without modification.",
     "isMultiAnswer": false
+  },
+  {
+    "id": "q1142",
+    "question": "A company wants to migrate existing per-socket and per-core commercial software licenses to AWS without purchasing new cloud-bundled licenses. Which AWS pricing and hosting approach supports using those existing licenses?",
+    "options": {
+      "A": "Bring Your Own License (BYOL) on Amazon EC2 Dedicated Hosts",
+      "B": "AWS Free Tier Always Free",
+      "C": "Amazon EC2 Spot Instances with default shared tenancy",
+      "D": "AWS Budgets cost-allocation tags"
+    },
+    "answer": "A",
+    "explanation": "Bring Your Own License (BYOL) on Amazon EC2 Dedicated Hosts lets organizations apply eligible existing server-bound software licenses to physical servers dedicated to their use on AWS.\nAWS Free Tier is a promotional usage allowance rather than a commercial license model, Spot Instances on shared tenancy do not provide dedicated physical socket/core visibility required for server-bound BYOL terms, and AWS Budgets cost-allocation tags are for cost tracking rather than software licensing.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.4",
+    "services": [
+      "Amazon EC2"
+    ]
   }
 ]
