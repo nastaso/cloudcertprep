@@ -1620,7 +1620,7 @@
       "D": "To train new models"
     },
     "answer": "B",
-    "explanation": "The primary purpose of model monitoring in production is to detect issues such as model drift or data drift so teams can act before performance degrades.\nCollecting more data, performing feature engineering, and training new models are separate lifecycle activities, not the purpose of monitoring a deployed model.",
+    "explanation": "The primary purpose of model monitoring in production is to detect issues such as model drift or data drift so teams can act before performance degrades.\nCollecting more data is not the goal; Model Monitor captures inference inputs and outputs so monitoring jobs can compare production data with a baseline. Performing feature engineering is not part of the monitoring workflow, which captures data, creates a baseline, schedules monitoring jobs, and inspects reports. Training or retraining a model can be a corrective action after monitoring detects a deviation, rather than the monitoring task itself.",
     "isMultiAnswer": false,
     "taskStatement": "1.3",
     "lastVerified": "2026-06-02",
