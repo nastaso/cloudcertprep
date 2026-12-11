@@ -10,7 +10,13 @@
     },
     "answer": "B",
     "explanation": "With consolidated billing, Reserved Instance discounts are automatically shared across all accounts in the organization, so any account can benefit from the hourly cost savings.\nThe Reserved Instance discounts applying only to the master account is incorrect because consolidated billing specifically shares RI benefits across all member accounts in the organization, not just the account that purchased them. The claim that reserved instances have better performance than On-Demand instances is false because both run on the same underlying AWS infrastructure, and the Reserved Instance pricing model is a billing commitment rather than a different hardware tier. Consolidated billing does provide real cost benefits beyond purely organizational purposes, combining usage for volume discounts and sharing Reserved Instance savings across accounts, so the claim that it is for informational purposes only is incorrect.",
-    "isMultiAnswer": false
+    "isMultiAnswer": false,
+    "taskStatement": "4.1",
+    "lastVerified": "2026-12-11",
+    "services": [
+      "AWS Organizations",
+      "Amazon EC2"
+    ]
   },
   {
     "id": "q009",
