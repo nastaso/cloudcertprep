@@ -541,10 +541,10 @@
       "A": "AWS Pricing Calculator",
       "B": "AWS Cost Explorer",
       "C": "AWS Budgets",
-      "D": "AWS Migration Hub"
+      "D": "AWS Transform"
     },
     "answer": "A",
-    "explanation": "The AWS Pricing Calculator allows customers to model AWS service configurations and estimate costs, enabling comparison with on-premises infrastructure spending to produce detailed reports on projected savings from migration.\nAWS Cost Explorer provides interactive visualisations of existing AWS spending and usage patterns with forecasting capability, and requires active AWS usage data to generate analysis rather than providing pre-migration cost estimates. AWS Budgets lets you set custom cost and usage thresholds and receive alerts when those thresholds are exceeded, and is a cost monitoring and governance tool rather than a migration savings estimation service. AWS Migration Hub provides a centralized location for tracking the progress of application migrations, and is a migration tracking service rather than a cost estimation tool.",
+    "explanation": "The AWS Pricing Calculator allows customers to model AWS service configurations and estimate costs, enabling comparison with on-premises infrastructure spending to produce detailed reports on projected savings from migration.\nAWS Cost Explorer provides interactive visualisations of existing AWS spending and usage patterns with forecasting capability, and requires active AWS usage data to generate analysis rather than providing pre-migration cost estimates. AWS Budgets lets you set custom cost and usage thresholds and receive alerts when those thresholds are exceeded, and is a cost monitoring and governance tool rather than a migration savings estimation service. AWS Transform is an agentic AI service that accelerates migrating and modernizing workloads to AWS, rather than a pre-migration cost estimation tool.",
     "isMultiAnswer": false
   },
   {
