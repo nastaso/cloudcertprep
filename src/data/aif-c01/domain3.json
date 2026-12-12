@@ -1110,7 +1110,7 @@
       "D": "The amount of data used to fine-tune the model"
     },
     "answer": "B",
-    "explanation": "These terms describe how many examples are placed in the prompt: zero-shot gives none, one-shot gives a single example, and few-shot gives a small set, all without retraining the model.\nThey do not refer to the model architecture, the number of reasoning steps, or the amount of fine-tuning data, which are unrelated to how many in-prompt examples are supplied.",
+    "explanation": "These terms describe how many examples are placed in the prompt: zero-shot gives none, one-shot gives a single example, and few-shot gives a small set, all without retraining the model.\nThe model architecture used refers to how layers and components are structured in a neural network, such as a transformer, rather than how a prompt is written. The number of reasoning steps the model takes is controlled by chain-of-thought prompting, which guides a model to break a problem into intermediate steps instead of counting examples. The amount of data used to fine-tune the model belongs to model customization, which updates model weights on labeled training datasets rather than supplying examples at inference time.",
     "isMultiAnswer": false,
     "taskStatement": "3.2",
     "lastVerified": "2026-06-02",
