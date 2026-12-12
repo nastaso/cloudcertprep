@@ -968,5 +968,22 @@
       "Amazon Augmented AI (Amazon A2I)",
       "Amazon SageMaker Model Cards"
     ]
+  },
+  {
+    "id": "aif-q467",
+    "question": "A company is deploying a customer-facing generative AI chatbot on AWS and needs to block prohibited topics and redact personally identifiable information (PII) from both user prompts and model responses. Which AWS capability directly provides these safeguards?",
+    "options": {
+      "A": "Amazon Bedrock Guardrails",
+      "B": "Amazon SageMaker Neo",
+      "C": "AWS Glue DataBrew",
+      "D": "Amazon Transcribe"
+    },
+    "answer": "A",
+    "explanation": "Amazon Bedrock Guardrails evaluates user inputs and foundation model responses against configurable policies to filter harmful content, block denied topics, and redact or mask sensitive information such as PII across supported models.\nSageMaker Neo optimizes trained machine learning models for edge hardware rather than moderating generative AI prompts, AWS Glue DataBrew is a visual data preparation tool for analytics, and Amazon Transcribe converts speech to text without enforcing generative AI content policies.",
+    "isMultiAnswer": false,
+    "taskStatement": "4.1",
+    "services": [
+      "Amazon Bedrock"
+    ]
   }
 ]
