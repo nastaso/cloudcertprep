@@ -3347,15 +3347,15 @@
   },
   {
     "id": "q678",
-    "question": "Which AWS service provides a secure, fast, and cost-effective way to migrate or transport exabyte-scale datasets into AWS?",
+    "question": "Which AWS service automates and accelerates moving large datasets between on-premises storage systems and AWS storage services such as Amazon S3 and Amazon EFS over a network connection?",
     "options": {
       "A": "AWS Batch",
-      "B": "AWS Snowball",
+      "B": "AWS DataSync",
       "C": "AWS Migration Hub",
-      "D": "AWS Snowmobile"
+      "D": "AWS Storage Gateway"
     },
-    "answer": "D",
-    "explanation": "AWS Snowmobile is an exabyte-scale data transfer service using a 45-foot shipping container that can move up to 100 PB per trip, designed for the largest possible data migrations to AWS.\nAWS Batch is a managed service for running batch computing workloads at scale across EC2 instances, and is a job scheduling and compute service with no capability to physically transport or migrate datasets into AWS. AWS Snowball is a physical data transport device suited for transferring up to 80 TB per device, which at 500 TB would require multiple devices but at exabyte scale is not designed for migrations of that magnitude, where Snowmobile is the appropriate choice. AWS Migration Hub provides a centralized location for tracking the progress of application migrations to AWS using various migration tools, and is a migration monitoring service rather than a physical data transport solution for exabyte-scale datasets.",
+    "answer": "B",
+    "explanation": "AWS DataSync is a managed online data transfer service that automates, encrypts, and accelerates moving large amounts of data between on-premises storage systems and AWS storage services such as Amazon S3, Amazon EFS, and Amazon FSx.\nAWS Batch is a managed service for running batch computing workloads across Amazon EC2 and AWS Fargate, not for transferring datasets into AWS storage. AWS Migration Hub provides a centralized dashboard for tracking the progress of application migrations to AWS rather than performing the data transfer itself. AWS Storage Gateway connects on-premises environments to AWS cloud storage for ongoing hybrid access rather than automated bulk data transfer.",
     "isMultiAnswer": false
   },
   {
