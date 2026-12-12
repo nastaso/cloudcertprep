@@ -4365,15 +4365,15 @@
   },
   {
     "id": "q960",
-    "question": "Which AWS storage service is designed to transfer petabytes of data in and out of the cloud?",
+    "question": "A company needs to migrate several petabytes of data from its on-premises data center to Amazon S3 because its existing network connection is too slow. Which AWS solution lets the company bring physical storage devices to a secure AWS facility for high-speed data transfer?",
     "options": {
       "A": "AWS Storage Gateway",
-      "B": "Amazon S3 Glacier Deep Archive",
-      "C": "Amazon Lightsail",
-      "D": "AWS Snowball"
+      "B": "AWS DataSync",
+      "C": "AWS Data Transfer Terminal",
+      "D": "Amazon S3 Glacier Deep Archive"
     },
-    "answer": "D",
-    "explanation": "AWS Snowball is a physical data transport device from the AWS Snow Family designed to transfer petabytes of data in and out of the AWS Cloud, bypassing slow or expensive network transfers for large-scale migrations.\nAWS Storage Gateway is a hybrid storage service that connects on-premises environments to AWS cloud storage for ongoing integration, and is not designed for bulk petabyte-scale physical data transfer. Amazon S3 Glacier Deep Archive is a low-cost archival storage class for data that is rarely accessed, and has no capability to physically or programmatically transfer large volumes of data into AWS. Amazon Lightsail is a simplified compute service for deploying virtual servers, containers, and web applications with minimal configuration, and has no connection to large-scale data transfer or migration.",
+    "answer": "C",
+    "explanation": "AWS Data Transfer Terminal provides secure physical facilities where customers bring their own storage devices and connect directly to the AWS network over high-throughput connections to upload large datasets quickly without relying on slow corporate internet links.\nAWS Storage Gateway is a hybrid cloud storage service that gives on-premises applications ongoing access to AWS storage rather than serving as a bulk physical upload facility. AWS DataSync automates and accelerates online data transfers over existing network connections, so it remains limited by available network bandwidth when transferring petabytes on a tight deadline. Amazon S3 Glacier Deep Archive is a low-cost archival storage class in Amazon S3 for long-term data retention, not a data migration or physical transfer mechanism.",
     "isMultiAnswer": false
   },
   {
