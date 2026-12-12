@@ -1407,5 +1407,89 @@
       "Amazon SageMaker JumpStart",
       "Amazon Q Business"
     ]
+  },
+  {
+    "id": "aif-q467",
+    "question": "Which TWO characteristics describe a foundation model (FM)? (Select TWO.)",
+    "options": {
+      "A": "Pretrained on broad, large-scale datasets",
+      "B": "Capable of being adapted to multiple downstream tasks",
+      "C": "Trained from scratch for a single narrow task only",
+      "D": "Restricted to processing structured tabular data",
+      "E": "Guaranteed to produce deterministic outputs without configuration"
+    },
+    "answer": [
+      "A",
+      "B"
+    ],
+    "explanation": "A foundation model is pretrained on massive, diverse datasets so it learns general representations, and it can then be adapted through prompting or fine-tuning to perform many downstream tasks such as summarization, classification, and code generation.\nModels trained from scratch for a single narrow task describe traditional task-specific ML models rather than general-purpose foundation models. Foundation models commonly process unstructured modalities such as text, images, and audio rather than being limited to tabular data. Generative foundation models sample from probability distributions, so their outputs are not inherently deterministic.",
+    "isMultiAnswer": true,
+    "taskStatement": "2.1",
+    "lastVerified": "2026-12-12",
+    "services": []
+  },
+  {
+    "id": "aif-q468",
+    "question": "Which TWO factors directly affect the cost of running on-demand inference for a text foundation model on Amazon Bedrock? (Select TWO.)",
+    "options": {
+      "A": "Number of input tokens processed",
+      "B": "Number of output tokens generated",
+      "C": "Number of AWS IAM roles in the account",
+      "D": "Size of the model's original pretraining corpus",
+      "E": "Number of Amazon S3 buckets in the same Region"
+    },
+    "answer": [
+      "A",
+      "B"
+    ],
+    "explanation": "With on-demand pricing in Amazon Bedrock, text foundation models are billed based on the volume of input tokens sent in the prompt and the volume of output tokens generated in the response.\nThe number of AWS IAM roles in an account has no charge and does not affect inference billing. The size of the original pretraining corpus is fixed by the model provider and is not a per-request usage meter. The number of Amazon S3 buckets in the Region is unrelated to Amazon Bedrock inference pricing.",
+    "isMultiAnswer": true,
+    "taskStatement": "2.2",
+    "lastVerified": "2026-12-12",
+    "services": [
+      "Amazon Bedrock"
+    ]
+  },
+  {
+    "id": "aif-q469",
+    "question": "Which TWO Amazon Bedrock capabilities help ground a foundation model's responses in a company's private data without retraining the base model? (Select TWO.)",
+    "options": {
+      "A": "Amazon Bedrock Knowledge Bases",
+      "B": "Retrieval Augmented Generation (RAG)",
+      "C": "Amazon Polly",
+      "D": "AWS DeepRacer",
+      "E": "Amazon Transcribe"
+    },
+    "answer": [
+      "A",
+      "B"
+    ],
+    "explanation": "Amazon Bedrock Knowledge Bases implements a managed Retrieval Augmented Generation (RAG) workflow that retrieves relevant passages from private data sources and injects them into the prompt at inference time, grounding responses without retraining the model.\nAmazon Polly converts text into lifelike speech and does not retrieve or ground facts from private enterprise documents. AWS DeepRacer is a reinforcement-learning service for autonomous racing rather than enterprise knowledge retrieval. Amazon Transcribe converts speech to text and does not ground foundation model responses in private data.",
+    "isMultiAnswer": true,
+    "taskStatement": "2.3",
+    "lastVerified": "2026-12-12",
+    "services": [
+      "Amazon Bedrock"
+    ]
+  },
+  {
+    "id": "aif-q470",
+    "question": "Which TWO limitations must an organization plan for when using generative AI foundation models in production business workflows? (Select TWO.)",
+    "options": {
+      "A": "Hallucinations that produce plausible-sounding but incorrect facts",
+      "B": "Knowledge cutoffs that leave the model unaware of recent events",
+      "C": "Inability to generate coherent natural language paragraphs",
+      "D": "Requirement to label every training example manually before pretraining",
+      "E": "Complete elimination of prompt design or evaluation needs"
+    },
+    "answer": [
+      "A",
+      "B"
+    ],
+    "explanation": "Foundation models can hallucinate plausible but factually wrong statements, and their parametric knowledge stops at their training cutoff date, requiring grounding or verification for current or high-stakes workflows.\nModern foundation models excel at generating coherent natural language rather than failing to produce fluent text. Pretraining foundation models typically relies on self-supervised learning over unlabeled data rather than manual labeling of every example. Production workflows still require careful prompt engineering and ongoing evaluation rather than eliminating those steps.",
+    "isMultiAnswer": true,
+    "taskStatement": "2.2",
+    "lastVerified": "2026-12-12",
+    "services": []
   }
 ]
