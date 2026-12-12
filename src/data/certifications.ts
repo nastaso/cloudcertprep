@@ -366,7 +366,7 @@ export const CERTIFICATIONS: Record<string, Certification> = {
     passingScore: 700,
     domains: [
       { id: 1, name: 'Fundamentals of AI and ML', questionCount: 133, examProportion: 0.20, weight: 20, taskRange: '1.1-1.3', blurb: 'basic AI and machine-learning ideas and terms, real-world uses for AI, and the stages of the machine-learning lifecycle' },
-      { id: 2, name: 'Fundamentals of Generative AI', questionCount: 80, examProportion: 0.24, weight: 24, taskRange: '2.1-2.3', blurb: 'how generative AI and foundation models work, which business problems they can and cannot solve, and the AWS services used to build generative AI applications' },
+      { id: 2, name: 'Fundamentals of Generative AI', questionCount: 84, examProportion: 0.24, weight: 24, taskRange: '2.1-2.3', blurb: 'how generative AI and foundation models work, which business problems they can and cannot solve, and the AWS services used to build generative AI applications' },
       { id: 3, name: 'Applications of Foundation Models', questionCount: 104, examProportion: 0.28, weight: 28, taskRange: '3.1-3.4', blurb: 'how to design applications that use foundation models, prompt engineering, training and fine-tuning, and how to measure model performance' },
       { id: 4, name: 'Guidelines for Responsible AI', questionCount: 54, examProportion: 0.14, weight: 14, taskRange: '4.1-4.2', blurb: 'how to build responsible AI systems and why transparent, explainable models earn user trust' },
       { id: 5, name: 'Security, Compliance, and Governance', questionCount: 48, examProportion: 0.14, weight: 14, taskRange: '5.1-5.2', blurb: 'how to secure AI systems and the governance, compliance, and regulation rules that apply to AI and machine learning on AWS' },
