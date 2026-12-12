@@ -961,7 +961,7 @@
       "D": "Deployment"
     },
     "answer": "B",
-    "explanation": "Marketing is a business activity and is not part of the technical FM lifecycle, which covers stages such as data selection, pre-training, fine-tuning, evaluation, and deployment.\nFine-tuning, pre-training, and deployment are all genuine lifecycle stages, so none of them is the correct answer to what is NOT a stage.",
+    "explanation": "Marketing is a business activity and is not part of the technical FM lifecycle, which covers stages such as data selection, pre-training, fine-tuning, evaluation, and deployment.\nPre-training trains a foundation model on vast unlabeled datasets using self-supervised learning to build general language and pattern representations. Fine-tuning adapts a pre-trained model to a narrower domain or task by updating its weights on smaller, task-specific labeled datasets. Deployment hosts the evaluated model on an endpoint so applications and end users can send inference requests in production.",
     "isMultiAnswer": false,
     "taskStatement": "2.1",
     "lastVerified": "2026-06-02",
