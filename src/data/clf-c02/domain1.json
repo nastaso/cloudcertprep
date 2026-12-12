@@ -631,22 +631,6 @@
     "isMultiAnswer": false
   },
   {
-  "id": "aif-q329",
-  "question": "Which of the following is an example of unsupervised learning?",
-  "options": {
-    "A": "Predicting house prices",
-    "B": "Spam detection",
-    "C": "Clustering customer segments",
-    "D": "Image classification"
-  },
-  "answer": "C",
-  "explanation": "Clustering customer segments is an example of unsupervised learning because the algorithm groups data points based on similarity without being given any labeled examples or predefined categories to learn from. The model discovers the structure in the data on its own.\nPredicting house prices uses labeled training data where each example has a known price, making it a supervised regression task. Spam detection trains a model on emails already labeled as spam or not spam, making it a supervised classification task. Image classification trains a model on images with known labels, such as cat or dog, also making it a supervised classification task.",
-  "isMultiAnswer": false,
-  "taskStatement": "1.1",
-  "lastVerified": "2026-05-30",
-  "services": []
-  },
-  {
     "id": "q330",
     "question": "Why do many startup companies prefer AWS over traditional on-premises solutions?",
     "options": {
