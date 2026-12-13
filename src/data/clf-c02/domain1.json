@@ -2140,7 +2140,7 @@
   },
   {
     "id": "q1094",
-    "question": "Which perspectives of the AWS Cloud Adoption Framework (AWS CAF) are categorized as technical capabilities? (Select TWO)",
+    "question": "Which perspectives of the AWS Cloud Adoption Framework (AWS CAF) are categorized as technical capabilities?",
     "options": {
       "A": "Business",
       "B": "Platform",
@@ -2235,7 +2235,7 @@
   },
   {
     "id": "q1121",
-    "question": "Which AWS Cloud Adoption Framework (AWS CAF) perspectives are categorized as business capabilities? (Select TWO)",
+    "question": "Which AWS Cloud Adoption Framework (AWS CAF) perspectives are categorized as business capabilities?",
     "options": {
       "A": "Business",
       "B": "Platform",
@@ -2291,7 +2291,7 @@
   },
   {
     "id": "q1125",
-    "question": "Which transformation domains are defined by the AWS Cloud Adoption Framework (AWS CAF)? (Select TWO)",
+    "question": "Which transformation domains are defined by the AWS Cloud Adoption Framework (AWS CAF)?",
     "options": {
       "A": "Product",
       "B": "Security",
@@ -2425,7 +2425,7 @@
   },
   {
     "id": "q1103",
-    "question": "Which of the following are valid migration strategies defined in the AWS Cloud Adoption Framework (AWS CAF)? (Select TWO)",
+    "question": "Which of the following are valid migration strategies defined in the AWS Cloud Adoption Framework (AWS CAF)?",
     "options": {
       "A": "Rehost",
       "B": "Revalidate",
@@ -2572,7 +2572,7 @@
   },
   {
     "id": "q1139",
-    "question": "A company has 500 on-premises servers to migrate. After assessment, 200 are identified as candidates for lift-and-shift, 100 need database engine changes, 50 will be replaced with SaaS, and 150 are no longer needed. Which combination of migration strategies applies? (Select TWO)",
+    "question": "A company has 500 on-premises servers to migrate. After assessment, 200 are identified as candidates for lift-and-shift, 100 need database engine changes, 50 will be replaced with SaaS, and 150 are no longer needed. Which combination of migration strategies applies?",
     "options": {
       "A": "Rehost for the 200 servers",
       "B": "Replatform for the 100 database servers",
