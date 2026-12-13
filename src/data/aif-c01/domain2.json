@@ -859,7 +859,7 @@
       "D": "A model that requires no training data"
     },
     "answer": "C",
-    "explanation": "A foundation model is a large model pre-trained on vast amounts of data that can be adapted or fine-tuned for many downstream tasks such as text generation, summarization, and question answering.\nA foundation model is not limited to text and is not built only for image generation, and it is trained on large amounts of data, so the claim that it needs no training data is incorrect.",
+    "explanation": "A foundation model is a large model pre-trained on vast amounts of data that can be adapted or fine-tuned for many downstream tasks such as text generation, summarization, and question answering.\n\"A model that can only generate text\" describes a single data type, but foundation models are often multimodal, handling text, images, audio, and video. \"A model designed specifically for image generation\" is one narrow use of a model that adapts to many tasks. \"A model that requires no training data\" is backwards: a foundation model is pre-trained on vast amounts of data, which is what makes it adaptable.",
     "isMultiAnswer": false,
     "taskStatement": "2.1",
     "lastVerified": "2026-06-02",
@@ -875,7 +875,7 @@
       "D": "They remove the need for any coding"
     },
     "answer": "C",
-    "explanation": "AWS generative AI services provide managed infrastructure, pre-trained foundation models, and APIs, which lower the barrier to entry by removing the need to build and train large models from scratch.\nThese services are not always free, they do not guarantee perfect accuracy, and they do not remove the need for any coding; those statements overstate what the services provide.",
+    "explanation": "AWS generative AI services provide managed infrastructure, pre-trained foundation models, and APIs, which lower the barrier to entry by removing the need to build and train large models from scratch.\n\"They are always free\" is not how these services are paid for: they follow a pay-as-you-go model, so you pay for the compute and tokens you use. \"They guarantee 100% accuracy\" overstates what generative models can promise, because their outputs can be wrong. \"They remove the need for any coding\" is not true: applications call the services through APIs with code, and developers still write that code.",
     "isMultiAnswer": false,
     "taskStatement": "2.3",
     "lastVerified": "2026-06-02",
