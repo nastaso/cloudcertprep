@@ -236,11 +236,11 @@ npm run test:ui    # Vitest UI in the browser
 - `src/lib/spacedRepetition.test.ts`: unseen / weighted / backfill question selection.
 - Also covered: `formatting`, `faqLinks`, `examGuard`, `domainStats`, `navigation`, `seo-data`, `jsonld`, `authErrors`, `supabaseUtils`, plus the `certifications` and `questionTypes` integration checks.
 
-**Suggested next targets** (by impact; all currently untested):
+**Recently covered** (suites added for the gaps that used to be listed here):
 
-- `src/lib/pendingAttempt.ts`: `storePendingAttempt` / `hasPendingAttempt` / `consumePendingAttemptSavedNotice` round-trip (the guest-to-login attempt-restore flow). Stub `localStorage`; skip the async `flushPendingAttempt`, which calls Supabase.
-- `src/lib/analytics.ts`: the `KNOWN_EVENTS` allow-list guard in `trackEvent` (reserved-name rejection) and the `trackPageView` path handling. Stub the global tracker.
-- `src/lib/buttonStyles.ts`: the pure class-builders (`buttonClass`, `inputClass`, `alertClass`, and siblings) map variant / size / tone and error states to the expected classes.
+- `src/lib/pendingAttempt.ts`: the guest-to-login attempt-restore flow, including the cross-account contamination guard in `flushPendingAttempt` (Supabase client and `localStorage` stubbed).
+- `src/lib/analytics.ts`: `trackEvent` / `trackPageView` provider routing and the `KNOWN_EVENTS` allow-list.
+- `src/lib/buttonStyles.ts`: the pure class-builders (`buttonClass`, `inputClass`, `alertClass`, and siblings) across variant / size / tone and error states.
 
 **What not to test** (yet)
 
