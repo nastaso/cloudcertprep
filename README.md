@@ -143,7 +143,7 @@ surface to static HTML at build time, and the interactive flows hydrate as
 
 ## How scoring works
 
-Mock exams mirror AWS Certification scoring in [`src/lib/scoring.ts`](src/lib/scoring.ts) and [`src/data/certifications.ts`](src/data/certifications.ts):
+Mock exams report a score on the same 100 to 1,000 scale as AWS Certification exams. The scale is a straight-line estimate: AWS uses its own scaled scoring model, which adjusts for exam forms of different difficulty. The code is in [`src/lib/scoring.ts`](src/lib/scoring.ts) and [`src/data/certifications.ts`](src/data/certifications.ts):
 
 - **Scaled score (100 to 1000):** `calculateScaledScore(correct, total)` maps the raw accuracy fraction onto `[100, 1000]` using `round(100 + (correct / total) * 900)`, clamped to `100..1000`. For example, getting `45` out of `65` questions right gives `round(100 + (45 / 65) * 900) = 723`.
 - **Passing threshold:** `isPassed(scaledScore, passingScore)` compares against each certification's `passingScore` (`700` for `CLF-C02` and `AIF-C01`, `720` for `SAA-C03`).

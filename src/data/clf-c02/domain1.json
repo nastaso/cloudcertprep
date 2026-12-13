@@ -48,10 +48,11 @@
       "D": "Adopt monolithic architecture"
     },
     "answer": "C",
-    "explanation": "Elasticity is the cloud best practice of dynamically adjusting compute capacity up or down in response to demand, avoiding over-provisioning during low-traffic periods and under-provisioning during peaks, which directly reduces cost.\nBuild security in every layer is the Defense in Depth principle from the Security pillar of the Well-Architected Framework, which addresses threat protection rather than capacity management. Parallelizing tasks is a performance design principle that distributes workloads across multiple smaller components to increase throughput, not a mechanism for dynamically adjusting capacity to control costs. Adopting monolithic architecture consolidates all application components into a single tightly coupled unit, which is the opposite of a cloud best practice and does not support dynamic scaling.",
+    "explanation": "Elasticity is the cloud best practice of dynamically adjusting compute capacity up or down in response to demand, avoiding over-provisioning during low-traffic periods and under-provisioning during peaks, which directly reduces cost.\nBuild security in every layer is the Defense in Depth principle from the Security pillar of the Well-Architected Framework, which addresses threat protection rather than capacity management. Parallelizing tasks is a performance design principle that distributes workloads across multiple smaller components to increase throughput, not a mechanism for dynamically adjusting capacity to control costs. Adopting monolithic architecture consolidates all application components into a single tightly coupled unit, which is the opposite of a cloud best practice and is harder to scale, because the whole application must be scaled when only one part needs more capacity.",
     "isMultiAnswer": false,
-    "services": [],
-    "lastVerified": "2026-12-11"
+    "taskStatement": "1.1",
+    "lastVerified": "2026-12-12",
+    "services": []
   },
   {
     "id": "q014",
@@ -83,10 +84,11 @@
       "D": "Allows tracking of any API call made to any AWS service"
     },
     "answer": "B",
-    "explanation": "Decoupling means designing components to operate independently so that a failure in one part does not cascade into failures across the rest of the application, improving overall resilience.\nTreating an application as a single cohesive unit describes a monolithic architecture, which is the opposite of decoupling and creates tightly coupled dependencies between components. Allowing quick updates to a monolithic application describes an advantage of a well-structured monolith, not of decoupling, and updating a monolith typically requires deploying the entire application as a unit. Tracking API calls made to AWS services describes the function of AWS CloudTrail, which is an auditing and logging service unrelated to application architecture design.",
+    "explanation": "Decoupling means designing components to operate independently so that a failure in one part does not cascade into failures across the rest of the application, improving overall resilience.\nTreating an application as a single cohesive unit describes a monolithic architecture, which is the opposite of decoupling and creates tightly coupled dependencies between components. Quick and easy updates are not typical of a monolithic application, because even a small change usually means deploying the entire application as a unit. Tracking API calls made to AWS services describes the function of AWS CloudTrail, which is an auditing and logging service unrelated to application architecture design.",
     "isMultiAnswer": false,
-    "services": [],
-    "lastVerified": "2026-12-11"
+    "taskStatement": "1.2",
+    "lastVerified": "2026-12-12",
+    "services": []
   },
   {
     "id": "q019",
