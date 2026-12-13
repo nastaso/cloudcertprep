@@ -859,7 +859,7 @@
       "D": "K-means"
     },
     "answer": "D",
-    "explanation": "K-means is an unsupervised clustering algorithm that partitions data points into a chosen number of groups based on similarity, so it naturally segments customers by shared demographics and buying patterns without needing labeled examples.\nK-nearest neighbours (k-NN), Decision tree, and Support vector machine are all supervised algorithms that require labeled training data to predict a known target or class, so they suit classification or regression rather than discovering natural groupings in unlabeled customer data.",
+    "explanation": "K-means is an unsupervised clustering algorithm that partitions data points into a chosen number of groups based on similarity, so it naturally segments customers by shared demographics and buying patterns without needing labeled examples.\nA decision tree is a supervised algorithm that splits data along feature thresholds in a tree of if-then rules to predict a known target, so it cannot discover groups when customer segments are unlabeled. A support vector machine is a supervised algorithm that finds a separating hyperplane between labeled classes, which requires predefined class labels that this retailer does not have. K-nearest neighbours (k-NN) is a supervised algorithm that classifies a point from the labels of its closest neighbors in labeled training data, so it cannot form new segments from unlabeled demographics and purchase history.",
     "isMultiAnswer": false,
     "taskStatement": "1.2",
     "lastVerified": "2026-06-02",
