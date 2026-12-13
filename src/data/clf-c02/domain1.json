@@ -635,22 +635,6 @@
     "isMultiAnswer": false
   },
   {
-    "id": "aif-q329",
-    "question": "Which of the following is an example of unsupervised learning?",
-    "options": {
-      "A": "Predicting house prices",
-      "B": "Spam detection",
-      "C": "Clustering customer segments",
-      "D": "Image classification"
-    },
-    "answer": "C",
-    "explanation": "Clustering customer segments is an example of unsupervised learning because the algorithm groups data points based on similarity without being given any labeled examples or predefined categories to learn from. The model discovers the structure in the data on its own.\nPredicting house prices uses labeled training data where each example has a known price, making it a supervised regression task. Spam detection trains a model on emails already labeled as spam or not spam, making it a supervised classification task. Image classification trains a model on images with known labels, such as cat or dog, also making it a supervised classification task.",
-    "isMultiAnswer": false,
-    "taskStatement": "1.1",
-    "lastVerified": "2026-05-30",
-    "services": []
-  },
-  {
     "id": "q330",
     "question": "Why do many startup companies prefer AWS over traditional on-premises solutions?",
     "options": {
@@ -2615,5 +2599,23 @@
     "answer": "B",
     "explanation": "Rehosting, or lift and shift, moves the application to AWS without any changes to the code or architecture, while replatforming, or lift, tinker, and shift, makes targeted optimizations during migration such as switching to a managed database or changing the caching layer, without fundamentally redesigning the application.\nRehosting does not change any application code, and replatforming makes only targeted changes, so the first option reverses the relationship between the two strategies. Rehosting moves the existing application to the cloud rather than replacing it with SaaS, which would be the repurchase strategy. Rehosting is generally faster than replatforming because it requires fewer changes and less testing, not slower, since the application is moved without modification.",
     "isMultiAnswer": false
+  },
+  {
+    "id": "q1142",
+    "question": "A company has Amazon EC2 instances that are consistently underutilized. Which practice should the company use to reduce costs?",
+    "options": {
+      "A": "Rightsizing",
+      "B": "Consolidated billing",
+      "C": "Cost allocation tagging",
+      "D": "Storage tiering"
+    },
+    "answer": "A",
+    "explanation": "Rightsizing means selecting an instance type and size that matches the workload's actual performance and capacity requirements. Moving an underutilized EC2 workload to a smaller suitable instance can reduce spending without changing the application's purpose.\nConsolidated billing combines the usage of several AWS accounts on one bill and can bring volume discounts, but it leaves the underused instance at the same size. Cost allocation tagging shows which team or project causes a cost, so it helps to find the spending but does not lower it by itself. Storage tiering moves rarely accessed data to lower-cost storage classes, which reduces storage costs rather than the cost of an underused instance.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.4",
+    "lastVerified": "2026-12-12",
+    "services": [
+      "Amazon EC2"
+    ]
   }
 ]
