@@ -4369,19 +4369,6 @@
     "isMultiAnswer": false
   },
   {
-    "id": "q960",
-    "question": "A company needs to migrate several petabytes of data from its on-premises data center to Amazon S3 because its existing network connection is too slow. Which AWS solution lets the company bring physical storage devices to a secure AWS facility for high-speed data transfer?",
-    "options": {
-      "A": "AWS Storage Gateway",
-      "B": "AWS DataSync",
-      "C": "AWS Data Transfer Terminal",
-      "D": "Amazon S3 Glacier Deep Archive"
-    },
-    "answer": "C",
-    "explanation": "AWS Data Transfer Terminal provides secure physical facilities where customers bring their own storage devices and connect directly to the AWS network over high-throughput connections to upload large datasets quickly without relying on slow corporate internet links.\nAWS Storage Gateway is a hybrid cloud storage service that gives on-premises applications ongoing access to AWS storage rather than serving as a bulk physical upload facility. AWS DataSync automates and accelerates online data transfers over existing network connections, so it remains limited by available network bandwidth when transferring petabytes on a tight deadline. Amazon S3 Glacier Deep Archive is a low-cost archival storage class in Amazon S3 for long-term data retention, not a data migration or physical transfer mechanism.",
-    "isMultiAnswer": false
-  },
-  {
     "id": "q961",
     "question": "Which service provides a user the ability to warehouse data in the AWS Cloud?",
     "options": {
@@ -5281,5 +5268,20 @@
     "answer": "B",
     "explanation": "Amazon Q is a generative AI-powered assistant designed for businesses that can be customized with enterprise data to answer questions, generate content, take actions, and automate workflows, providing a ready-to-use AI assistant without requiring machine learning expertise.\nAmazon SageMaker AI is a fully managed platform for building, training, and deploying custom machine learning models, which requires data science expertise and is designed for custom ML development rather than a ready-to-use conversational AI assistant. Amazon Lex is a service for building conversational chatbots using voice and text interfaces, but it requires developers to define intents and conversation flows rather than providing a pre-built generative AI assistant that works with enterprise knowledge. Amazon Kendra is an intelligent enterprise search service that indexes documents and returns relevant answers to search queries, but it is a search engine rather than a generative AI assistant that can create content and automate tasks.",
     "isMultiAnswer": false
+  },
+  {
+    "id": "q1143",
+    "question": "A company must move a large amount of data to Amazon S3, but its internet connection is too slow. Which AWS service should the company use?",
+    "options": {
+      "A": "AWS Storage Gateway",
+      "B": "AWS DataSync",
+      "C": "AWS Data Transfer Terminal",
+      "D": "Amazon S3 Glacier Deep Archive"
+    },
+    "answer": "C",
+    "explanation": "AWS Data Transfer Terminal is a physical location where a company brings its own storage devices and uploads the data to AWS over a fast network connection, so the company's slow internet connection no longer limits the transfer.\nAWS Storage Gateway gives on-premises applications ongoing access to AWS storage over the company's existing connection, so it also depends on the company's own network. AWS DataSync automates and speeds up online transfers, but it also sends the data over the company's network connection, so the transfer still depends on the available bandwidth. Amazon S3 Glacier Deep Archive is a low-cost storage class for data that is rarely accessed, and it stores data rather than moving it to AWS.",
+    "isMultiAnswer": false,
+    "lastVerified": "2026-12-13",
+    "services": []
   }
 ]
