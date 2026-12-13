@@ -221,7 +221,7 @@
       "D": "Deployment time"
     },
     "answer": "B",
-    "explanation": "Model complexity most affects explainability: simpler models such as linear models or decision trees are easier to interpret, while highly complex models like deep neural networks behave as black boxes whose decisions are hard to explain for audit purposes.\nTraining time is how long a training job takes to learn parameters from data on compute instances, which reflects data volume and hardware rather than decision transparency. The number of hyperparameters counts settings chosen before training to control the learning process, such as learning rate or batch size, rather than output interpretability. Deployment time is how long it takes to provision hosting resources and publish a trained model to an endpoint for inference, not how explainable its predictions are.",
+    "explanation": "Model complexity most affects explainability: simpler models such as linear models or decision trees are easier to interpret, while highly complex models like deep neural networks behave as black boxes whose decisions are hard to explain for audit purposes.\nTraining time is how long a training job takes to learn parameters from data on compute instances, which reflects data volume and hardware rather than decision transparency. The number of hyperparameters is how many settings control the training, such as learning rate or batch size, and this count alone does not show how complex the model is. Deployment time is how long it takes to provision hosting resources and publish a trained model to an endpoint for inference, not how explainable its predictions are.",
     "isMultiAnswer": false,
     "taskStatement": "4.2",
     "lastVerified": "2026-06-02",
@@ -269,7 +269,7 @@
       "D": "Physically storing models for archival purposes"
     },
     "answer": "B",
-    "explanation": "Amazon SageMaker Model Cards standardize the documentation of a model's purpose, performance, and limitations, which supports transparency, governance, and easier tracking of models over time.\nReducing a model's overall computational requirements is handled by model optimization techniques such as quantization, compilation, or sharding in Amazon SageMaker AI rather than documentation. Physically storing models for archival purposes is handled by storage and cataloging services such as Amazon S3 and the Amazon SageMaker Model Registry, where trained model versions are stored and managed. Providing a visually appealing summary of a model's capabilities misses the goal of a model card, which records structured governance details including intended uses, risk ratings, evaluation results, and training details.",
+    "explanation": "Amazon SageMaker Model Cards standardize the documentation of a model's purpose, performance, and limitations, which supports transparency, governance, and easier tracking of models over time.\nReducing a model's overall computational requirements is handled by model optimization techniques such as quantization in Amazon SageMaker AI rather than documentation. Physically storing models for archival purposes is handled by Amazon S3, which holds the model files, while the Amazon SageMaker Model Registry catalogs and manages their versions. Providing a visually appealing summary of a model's capabilities misses the goal of a model card, which records structured governance details including intended uses, risk ratings, evaluation results, and training details.",
     "isMultiAnswer": false,
     "taskStatement": "4.2",
     "lastVerified": "2026-06-02",
