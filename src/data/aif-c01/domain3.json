@@ -846,7 +846,7 @@
   },
   {
     "id": "aif-q234",
-    "question": "A bank is building a chatbot to answer account-opening questions using public bank documents on Amazon Bedrock with prompt engineering. Which technique fits?",
+    "question": "A bank is building a chatbot to answer account-opening questions on Amazon Bedrock and includes several example question-and-answer pairs from public bank documents in the prompt to guide tone and format. Which prompt engineering technique fits?",
     "options": {
       "A": "Directional stimulus prompting",
       "B": "Zero-shot prompting",
