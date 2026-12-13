@@ -10,7 +10,14 @@
     },
     "answer": "D",
     "explanation": "The AWS Management Console is the web-based graphical interface used to manage and interact with AWS resources directly from a browser.\nThe AWS CLI is a command-line tool that allows users to interact with AWS services through typed commands in a terminal, not through a web-based graphical interface. The AWS API provides programmatic access to AWS services through HTTP requests made directly by applications or scripts, and has no graphical user interface. The AWS SDK provides libraries and tools for interacting with AWS services through application code in languages such as Python, Java, and JavaScript, and is not a user-facing interface for managing resources.",
-    "isMultiAnswer": false
+    "isMultiAnswer": false,
+    "taskStatement": "3.1",
+    "lastVerified": "2026-12-11",
+    "services": [
+      "AWS Management Console",
+      "AWS CLI",
+      "AWS SDK"
+    ]
   },
   {
     "id": "q002",
