@@ -221,7 +221,7 @@
       "D": "Deployment time"
     },
     "answer": "B",
-    "explanation": "Model complexity most affects explainability: simpler models such as linear models or decision trees are easier to interpret, while highly complex models like deep neural networks behave as black boxes whose decisions are hard to explain for audit purposes.\nTraining time, the number of hyperparameters, and deployment time relate to how the model is built and operated, but they do not determine how interpretable its decisions are.",
+    "explanation": "Model complexity most affects explainability: simpler models such as linear models or decision trees are easier to interpret, while highly complex models like deep neural networks behave as black boxes whose decisions are hard to explain for audit purposes.\nTraining time is how long a training job takes to learn parameters from data on compute instances, which reflects data volume and hardware rather than decision transparency. The number of hyperparameters counts settings chosen before training to control the learning process, such as learning rate or batch size, rather than output interpretability. Deployment time is how long it takes to provision hosting resources and publish a trained model to an endpoint for inference, not how explainable its predictions are.",
     "isMultiAnswer": false,
     "taskStatement": "4.2",
     "lastVerified": "2026-06-02",
