@@ -576,7 +576,7 @@
       "D": "Translation"
     },
     "answer": "C",
-    "explanation": "A prompt is the input instruction or query provided to a foundation model that guides what it should do, helping it produce a more accurate response.\n**\"Direction\"** is wrong because it is a general term for guidance or orientation, not the name of an input passed to a foundation model. **\"Dialog\"** is wrong because it refers to a multi-turn conversation exchange rather than an individual instruction or query sent to the model. **\"Translation\"** is wrong because it is a task type the model can perform, not the instruction itself.",
+    "explanation": "A prompt is the input instruction or query provided to a foundation model that guides what it should do, helping it produce a more accurate response.\nDirection is a general term for guidance or orientation, not the name of an input passed to a foundation model. Dialog refers to a multi-turn conversation exchange rather than an individual instruction or query sent to the model. Translation is a task type the model can perform, not the instruction itself.",
     "isMultiAnswer": false,
     "taskStatement": "2.1",
     "lastVerified": "2026-06-02",
@@ -859,7 +859,7 @@
       "D": "A model that requires no training data"
     },
     "answer": "C",
-    "explanation": "A foundation model is a large model pre-trained on vast amounts of data that can be adapted or fine-tuned for many downstream tasks such as text generation, summarization, and question answering.\n\"A model that can only generate text\" describes a single data type, but foundation models are often multimodal, handling text, images, audio, and video. \"A model designed specifically for image generation\" is one narrow use of a model that adapts to many tasks. \"A model that requires no training data\" is backwards: a foundation model is pre-trained on vast amounts of data, which is what makes it adaptable.",
+    "explanation": "A foundation model is a large model pre-trained on vast amounts of data that can be adapted or fine-tuned for many downstream tasks such as text generation, summarization, and question answering.\nA model that can only generate text handles a single type of data, while foundation models can also work with other types, such as images, audio, and video. A model designed specifically for image generation covers one narrow use, while a foundation model adapts to many tasks. A foundation model does require training data, because pre-training on vast amounts of data is what makes it adaptable.",
     "isMultiAnswer": false,
     "taskStatement": "2.1",
     "lastVerified": "2026-06-02",
@@ -875,7 +875,7 @@
       "D": "They remove the need for any coding"
     },
     "answer": "C",
-    "explanation": "AWS generative AI services provide managed infrastructure, pre-trained foundation models, and APIs, which lower the barrier to entry by removing the need to build and train large models from scratch.\n\"They are always free\" is not how these services are paid for: they follow a pay-as-you-go model, so you pay for the compute and tokens you use. \"They guarantee 100% accuracy\" overstates what generative models can promise, because their outputs can be wrong. \"They remove the need for any coding\" is not true: applications call the services through APIs with code, and developers still write that code.",
+    "explanation": "AWS generative AI services provide managed infrastructure, pre-trained foundation models, and APIs, which lower the barrier to entry by removing the need to build and train large models from scratch.\nAWS generative AI services are not always free, because they mostly follow a pay-as-you-go model in which customers pay for the compute and tokens they use. Generative models can produce wrong outputs, so the services cannot guarantee 100% accuracy. Some features work without code, but an application that calls the services through their APIs still needs code.",
     "isMultiAnswer": false,
     "taskStatement": "2.3",
     "lastVerified": "2026-06-02",
@@ -961,7 +961,7 @@
       "D": "Deployment"
     },
     "answer": "B",
-    "explanation": "Marketing is a business activity and is not part of the technical FM lifecycle, which covers stages such as data selection, pre-training, fine-tuning, evaluation, and deployment.\nPre-training trains a foundation model on vast unlabeled datasets using self-supervised learning to build general language and pattern representations. Fine-tuning adapts a pre-trained model to a narrower domain or task by updating its weights on smaller, task-specific labeled datasets. Deployment hosts the evaluated model on an endpoint so applications and end users can send inference requests in production.",
+    "explanation": "Marketing is a business activity and is not part of the technical FM lifecycle, which covers stages such as data selection, pre-training, fine-tuning, evaluation, and deployment.\nPre-training trains a foundation model on vast unlabeled datasets using self-supervised learning to build general language and pattern representations. Fine-tuning adapts a pre-trained model to a narrower domain or task by updating its weights on smaller, task-specific datasets. Deployment hosts the evaluated model on an endpoint so applications and end users can send inference requests in production.",
     "isMultiAnswer": false,
     "taskStatement": "2.1",
     "lastVerified": "2026-06-02",
