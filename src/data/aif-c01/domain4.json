@@ -269,7 +269,7 @@
       "D": "Physically storing models for archival purposes"
     },
     "answer": "B",
-    "explanation": "Amazon SageMaker Model Cards standardize the documentation of a model's purpose, performance, and limitations, which supports transparency, governance, and easier tracking of models over time.\nReducing computational requirements and physically storing models for archival are not functions of Model Cards. Providing a visually appealing summary is a presentation detail rather than the core benefit of standardized documentation.",
+    "explanation": "Amazon SageMaker Model Cards standardize the documentation of a model's purpose, performance, and limitations, which supports transparency, governance, and easier tracking of models over time.\nReducing a model's overall computational requirements is handled by model optimization techniques such as quantization, compilation, or sharding in Amazon SageMaker AI rather than documentation. Physically storing models for archival purposes is handled by storage and cataloging services such as Amazon S3 and the Amazon SageMaker Model Registry, where trained model versions are stored and managed. Providing a visually appealing summary of a model's capabilities misses the goal of a model card, which records structured governance details including intended uses, risk ratings, evaluation results, and training details.",
     "isMultiAnswer": false,
     "taskStatement": "4.2",
     "lastVerified": "2026-06-02",
