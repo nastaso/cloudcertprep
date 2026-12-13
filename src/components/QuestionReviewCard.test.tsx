@@ -98,3 +98,25 @@ describe('QuestionReviewCard option states', () => {
     expect(right).toContain('CORRECT')
   })
 })
+
+describe('QuestionReviewCard removed question', () => {
+  const removed = { on: '2026-12-13', reason: 'It is about another exam.', url: 'https://github.com/nastaso/cloudcertprep/pull/434' }
+
+  it('says when and why the question was removed, and still shows it', () => {
+    const html = renderToStaticMarkup(
+      <QuestionReviewCard question={{ ...q280, removed }} userAnswer="A,E" isCorrect={true} questionNumber={1} totalQuestions={65} />,
+    )
+    expect(html).toContain('Question removed on Dec 13, 2026')
+    expect(html).toContain('It is about another exam. Your score was not changed.')
+    expect(html).toContain(removed.url)
+    expect(html).toContain(q280.question)
+    expect(html).not.toContain('Report on GitHub')
+  })
+
+  it('shows no note on a question that is in the bank', () => {
+    const html = renderToStaticMarkup(
+      <QuestionReviewCard question={q280} userAnswer="A,E" isCorrect={true} questionNumber={1} totalQuestions={65} />,
+    )
+    expect(html).not.toContain('Question removed on')
+  })
+})

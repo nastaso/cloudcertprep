@@ -65,6 +65,12 @@ export interface Question {
    * service-scoped practice mode.
    */
   services?: string[]
+  /**
+   * Set only on questions in `src/data/<cert>/removed.json`: they left the bank
+   * and are kept so that the review of an old exam can still show them.
+   * `on` is the ISO date of the removal, `url` the pull request that did it.
+   */
+  removed?: { on: string; reason: string; url: string }
 }
 
 export type OptionKey = 'A' | 'B' | 'C' | 'D' | 'E'
