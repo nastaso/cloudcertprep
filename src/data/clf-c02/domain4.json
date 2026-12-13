@@ -1076,15 +1076,15 @@
   },
   {
     "id": "q346",
-    "question": "An AWS customer has used one Amazon Linux instance for 2 hours, 5 minutes and 9 seconds, and one CentOS instance for 4 hours, 23 minutes and 7 seconds. How much time will the customer be billed for?",
+    "question": "An AWS customer has used one Amazon Linux instance for 2 hours, 5 minutes and 9 seconds, and one SUSE Linux Enterprise Server (SLES) instance for 4 hours, 23 minutes and 7 seconds. How much time will the customer be billed for?",
     "options": {
-      "A": "3 hours for the Linux instance and 5 hours for the CentOS instance",
-      "B": "2 hours, 5 minutes and 9 seconds for the Linux instance and 4 hours, 23 minutes and 7 seconds for the CentOS instance",
-      "C": "2 hours, 5 minutes and 9 seconds for the Linux instance and 5 hours for the CentOS instance",
-      "D": "3 hours for the Linux instance and 4 hours, 23 minutes and 7 seconds for the CentOS instance"
+      "A": "3 hours for the Amazon Linux instance and 5 hours for the SLES instance",
+      "B": "2 hours, 5 minutes and 9 seconds for the Amazon Linux instance and 4 hours, 23 minutes and 7 seconds for the SLES instance",
+      "C": "2 hours, 5 minutes and 9 seconds for the Amazon Linux instance and 5 hours for the SLES instance",
+      "D": "3 hours for the Amazon Linux instance and 4 hours, 23 minutes and 7 seconds for the SLES instance"
     },
     "answer": "C",
-    "explanation": "Amazon Linux instances are billed per second with a one-minute minimum, so 2 hours, 5 minutes, and 9 seconds is the exact billable time. CentOS instances on the AWS Marketplace are billed per hour rounded up, resulting in 5 hours.\nBilling both instances at rounded-up hour increments would apply the old hourly billing model to the Linux instance, which would result in 3 hours rather than the exact per-second duration. Billing both instances at exact per-second precision would incorrectly apply the Linux per-second billing model to the CentOS instance, which is billed per hour rounded up. Billing the Linux instance at rounded-up hours and the CentOS at exact seconds reverses the correct billing models for each instance type.",
+    "explanation": "Amazon EC2 bills Linux instances such as Amazon Linux per second, with a one-minute minimum, so 2 hours, 5 minutes, and 9 seconds is the exact billable time. SUSE Linux Enterprise Server (SLES) instances are billed as a full hour for each partial instance-hour, so 4 hours, 23 minutes, and 7 seconds is billed as 5 hours.\nBilling both instances in rounded-up hours would apply hourly billing to the Amazon Linux instance, which is billed per second, giving 3 hours instead of the exact duration. Billing both instances at exact per-second precision would apply per-second billing to the SLES instance, which is billed as a full hour for each partial hour. Billing the Amazon Linux instance in rounded-up hours and the SLES instance in exact seconds reverses the correct billing model for each instance.",
     "isMultiAnswer": false
   },
   {
@@ -1395,7 +1395,7 @@
   },
   {
     "id": "q448",
-    "question": "You have migrated your application to AWS recently. How can you view the AWS costs applied to your account?",
+    "question": "You have migrated your application to AWS recently. How can you get the most comprehensive, line-item record of the costs and usage applied to your account, delivered to an Amazon S3 bucket?",
     "options": {
       "A": "Using the AWS Cost and Usage Report",
       "B": "Using AWS Cost Explorer",
@@ -1403,7 +1403,7 @@
       "D": "Using the Amazon VPC dashboard"
     },
     "answer": "A",
-    "explanation": "The AWS Cost and Usage Report provides the most comprehensive view of your actual AWS costs, breaking down charges by service, resource, and time period so you can see exactly what you are being charged for.\nAWS Cost Explorer provides interactive visualisations and analysis of AWS spending patterns over time and is well-suited for exploring costs, but the Cost and Usage Report provides the most granular and complete raw data for detailed cost review. The AWS Pricing Calculator is used to estimate future costs for AWS services before provisioning them, and does not display actual charges already applied to your account. The Amazon VPC dashboard is a networking console for managing virtual private clouds, subnets, and network configuration, and has no connection to cost viewing or billing information.",
+    "explanation": "The AWS Cost and Usage Report contains the most comprehensive set of cost and usage data available, with a line item for each unique combination of product, usage type, and operation in your account, and AWS delivers it to an Amazon S3 bucket that you own.\nAWS Cost Explorer lets you view and analyze your costs and usage through graphs and reports in the console, which suits exploring spending trends, but it does not deliver line-item report files to an S3 bucket. The AWS Pricing Calculator is used to estimate future costs for AWS services before provisioning them, and does not display actual charges already applied to your account. The Amazon VPC dashboard is a networking console for managing virtual private clouds, subnets, and network configuration, and has no connection to cost viewing or billing information.",
     "isMultiAnswer": false
   },
   {
@@ -2533,7 +2533,7 @@
   },
   {
     "id": "q892",
-    "question": "How can a company separate costs for network traffic, Amazon EC2, Amazon S3, and other AWS services by department?",
+    "question": "A company wants each department's AWS costs to have a clear boundary that does not depend on every resource being tagged correctly. How can the company separate costs for network traffic, Amazon EC2, Amazon S3, and other AWS services by department?",
     "options": {
       "A": "Add department-specific tags to each resource",
       "B": "Create a separate VPC for each department",
@@ -2541,7 +2541,7 @@
       "D": "Use AWS Organizations"
     },
     "answer": "C",
-    "explanation": "Creating a separate AWS account for each department provides the cleanest cost separation, as all charges within each account belong exclusively to that department and appear as a distinct line item on a consolidated bill.\nAdding department-specific tags to each resource enables cost attribution within shared accounts through Cost Explorer, but tagging relies on consistent human application and does not provide the hard billing boundaries that separate accounts create. Creating a separate VPC for each department isolates network resources and can improve security, but VPCs do not create separate invoices or cost boundaries as all VPC resources still appear on the same AWS account bill. Using AWS Organizations provides account governance and consolidated billing but does not itself separate costs by department. It enables visibility across accounts but the cost separation comes from having distinct accounts rather than from Organizations itself.",
+    "explanation": "Creating a separate AWS account for each department gives every department its own cost boundary: all charges incurred in an account, including network traffic, belong to that department and can be filtered by account in tools such as AWS Cost Explorer, without relying on resource tags.\nAdding department-specific tags to each resource also supports cost allocation once the tags are activated, but it depends on every resource being tagged correctly, cost allocation tags are not applied retroactively, and some charges cannot be tagged, so it does not meet the requirement. Creating a separate VPC for each department isolates network resources, but every VPC in an account still appears on that account's bill, so a VPC is not a cost boundary. Using AWS Organizations provides account governance and consolidated billing across accounts, but it does not by itself separate costs by department; the separation comes from having a distinct account for each department.",
     "isMultiAnswer": false
   },
   {
