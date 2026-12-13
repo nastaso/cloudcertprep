@@ -46,3 +46,8 @@ export function formatRelativeDate(dateString: string): string {
 
   return absoluteDateFmt.format(date)
 }
+
+/** "2026-12-13" as "Dec 13, 2026". Read as UTC, so no time zone shifts the day. */
+export function formatIsoDay(isoDay: string): string {
+  return new Date(isoDay).toLocaleDateString(LOCALE, { dateStyle: 'medium', timeZone: 'UTC' })
+}

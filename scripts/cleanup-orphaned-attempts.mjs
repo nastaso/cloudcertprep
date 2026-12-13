@@ -73,6 +73,9 @@ function discoverBanks() {
       .filter(Boolean)
       .map(m => Number(m[1]))
       .sort((a, b) => a - b)
+    // Removed questions that old exams still show (removed.json): their answers stay.
+    const removedFile = join(certDir, 'removed.json')
+    const keep = new Set(existsSync(removedFile) ? JSON.parse(readFileSync(removedFile, 'utf8')).map(q => q.id) : [])
     for (const domainId of domains) {
       const file = join(certDir, `domain${domainId}.json`)
       if (!existsSync(file)) continue
@@ -81,6 +84,7 @@ function discoverBanks() {
         certCode: entry.name,
         domainId,
         ids: new Set(questions.map(q => q.id)),
+        keep,
         bankSize: questions.length,
       })
     }
@@ -167,7 +171,7 @@ async function main() {
         .eq('cert_code', bank.certCode)
         .eq('domain_id', bank.domainId)
     )
-    const orphans = rows.filter(r => !bank.ids.has(r.question_id))
+    const orphans = rows.filter(r => !bank.ids.has(r.question_id) && !bank.keep.has(r.question_id))
     const affectedUsers = new Set(orphans.map(r => r.user_id))
     totalOrphans += orphans.length
 
