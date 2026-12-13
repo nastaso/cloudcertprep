@@ -1395,7 +1395,7 @@
   },
   {
     "id": "q448",
-    "question": "You have migrated your application to AWS recently. How can you get the most comprehensive, line-item record of the costs and usage applied to your account, delivered to an Amazon S3 bucket?",
+    "question": "You have migrated your application to AWS recently. How can you view the most detailed breakdown of the AWS costs applied to your account?",
     "options": {
       "A": "Using the AWS Cost and Usage Report",
       "B": "Using AWS Cost Explorer",
@@ -1403,7 +1403,7 @@
       "D": "Using the Amazon VPC dashboard"
     },
     "answer": "A",
-    "explanation": "The AWS Cost and Usage Report contains the most comprehensive set of cost and usage data available, with a line item for each unique combination of product, usage type, and operation in your account, and AWS delivers it to an Amazon S3 bucket that you own.\nAWS Cost Explorer lets you view and analyze your costs and usage through graphs and reports in the console, which suits exploring spending trends, but it does not deliver line-item report files to an S3 bucket. The AWS Pricing Calculator is used to estimate future costs for AWS services before provisioning them, and does not display actual charges already applied to your account. The Amazon VPC dashboard is a networking console for managing virtual private clouds, subnets, and network configuration, and has no connection to cost viewing or billing information.",
+    "explanation": "The AWS Cost and Usage Report provides the most comprehensive view of your actual AWS costs, breaking down charges by service, resource, and time period so you can see exactly what you are being charged for.\nAWS Cost Explorer provides interactive visualizations and analysis of AWS spending patterns over time and is well-suited for exploring costs, but the Cost and Usage Report provides the most granular and complete raw data for detailed cost review. The AWS Pricing Calculator is used to estimate future costs for AWS services before provisioning them, and does not display actual charges already applied to your account. The Amazon VPC dashboard is a networking console for managing virtual private clouds, subnets, and network configuration, and has no connection to cost viewing or billing information.",
     "isMultiAnswer": false
   },
   {
@@ -2533,15 +2533,15 @@
   },
   {
     "id": "q892",
-    "question": "A company wants each department's AWS costs to have a clear boundary that does not depend on every resource being tagged correctly. How can the company separate costs for network traffic, Amazon EC2, Amazon S3, and other AWS services by department?",
+    "question": "How can a company separate costs for network traffic, Amazon EC2, Amazon S3, and other AWS services by department?",
     "options": {
-      "A": "Add department-specific tags to each resource",
+      "A": "Create a separate IAM group for each department",
       "B": "Create a separate VPC for each department",
       "C": "Create a separate AWS account for each department",
       "D": "Use AWS Organizations"
     },
     "answer": "C",
-    "explanation": "Creating a separate AWS account for each department gives every department its own cost boundary: all charges incurred in an account, including network traffic, belong to that department and can be filtered by account in tools such as AWS Cost Explorer, without relying on resource tags.\nAdding department-specific tags to each resource also supports cost allocation once the tags are activated, but it depends on every resource being tagged correctly, cost allocation tags are not applied retroactively, and some charges cannot be tagged, so it does not meet the requirement. Creating a separate VPC for each department isolates network resources, but every VPC in an account still appears on that account's bill, so a VPC is not a cost boundary. Using AWS Organizations provides account governance and consolidated billing across accounts, but it does not by itself separate costs by department; the separation comes from having a distinct account for each department.",
+    "explanation": "Creating a separate AWS account for each department provides the cleanest cost separation, as all charges within each account belong exclusively to that department and appear as a distinct line item on a consolidated bill.\nCreating a separate IAM group for each department controls what the people in that department are allowed to do, but IAM groups manage permissions and do not separate costs. Creating a separate VPC for each department isolates network resources and can improve security, but VPCs do not create separate invoices or cost boundaries as all VPC resources still appear on the same AWS account bill. Using AWS Organizations provides account governance and consolidated billing but does not itself separate costs by department. It enables visibility across accounts but the cost separation comes from having distinct accounts rather than from Organizations itself.",
     "isMultiAnswer": false
   },
   {
