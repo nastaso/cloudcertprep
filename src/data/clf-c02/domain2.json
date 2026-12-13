@@ -809,7 +809,7 @@
   },
   {
     "id": "q231",
-    "question": "Which of the following services will help businesses ensure compliance in AWS?",
+    "question": "Which AWS service records user activity and API calls across an AWS account to help businesses audit governance and compliance?",
     "options": {
       "A": "Amazon CloudFront",
       "B": "AWS Migration Hub",
