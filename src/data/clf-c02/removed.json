@@ -20,5 +20,24 @@
       "reason": "This question is about machine learning, a topic of the AI Practitioner exam.",
       "url": "https://github.com/nastaso/cloudcertprep/pull/434"
     }
+  },
+  {
+    "id": "q960",
+    "domainId": 3,
+    "question": "Which AWS storage service is designed to transfer petabytes of data in and out of the cloud?",
+    "options": {
+      "A": "AWS Storage Gateway",
+      "B": "Amazon S3 Glacier Deep Archive",
+      "C": "Amazon Lightsail",
+      "D": "AWS Snowball"
+    },
+    "answer": "D",
+    "explanation": "AWS Snowball is a physical data transport device from the AWS Snow Family designed to transfer petabytes of data in and out of the AWS Cloud, bypassing slow or expensive network transfers for large-scale migrations.\nAWS Storage Gateway is a hybrid storage service that connects on-premises environments to AWS cloud storage for ongoing integration, and is not designed for bulk petabyte-scale physical data transfer. Amazon S3 Glacier Deep Archive is a low-cost archival storage class for data that is rarely accessed, and has no capability to physically or programmatically transfer large volumes of data into AWS. Amazon Lightsail is a simplified compute service for deploying virtual servers, containers, and web applications with minimal configuration, and has no connection to large-scale data transfer or migration.",
+    "isMultiAnswer": false,
+    "removed": {
+      "on": "2026-12-14",
+      "reason": "AWS ends support for AWS Snowball on December 31, 2026.",
+      "url": "https://github.com/nastaso/cloudcertprep/pull/436"
+    }
   }
 ]
