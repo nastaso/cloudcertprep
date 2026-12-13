@@ -475,7 +475,7 @@
   },
   {
     "id": "q094",
-    "question": "Which AWS service can be used to automatically scale an application up and down without making capacity planning decisions?",
+    "question": "Which AWS service can be used to automatically scale an application running on Amazon EC2 instances up and down without making capacity planning decisions?",
     "options": {
       "A": "AWS Auto Scaling",
       "B": "Amazon Redshift",
@@ -483,7 +483,7 @@
       "D": "AWS Lambda"
     },
     "answer": "A",
-    "explanation": "AWS Auto Scaling automatically adjusts the number of EC2 instances based on defined policies, eliminating the need for manual capacity planning decisions and ensuring the application always has the right amount of compute capacity.\nAmazon Redshift is a fully managed data warehouse service designed for running analytical queries across large datasets, and has no capability to automatically scale application infrastructure. AWS CloudTrail is a logging and auditing service that records API calls and account activity across an AWS environment, and does not manage or adjust application capacity. AWS Lambda is a serverless compute service that runs code in response to events without provisioning servers, but it is an event-driven execution environment rather than a service that scales existing application infrastructure up and down.",
+    "explanation": "AWS Auto Scaling automatically adjusts the number of EC2 instances based on defined policies, eliminating the need for manual capacity planning decisions and ensuring the application always has the right amount of compute capacity.\nAmazon Redshift is a fully managed data warehouse service designed for running analytical queries across large datasets, and has no capability to automatically scale application infrastructure. AWS CloudTrail is a logging and auditing service that records API calls and account activity across an AWS environment, and does not manage or adjust application capacity. AWS Lambda is a serverless compute service that runs code in response to events without provisioning servers, and it scales on its own with incoming events, but it does not scale an application that already runs on Amazon EC2 instances.",
     "isMultiAnswer": false
   },
   {
