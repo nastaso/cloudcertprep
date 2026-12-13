@@ -1780,30 +1780,18 @@
   },
   {
     "id": "aif-q462",
-    "type": "matching",
-    "question": "Match each foundation model evaluation metric to what it primarily measures. Pair each metric on the left with the correct description on the right.",
+    "question": "An AI engineering team wants to evaluate whether a foundation model's generated summaries preserve semantic meaning even when the wording differs from reference summaries. Which evaluation metric compares contextual embeddings rather than exact token overlap?",
     "options": {
       "A": "ROUGE",
       "B": "BLEU",
       "C": "BERTScore",
       "D": "Perplexity"
     },
-    "targets": {
-      "1": "Precision of n-gram overlap between generated text and references, used mainly to score machine translation quality",
-      "2": "How well a language model predicts a sample, measured as its uncertainty over the next token, where a lower value is better",
-      "3": "Recall-oriented overlap of n-grams between generated and reference text, used mainly to score summarization quality",
-      "4": "Semantic similarity between generated and reference text computed from contextual embeddings rather than exact token matches"
-    },
-    "correctMatches": {
-      "A": "3",
-      "B": "1",
-      "C": "4",
-      "D": "2"
-    },
-    "explanation": "ROUGE is recall-oriented and is the standard choice for summarization, while BLEU emphasizes n-gram precision against references and is the classic machine translation metric, so these two are easy to swap if you only remember that both use n-gram overlap. BERTScore moves beyond exact token matching by comparing contextual embeddings to capture semantic similarity, and perplexity is an intrinsic measure of how confidently a model predicts the next token, where lower is better.\nThe key distinction is overlap-based metrics (ROUGE and BLEU) versus an embedding-based one (BERTScore) versus an intrinsic probability measure (perplexity). A tempting error is to assume a higher perplexity signals a better model, but perplexity reflects uncertainty, so lower values indicate stronger next-token prediction.",
+    "answer": "C",
+    "explanation": "BERTScore compares contextual embeddings between generated text and reference text, capturing semantic similarity even when different words or paraphrases are used.\nROUGE and BLEU rely on exact n-gram overlap (for summarization and machine translation, respectively), while perplexity is an intrinsic measure of next-token prediction uncertainty rather than semantic similarity to a reference.",
     "isMultiAnswer": false,
     "taskStatement": "3.4",
-    "lastVerified": "2026-06-13",
+    "lastVerified": "2026-12-13",
     "services": []
   }
 ]
