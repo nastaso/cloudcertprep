@@ -1481,7 +1481,10 @@ export function MockExam() {
                     {results.questionResults.map((result, idx) => {
                       const isCurrentQuestion = filteredQuestions[reviewQuestionIndex]?.questionId === result.questionId
                       const isInFilteredSet = filteredQuestions.some(fq => fq.questionId === result.questionId)
-                      const stateLabel = result.isCorrect ? 'correct' : 'incorrect'
+                      const answered = Array.isArray(result.userAnswer)
+                        ? result.userAnswer.length > 0
+                        : result.userAnswer !== '' && result.userAnswer != null
+                      const stateLabel = !answered ? 'not answered' : result.isCorrect ? 'correct' : 'incorrect'
                       const flagLabel = result.wasFlagged ? ', flagged' : ''
                       const ariaLabel = `Question ${idx + 1}: ${stateLabel}${flagLabel}`
 
@@ -1499,6 +1502,7 @@ export function MockExam() {
                           aria-current={isCurrentQuestion ? 'true' : undefined}
                           className={reviewCellClass({
                             correct: result.isCorrect,
+                            answered,
                             current: isCurrentQuestion,
                             flagged: result.wasFlagged,
                             inSet: isInFilteredSet,
@@ -1509,12 +1513,15 @@ export function MockExam() {
                       )
                     })}
                   </div>
-                  <div className="mt-3 flex items-center justify-center gap-4 text-xs text-text-muted">
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-xs text-text-muted">
                     <span className="flex items-center gap-1.5">
                       <span className="w-3 h-3 rounded bg-success/15 border border-success/30"></span> Correct
                     </span>
                     <span className="flex items-center gap-1.5">
                       <span className="w-3 h-3 rounded bg-danger/10 border border-danger/25"></span> Incorrect
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-3 h-3 rounded bg-text-muted/15 border border-text-muted/30"></span> Not answered
                     </span>
                     <span className="flex items-center gap-1.5">
                       <span className="w-3 h-3 rounded bg-bg-dark ring-2 ring-warning"></span> Flagged
