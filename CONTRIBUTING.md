@@ -238,9 +238,13 @@ npm run test:ui    # Vitest UI in the browser
 
 **Recently covered** (suites added for the gaps that used to be listed here):
 
-- `src/lib/pendingAttempt.ts`: the guest-to-login attempt-restore flow, including the cross-account contamination guard in `flushPendingAttempt` (Supabase client and `localStorage` stubbed).
-- `src/lib/analytics.ts`: `trackEvent` / `trackPageView` provider routing and the `KNOWN_EVENTS` allow-list.
-- `src/lib/buttonStyles.ts`: the pure class-builders (`buttonClass`, `inputClass`, `alertClass`, and siblings) across variant / size / tone and error states.
+- `src/lib/pendingAttempt.ts`: the guest-to-login attempt-restore flow, including the cross-account contamination guard in `flushPendingAttempt` (Supabase client and browser storage stubbed).
+- `src/lib/analytics.ts`: `trackEvent` / `trackPageView` provider routing, and the `KNOWN_EVENTS` list (no duplicate names, the main events are in it).
+- `src/lib/buttonStyles.ts`: the class-builders `filterChipClass` and `reviewCellClass`.
+
+**Suggested next target** (no tests yet):
+
+- `src/lib/buttonStyles.ts`: `buttonClass` (variants and sizes), `inputClass` (error state), `cardClass` (padding and interactive) and `alertClass` (tones). Add the tests to `src/lib/buttonStyles.test.ts`.
 
 **What not to test** (yet)
 
