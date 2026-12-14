@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  answerAnnouncement,
   fisherYatesShuffle,
   toggleMultiAnswer,
   toOriginalAnswer,
@@ -352,5 +353,17 @@ describe('gradedOptionState', () => {
     expect(gradedOptionState(true, false)).toBe('wrong')
     expect(gradedOptionState(false, true)).toBe('missed')
     expect(gradedOptionState(false, false)).toBe('default')
+  })
+})
+
+describe('answerAnnouncement', () => {
+  const q = { options: { A: 'Amazon EC2', B: 'Amazon S3', C: 'Amazon RDS' }, answer: 'B' } as unknown as Question
+  it('names the right option by letter and text', () => {
+    expect(answerAnnouncement(q, false)).toBe('Incorrect. Correct answer: B, Amazon S3.')
+    expect(answerAnnouncement({ ...q, answer: ['A', 'C'] }, false)).toBe('Incorrect. Correct answer: A, Amazon EC2; C, Amazon RDS.')
+  })
+  it('stays short when right, and for ordering and matching', () => {
+    expect(answerAnnouncement(q, true)).toBe('Correct.')
+    expect(answerAnnouncement({ ...q, answer: '' }, false)).toBe('Incorrect.')
   })
 })

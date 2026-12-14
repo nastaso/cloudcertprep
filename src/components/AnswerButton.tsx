@@ -52,8 +52,9 @@ export function AnswerButton({ label, text, state, onClick, disabled, compact }:
       {...(isToggleState ? { 'aria-pressed': state === 'selected' } : {})}
       className={`w-full border rounded-xl transition-[border-color,background-color,transform] duration-gentle ease-press active:scale-[0.99] active:duration-press disabled:active:scale-100 text-left flex items-start focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-bg-dark ${compact ? 'p-2.5 md:p-3 gap-2.5 text-xs md:text-sm' : 'min-h-[44px] p-3 md:p-4 gap-3 md:gap-3.5 text-sm md:text-base'} ${stateStyles[state]}`}
     >
+      {/* Not aria-hidden: the feedback says "Correct answer: C", so a screen
+          reader must read the letter too (#22). */}
       <span
-        aria-hidden="true"
         className={`flex-shrink-0 font-mono font-semibold ${compact ? 'text-[11px] pt-[3px]' : 'text-[12px] md:text-[13px] pt-[3px] md:pt-1'} ${labelStyles[state]}`}
       >
         {label}
