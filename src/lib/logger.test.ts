@@ -139,6 +139,10 @@ describe('isAddonNoise', () => {
     expect(isAddonNoise(new Error(message))).toBe(true)
   })
 
+  it('does not drop our own errors that contain M_ID inside a longer word', () => {
+    expect(isAddonNoise(new Error('Cannot read ITEM_ID'))).toBe(false)
+  })
+
   it.each([
     '{"code":"PGRST303","details":null,"hint":null,"message":"JWT expired"}',
     "Failed to execute 'insertBefore' on 'Node': The node before which the new node is to be inserted is not a child of this node.",
@@ -154,6 +158,14 @@ describe('errorFile', () => {
 
   it('keeps the path of our own bundled scripts', () => {
     expect(errorFile(`${origin}/_astro/MockExam.Ab12Cd.js`, origin)).toBe('/_astro/MockExam.Ab12Cd.js')
+  })
+
+  it('cuts off a query string', () => {
+    expect(errorFile(`${origin}/_astro/MockExam.Ab12Cd.js?v=2`, origin)).toBe('/_astro/MockExam.Ab12Cd.js')
+  })
+
+  it('cuts off a fragment', () => {
+    expect(errorFile(`${origin}/_astro/MockExam.Ab12Cd.js#top`, origin)).toBe('/_astro/MockExam.Ab12Cd.js')
   })
 
   it('says "other" for anything else', () => {
