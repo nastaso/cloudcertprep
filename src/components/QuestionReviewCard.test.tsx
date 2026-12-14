@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { QuestionReviewCard } from './QuestionReviewCard'
+import { AnswerButton } from './AnswerButton'
 import type { Question } from '../types'
 
 // Issue #204 (also #355, #367, #368): on a multi-answer question the correct
@@ -118,5 +119,13 @@ describe('QuestionReviewCard removed question', () => {
       <QuestionReviewCard question={q280} userAnswer="A,E" isCorrect={true} questionNumber={1} totalQuestions={65} />,
     )
     expect(html).not.toContain('Question removed on')
+  })
+})
+
+describe('AnswerButton letter', () => {
+  it('is read by screen readers, because the feedback names options by letter (#22)', () => {
+    const html = renderToStaticMarkup(<AnswerButton label="C" text="Performance Efficiency" state="default" />)
+    expect(html).toContain('>C</span>')
+    expect(html).not.toContain('aria-hidden')
   })
 })
