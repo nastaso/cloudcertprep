@@ -11,6 +11,7 @@ import { OrderingInput } from '../components/OrderingInput'
 import { MatchingInput } from '../components/MatchingInput'
 import { ProgressBar } from '../components/ProgressBar'
 import { QuestionReviewCard } from '../components/QuestionReviewCard'
+import { SpokenStatus } from '../components/SpokenStatus'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { Alert } from '../components/Alert'
@@ -28,7 +29,7 @@ import { loadDomainQuestions } from '../data/questions'
 import { isAnswerCorrect, correctAnswerFor } from '../lib/scoring'
 import { trackEvent } from '../lib/analytics'
 import { useSpacedRepetition } from '../hooks/useSpacedRepetition'
-import { shuffleAndMapQuestions, toggleMultiAnswer, getQuestionType, gradedOptionState, encodeAnswerForDb, type OptionKeyMap } from '../lib/utils'
+import { answerAnnouncement, shuffleAndMapQuestions, toggleMultiAnswer, getQuestionType, gradedOptionState, encodeAnswerForDb, type OptionKeyMap } from '../lib/utils'
 import {
   MAX_MULTI_ANSWER,
   ANSWER_FEEDBACK_DELAY_MS,
@@ -896,8 +897,9 @@ export function DomainPractice() {
               )
             })()}
 
+            <SpokenStatus text={showFeedback ? answerAnnouncement(currentQuestion, !!isCorrect) : ''} />
             {showFeedback && (
-              <Alert tone={isCorrect ? 'success' : 'danger'} role="status" className="mt-4 p-4 animate-enter">
+              <Alert tone={isCorrect ? 'success' : 'danger'} className="mt-4 p-4 animate-enter">
                 <div className={`font-semibold mb-2 flex items-center gap-2 text-sm md:text-base ${isCorrect ? 'text-success' : 'text-danger'}`}>
                   {isCorrect ? <Check className="w-4 h-4 md:w-5 md:h-5" /> : <X className="w-4 h-4 md:w-5 md:h-5" />}
                   <p>{isCorrect ? 'Correct!' : 'Incorrect'}</p>

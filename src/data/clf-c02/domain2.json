@@ -9,8 +9,13 @@
       "D": "EC2 Instance Usage Report"
     },
     "answer": "B",
-    "explanation": "AWS CloudTrail records all API calls and account activity across an AWS environment, capturing who performed each action, from which IP address, and at what time, making it the definitive source for identifying who terminated EC2 instances.\nAmazon Inspector is an automated security assessment service that scans EC2 instances and container images for software vulnerabilities and unintended network exposure, and does not record who performed API actions or management events. AWS Trusted Advisor inspects your AWS environment and provides recommendations across security, cost, performance, and fault tolerance, and is an advisory tool rather than an audit log of account activity. EC2 Instance Usage Report provides billing and usage data about EC2 instances and does not contain API call logs or identity information about who terminated instances.",
-    "isMultiAnswer": false
+    "explanation": "AWS CloudTrail records API calls and account activity across an AWS environment, capturing who performed each action, from which IP address, and at what time, making it the definitive source for identifying who terminated EC2 instances.\nAmazon Inspector is an automated security assessment service that scans EC2 instances and container images for software vulnerabilities and unintended network exposure, and does not record who performed API actions or management events. AWS Trusted Advisor inspects your AWS environment and provides recommendations across security, cost, performance, and fault tolerance, and is an advisory tool rather than an audit log of account activity. EC2 Instance Usage Report provides billing and usage data about EC2 instances and does not contain API call logs or identity information about who terminated instances.",
+    "isMultiAnswer": false,
+    "taskStatement": "2.2",
+    "lastVerified": "2026-12-12",
+    "services": [
+      "AWS CloudTrail"
+    ]
   },
   {
     "id": "q005",
@@ -809,7 +814,7 @@
   },
   {
     "id": "q231",
-    "question": "Which of the following services will help businesses ensure compliance in AWS?",
+    "question": "Which of the following services will help businesses prove compliance in AWS?",
     "options": {
       "A": "Amazon CloudFront",
       "B": "AWS Migration Hub",
@@ -817,7 +822,7 @@
       "D": "AWS CloudTrail"
     },
     "answer": "D",
-    "explanation": "AWS CloudTrail logs all API activity and account events, creating a complete audit trail that helps organizations demonstrate compliance with regulatory requirements and investigate security incidents.\nAmazon CloudFront is a global content delivery network that caches and distributes web content to users at low latency through edge locations, and is a performance and distribution service with no capability to record audit logs or help with regulatory compliance. AWS Migration Hub provides a central dashboard for tracking the progress of application migrations to AWS, and is a migration management tool rather than a compliance or audit service. Amazon CloudWatch monitors operational metrics, logs, and events for AWS resources and applications, providing visibility into performance and operational health, but it does not create the comprehensive API audit trail needed for regulatory compliance.",
+    "explanation": "AWS CloudTrail logs API activity and account events, creating an audit trail that helps organizations demonstrate compliance with regulatory requirements and investigate security incidents.\nAmazon CloudFront is a global content delivery network that caches and distributes web content to users at low latency through edge locations, and is a performance and distribution service whose access logs cover requests for content rather than the API activity in an AWS account. AWS Migration Hub provides a central dashboard for tracking the progress of application migrations to AWS, and is a migration management tool rather than a compliance or audit service. Amazon CloudWatch monitors operational metrics, logs, and events for AWS resources and applications, providing visibility into performance and operational health, but it does not create the comprehensive API audit trail needed for regulatory compliance.",
     "isMultiAnswer": false
   },
   {
@@ -2973,7 +2978,7 @@
       "D": "AWS Support"
     },
     "answer": "A",
-    "explanation": "AWS Artifact is a self-service portal that provides on-demand access to AWS compliance reports, certifications, and agreements, making it the best resource for users seeking compliance-related information and documentation about AWS.\nAWS CloudTrail records all API calls and management events in an AWS account for auditing and forensic purposes, and is an activity logging service rather than a source of compliance reports or certification documentation about AWS infrastructure. The Amazon Inspector console provides vulnerability assessment findings for EC2 instances and container images, and is a security assessment tool for customer workloads rather than a repository of AWS-level compliance information and reports. AWS Support provides technical assistance and guidance for using AWS services, and while support engineers can answer compliance-related questions, the self-service repository for compliance documentation and formal reports is AWS Artifact.",
+    "explanation": "AWS Artifact is a self-service portal that provides on-demand access to AWS compliance reports, certifications, and agreements, making it the best resource for users seeking compliance-related information and documentation about AWS.\nAWS Marketplace is a curated digital catalog where customers can find, buy, and deploy third-party software, data, and services, and is a software storefront rather than a repository of AWS compliance reports, certifications, and agreements. The Amazon Inspector console provides vulnerability assessment findings for EC2 instances and container images, and is a security assessment tool for customer workloads rather than a repository of AWS-level compliance information and reports. AWS Support provides technical assistance and guidance for using AWS services, but the self-service repository for compliance documentation and formal reports is AWS Artifact.",
     "isMultiAnswer": false
   },
   {

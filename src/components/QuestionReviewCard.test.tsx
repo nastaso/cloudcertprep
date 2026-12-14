@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { QuestionReviewCard } from './QuestionReviewCard'
+import { AnswerButton } from './AnswerButton'
 import type { Question } from '../types'
 
 // Issue #204 (also #355, #367, #368): on a multi-answer question the correct
@@ -96,5 +97,35 @@ describe('QuestionReviewCard option states', () => {
     expect(wrongPick).not.toContain('Partly right')
     expect(right).not.toContain('Partly right')
     expect(right).toContain('CORRECT')
+  })
+})
+
+describe('QuestionReviewCard removed question', () => {
+  const removed = { on: '2026-12-13', reason: 'It is about another exam.', url: 'https://github.com/nastaso/cloudcertprep/pull/434' }
+
+  it('says when and why the question was removed, and still shows it', () => {
+    const html = renderToStaticMarkup(
+      <QuestionReviewCard question={{ ...q280, removed }} userAnswer="A,E" isCorrect={true} questionNumber={1} totalQuestions={65} />,
+    )
+    expect(html).toContain('Question removed on Dec 13, 2026')
+    expect(html).toContain('It is about another exam. Your score was not changed.')
+    expect(html).toContain(removed.url)
+    expect(html).toContain(q280.question)
+    expect(html).not.toContain('Report on GitHub')
+  })
+
+  it('shows no note on a question that is in the bank', () => {
+    const html = renderToStaticMarkup(
+      <QuestionReviewCard question={q280} userAnswer="A,E" isCorrect={true} questionNumber={1} totalQuestions={65} />,
+    )
+    expect(html).not.toContain('Question removed on')
+  })
+})
+
+describe('AnswerButton letter', () => {
+  it('is read by screen readers, because the feedback names options by letter (#22)', () => {
+    const html = renderToStaticMarkup(<AnswerButton label="C" text="Performance Efficiency" state="default" />)
+    expect(html).toContain('>C</span>')
+    expect(html).not.toContain('aria-hidden')
   })
 })

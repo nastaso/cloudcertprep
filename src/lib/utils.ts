@@ -214,3 +214,11 @@ export function toggleMultiAnswer(
   }
   return [...current, answer]
 }
+
+/** What a screen reader says after an answer: "Incorrect. Correct answer: C, Amazon S3." */
+export function answerAnnouncement(question: Question, isCorrect: boolean): string {
+  if (isCorrect) return 'Correct.'
+  const keys = [question.answer].flat().filter(Boolean) as OptionKey[]
+  if (keys.length === 0) return 'Incorrect.' // ordering and matching show the solution in place
+  return `Incorrect. Correct answer: ${keys.map((k) => `${k}, ${question.options[k]}`).join('; ')}.`
+}

@@ -10,7 +10,12 @@
     },
     "answer": "D",
     "explanation": "The AWS Management Console is the web-based graphical interface used to manage and interact with AWS resources directly from a browser.\nThe AWS CLI is a command-line tool that allows users to interact with AWS services through typed commands in a terminal, not through a web-based graphical interface. The AWS API provides programmatic access to AWS services through HTTP requests made directly by applications or scripts, and has no graphical user interface. The AWS SDK provides libraries and tools for interacting with AWS services through application code in languages such as Python, Java, and JavaScript, and is not a user-facing interface for managing resources.",
-    "isMultiAnswer": false
+    "isMultiAnswer": false,
+    "taskStatement": "3.1",
+    "lastVerified": "2026-12-12",
+    "services": [
+      "AWS Management Console"
+    ]
   },
   {
     "id": "q002",
@@ -475,7 +480,7 @@
   },
   {
     "id": "q094",
-    "question": "Which AWS service can be used to automatically scale an application up and down without making capacity planning decisions?",
+    "question": "Which AWS service can be used to automatically scale an application running on Amazon EC2 instances up and down without making capacity planning decisions?",
     "options": {
       "A": "AWS Auto Scaling",
       "B": "Amazon Redshift",
@@ -483,7 +488,7 @@
       "D": "AWS Lambda"
     },
     "answer": "A",
-    "explanation": "AWS Auto Scaling automatically adjusts the number of EC2 instances based on defined policies, eliminating the need for manual capacity planning decisions and ensuring the application always has the right amount of compute capacity.\nAmazon Redshift is a fully managed data warehouse service designed for running analytical queries across large datasets, and has no capability to automatically scale application infrastructure. AWS CloudTrail is a logging and auditing service that records API calls and account activity across an AWS environment, and does not manage or adjust application capacity. AWS Lambda is a serverless compute service that runs code in response to events without provisioning servers, but it is an event-driven execution environment rather than a service that scales existing application infrastructure up and down.",
+    "explanation": "AWS Auto Scaling automatically adjusts the number of EC2 instances based on defined policies, eliminating the need for manual capacity planning decisions and ensuring the application always has the right amount of compute capacity.\nAmazon Redshift is a fully managed data warehouse service designed for running analytical queries across large datasets, and has no capability to automatically scale application infrastructure. AWS CloudTrail is a logging and auditing service that records API calls and account activity across an AWS environment, and does not manage or adjust application capacity. AWS Lambda is a serverless compute service that runs code in response to events without provisioning servers, and it scales on its own with incoming events, but it does not scale an application that already runs on Amazon EC2 instances.",
     "isMultiAnswer": false
   },
   {
@@ -4364,19 +4369,6 @@
     "isMultiAnswer": false
   },
   {
-    "id": "q960",
-    "question": "Which AWS storage service is designed to transfer petabytes of data in and out of the cloud?",
-    "options": {
-      "A": "AWS Storage Gateway",
-      "B": "Amazon S3 Glacier Deep Archive",
-      "C": "Amazon Lightsail",
-      "D": "AWS Snowball"
-    },
-    "answer": "D",
-    "explanation": "AWS Snowball is a physical data transport device from the AWS Snow Family designed to transfer petabytes of data in and out of the AWS Cloud, bypassing slow or expensive network transfers for large-scale migrations.\nAWS Storage Gateway is a hybrid storage service that connects on-premises environments to AWS cloud storage for ongoing integration, and is not designed for bulk petabyte-scale physical data transfer. Amazon S3 Glacier Deep Archive is a low-cost archival storage class for data that is rarely accessed, and has no capability to physically or programmatically transfer large volumes of data into AWS. Amazon Lightsail is a simplified compute service for deploying virtual servers, containers, and web applications with minimal configuration, and has no connection to large-scale data transfer or migration.",
-    "isMultiAnswer": false
-  },
-  {
     "id": "q961",
     "question": "Which service provides a user the ability to warehouse data in the AWS Cloud?",
     "options": {
@@ -5276,5 +5268,20 @@
     "answer": "B",
     "explanation": "Amazon Q is a generative AI-powered assistant designed for businesses that can be customized with enterprise data to answer questions, generate content, take actions, and automate workflows, providing a ready-to-use AI assistant without requiring machine learning expertise.\nAmazon SageMaker AI is a fully managed platform for building, training, and deploying custom machine learning models, which requires data science expertise and is designed for custom ML development rather than a ready-to-use conversational AI assistant. Amazon Lex is a service for building conversational chatbots using voice and text interfaces, but it requires developers to define intents and conversation flows rather than providing a pre-built generative AI assistant that works with enterprise knowledge. Amazon Kendra is an intelligent enterprise search service that indexes documents and returns relevant answers to search queries, but it is a search engine rather than a generative AI assistant that can create content and automate tasks.",
     "isMultiAnswer": false
+  },
+  {
+    "id": "q1143",
+    "question": "A company must move a large amount of data to Amazon S3, but its internet connection is too slow. Which AWS service should the company use?",
+    "options": {
+      "A": "AWS Storage Gateway",
+      "B": "AWS DataSync",
+      "C": "AWS Data Transfer Terminal",
+      "D": "Amazon S3 Glacier Deep Archive"
+    },
+    "answer": "C",
+    "explanation": "AWS Data Transfer Terminal is a physical location where a company brings its own storage devices and uploads the data to AWS over a fast network connection, so the company's slow internet connection no longer limits the transfer.\nAWS Storage Gateway gives on-premises applications ongoing access to AWS storage over the company's existing connection, so it also depends on the company's own network. AWS DataSync automates and speeds up online transfers, but it also sends the data over the company's network connection, so the transfer still depends on the available bandwidth. Amazon S3 Glacier Deep Archive is a low-cost storage class for data that is rarely accessed, and it stores data rather than moving it to AWS.",
+    "isMultiAnswer": false,
+    "lastVerified": "2026-12-13",
+    "services": []
   }
 ]
