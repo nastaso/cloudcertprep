@@ -59,7 +59,7 @@ export function QuestionReviewCard({
           )}
         </div>
         <div className={`flex items-center gap-1 px-2 py-0.5 rounded-lg font-semibold text-xs ${
-          isCorrect ? 'bg-success/20 text-success' : notAnswered ? 'bg-text-muted/15 text-text-muted' : 'bg-danger/20 text-danger'
+          isCorrect ? 'bg-success/20 text-success' : notAnswered ? 'bg-text-muted/10 text-text-muted' : 'bg-danger/20 text-danger'
         }`}>
           {isCorrect ? <Check className="w-3 h-3" /> : notAnswered ? <Minus className="w-3 h-3" /> : <X className="w-3 h-3" />}
           <span>{isCorrect ? 'CORRECT' : notAnswered ? 'NOT ANSWERED' : 'INCORRECT'}</span>

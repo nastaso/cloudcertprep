@@ -220,7 +220,7 @@ export function reviewCellClass(opts: {
       ? correct
         ? 'bg-success/15 border-success/30 text-success'
         : 'bg-danger/10 border-danger/25 text-danger'
-      : 'bg-text-muted/15 border-text-muted/30 text-text-muted',
+      : 'bg-text-muted/10 border-text-muted/30 text-text-muted',
     flagged ? 'ring-2 ring-warning' : '',
     current ? 'ring-2 ring-brand ring-offset-1 ring-offset-bg-card' : '',
     inSet ? 'hover:brightness-110' : 'opacity-40 cursor-not-allowed',

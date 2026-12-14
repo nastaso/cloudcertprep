@@ -154,7 +154,7 @@ function AttemptReviewPanel({
       <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-text-muted">
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-success/15 border border-success/30"></span> Correct</span>
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-danger/10 border border-danger/25"></span> Incorrect</span>
-        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-text-muted/15 border border-text-muted/30"></span> Not answered</span>
+        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-text-muted/10 border border-text-muted/30"></span> Not answered</span>
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-bg-dark ring-2 ring-warning"></span> Flagged</span>
       </div>
 
