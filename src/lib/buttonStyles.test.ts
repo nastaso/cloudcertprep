@@ -49,4 +49,13 @@ describe('reviewCellClass', () => {
     expect(reviewCellClass({ correct: true, inSet: false })).toContain('opacity-40')
     expect(reviewCellClass({ correct: true, inSet: true })).not.toContain('opacity-40')
   })
+
+  it('uses the muted look for a question that was not answered', () => {
+    const classes = reviewCellClass({ correct: false, answered: false })
+
+    expect(classes).toContain('bg-text-muted/10')
+    expect(classes).toContain('text-text-muted')
+    expect(classes).not.toContain('text-danger')
+    expect(reviewCellClass({ correct: false })).toContain('text-danger')
+  })
 })

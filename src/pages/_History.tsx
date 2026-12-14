@@ -124,7 +124,8 @@ function AttemptReviewPanel({
         {aqList.map((aq, idx) => {
           const isInFiltered = filtered.some(f => f.question_id === aq.question_id)
           const isCurrent = currentAq?.question_id === aq.question_id
-          const stateLabel = aq.is_correct ? 'correct' : 'incorrect'
+          const answered = aq.user_answer != null && aq.user_answer !== ''
+          const stateLabel = !answered ? 'not answered' : aq.is_correct ? 'correct' : 'incorrect'
           const flagLabel = aq.was_flagged ? ', flagged' : ''
           const ariaLabel = `Question ${idx + 1}: ${stateLabel}${flagLabel}`
           return (
@@ -139,6 +140,7 @@ function AttemptReviewPanel({
               aria-current={isCurrent ? 'true' : undefined}
               className={reviewCellClass({
                 correct: aq.is_correct,
+                answered,
                 current: isCurrent,
                 flagged: aq.was_flagged,
                 inSet: isInFiltered,
@@ -149,9 +151,10 @@ function AttemptReviewPanel({
           )
         })}
       </div>
-      <div className="flex items-center justify-center gap-4 text-xs text-text-muted">
+      <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-text-muted">
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-success/15 border border-success/30"></span> Correct</span>
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-danger/10 border border-danger/25"></span> Incorrect</span>
+        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-text-muted/10 border border-text-muted/30"></span> Not answered</span>
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-bg-dark ring-2 ring-warning"></span> Flagged</span>
       </div>
 
@@ -220,6 +223,7 @@ export function History() {
   const [currentPage, setCurrentPage] = useState(1)
   const [showResetModal, setShowResetModal] = useState(false)
   const [resetting, setResetting] = useState(false)
+  const [resetError, setResetError] = useState(false)
   const [resetSuccess, setResetSuccess] = useState(false)
 
   // Question review state. The question bank is cached per cert so users with
@@ -323,6 +327,11 @@ export function History() {
     }
   }
 
+  function closeResetModal() {
+    setShowResetModal(false)
+    setResetError(false)
+  }
+
   /**
    * Reset progress. When the cert filter is a specific cert, only that cert's
    * data is deleted. When the cert filter is "all certs", every cert's data is
@@ -330,6 +339,7 @@ export function History() {
    */
   async function handleResetProgress() {
     if (!user?.id) return
+    setResetError(false)
     setResetting(true)
     try {
       const supabase = await getSupabase()
@@ -379,6 +389,8 @@ export function History() {
       setTimeout(() => setResetSuccess(false), 3000)
     } catch (error: unknown) {
       logError('History.handleResetHistory', error)
+      setResetError(true)
+      await loadHistory()
     } finally {
       setResetting(false)
     }
@@ -466,7 +478,7 @@ export function History() {
             <h1 className="text-3xl md:text-4xl font-semibold tracking-[-0.02em] text-text-primary">Exam history</h1>
             {user && attempts.length > 0 && (
               <Button
-                onClick={() => setShowResetModal(true)}
+                onClick={() => { setResetError(false); setShowResetModal(true) }}
                 variant="secondary"
                 size="sm"
                 leftIcon={<Trash2 className="w-4 h-4" aria-hidden="true" />}
@@ -798,7 +810,7 @@ export function History() {
       <Modal
         isOpen={showResetModal}
         title={`Reset ${resetScopeLabel} progress`}
-        onClose={() => setShowResetModal(false)}
+        onClose={closeResetModal}
       >
         <div className="space-y-4">
           <div className="flex items-start gap-3 p-4 bg-danger/10 border border-danger rounded-lg">
@@ -813,9 +825,15 @@ export function History() {
             </div>
           </div>
 
+          {resetError && (
+            <Alert tone="danger" role="alert">
+              Your progress could not be fully reset. Check your connection and try again.
+            </Alert>
+          )}
+
           <div className="flex gap-3">
             <Button
-              onClick={() => setShowResetModal(false)}
+              onClick={closeResetModal}
               variant="secondary"
               className="flex-1"
             >

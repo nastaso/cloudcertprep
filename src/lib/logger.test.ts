@@ -144,6 +144,8 @@ describe('isAddonNoise', () => {
     "Failed to execute 'insertBefore' on 'Node': The node before which the new node is to be inserted is not a child of this node.",
     'Script error.',
     'Maximum call stack size exceeded.',
+    // M_ID only counts as a whole word, so our own identifiers that contain it are kept.
+    "Cannot read properties of undefined (reading 'ITEM_ID')",
   ])('is false for errors we want to see: %s', (message) => {
     expect(isAddonNoise(message)).toBe(false)
   })
@@ -154,6 +156,14 @@ describe('errorFile', () => {
 
   it('keeps the path of our own bundled scripts', () => {
     expect(errorFile(`${origin}/_astro/MockExam.Ab12Cd.js`, origin)).toBe('/_astro/MockExam.Ab12Cd.js')
+  })
+
+  it('cuts off a query string', () => {
+    expect(errorFile(`${origin}/_astro/MockExam.Ab12Cd.js?v=2`, origin)).toBe('/_astro/MockExam.Ab12Cd.js')
+  })
+
+  it('cuts off a fragment', () => {
+    expect(errorFile(`${origin}/_astro/MockExam.Ab12Cd.js#section`, origin)).toBe('/_astro/MockExam.Ab12Cd.js')
   })
 
   it('says "other" for anything else', () => {
