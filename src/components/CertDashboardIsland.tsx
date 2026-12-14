@@ -108,6 +108,7 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
   const [domainProgress, setDomainProgress] = useState<DomainProgress[]>([])
   const [recentAttempts, setRecentAttempts] = useState<RecentAttempt[]>([])
   const [examCount, setExamCount] = useState(0)
+  const [bestScore, setBestScore] = useState(0)
   // Data-fetch status for the data-dependent sections (stat strip, domain
   // mastery, recent attempts). While loading, they render a skeleton instead
   // of a flash of all-zeros (which reads as a wiped account to a returning
@@ -154,14 +155,23 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
           .eq('cert_code', cert.code)
           .order('attempted_at', { ascending: false })
           .limit(5),
+        supabase
+          .from('exam_attempts')
+          .select('scaled_score')
+          .eq('user_id', user.id)
+          .eq('cert_code', cert.code)
+          .order('scaled_score', { ascending: false })
+          .limit(1),
       ])
-        .then(([progressRes, attemptsRes]) => {
+        .then(([progressRes, attemptsRes, bestRes]) => {
           if (cancelled) return
           if (progressRes.error) logError('CertDashboard.loadProgress', progressRes.error)
           if (attemptsRes.error) logError('CertDashboard.loadAttempts', attemptsRes.error)
+          if (bestRes.error) logError('CertDashboard.loadBestScore', bestRes.error)
           if (progressRes.data) setDomainProgress(progressRes.data as DomainProgress[])
           if (attemptsRes.data) setRecentAttempts(attemptsRes.data as RecentAttempt[])
           if (typeof attemptsRes.count === 'number') setExamCount(attemptsRes.count)
+          if (bestRes.data?.[0]) setBestScore(bestRes.data[0].scaled_score)
           // Surface an error only when BOTH queries failed; a partial failure
           // still has useful data to show. Either way the skeleton resolves.
           if (progressRes.error && attemptsRes.error) {
@@ -224,8 +234,7 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
   const questionsCorrect = domainProgress.reduce(
     (sum, d) => sum + Math.min(d.questions_correct || 0, domainCap.get(d.domain_id) ?? Infinity), 0)
   const accuracy = questionsPracticed > 0 ? Math.round((questionsCorrect / questionsPracticed) * 100) : 0
-  const bestScore = recentAttempts.reduce((max, a) => Math.max(max, a.scaled_score), 0)
-
+  
   // NEXT UP: the one action the mastery data points at (Growth Build 2 / H2).
   // Standings use the same bank-capped derivation as the grid cards below;
   // "practiced" keys off attempted (not correct) so a domain with 0 correct
