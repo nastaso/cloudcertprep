@@ -124,7 +124,8 @@ function AttemptReviewPanel({
         {aqList.map((aq, idx) => {
           const isInFiltered = filtered.some(f => f.question_id === aq.question_id)
           const isCurrent = currentAq?.question_id === aq.question_id
-          const stateLabel = aq.is_correct ? 'correct' : 'incorrect'
+          const answered = aq.user_answer != null && aq.user_answer !== ''
+          const stateLabel = !answered ? 'not answered' : aq.is_correct ? 'correct' : 'incorrect'
           const flagLabel = aq.was_flagged ? ', flagged' : ''
           const ariaLabel = `Question ${idx + 1}: ${stateLabel}${flagLabel}`
           return (
@@ -139,6 +140,7 @@ function AttemptReviewPanel({
               aria-current={isCurrent ? 'true' : undefined}
               className={reviewCellClass({
                 correct: aq.is_correct,
+                answered,
                 current: isCurrent,
                 flagged: aq.was_flagged,
                 inSet: isInFiltered,
@@ -149,9 +151,10 @@ function AttemptReviewPanel({
           )
         })}
       </div>
-      <div className="flex items-center justify-center gap-4 text-xs text-text-muted">
+      <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-text-muted">
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-success/15 border border-success/30"></span> Correct</span>
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-danger/10 border border-danger/25"></span> Incorrect</span>
+        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-text-muted/15 border border-text-muted/30"></span> Not answered</span>
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-bg-dark ring-2 ring-warning"></span> Flagged</span>
       </div>
 
