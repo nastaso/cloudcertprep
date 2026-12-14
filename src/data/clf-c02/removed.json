@@ -37,7 +37,7 @@
     "removed": {
       "on": "2026-12-14",
       "reason": "AWS ends support for AWS Snowball on December 31, 2026.",
-      "url": "https://github.com/nastaso/cloudcertprep/pull/436"
+      "url": "https://github.com/nastaso/cloudcertprep/pull/458"
     }
   }
 ]
