@@ -81,3 +81,44 @@ test('a failed question-chunk fetch surfaces a retryable error instead of a dead
   await expect(page.getByText(/Could not start practice\./)).toBeVisible({ timeout: 15000 })
   await expect(page.getByRole('button', { name: 'Start practice', exact: true })).toBeEnabled()
 })
+
+test('results open on question 1 after Practice again with fewer questions', async ({ page }) => {
+  async function completeActiveSession() {
+    while (true) {
+      const nextBtn = page.getByRole('button', { name: 'Next question', exact: true })
+      const finishBtn = page.getByRole('button', { name: 'Finish session', exact: true })
+      if (!(await nextBtn.isVisible()) && !(await finishBtn.isVisible())) {
+        const option = page.locator('[role="radiogroup"] button, [role="group"] button').first()
+        if (await option.isVisible()) await option.click()
+        const submitBtn = page.getByRole('button', { name: 'Submit answer', exact: true })
+        if (await submitBtn.isVisible()) await submitBtn.click()
+      }
+      if (await finishBtn.isVisible()) {
+        await finishBtn.click()
+        break
+      }
+      await nextBtn.click()
+    }
+    await expect(page.getByRole('button', { name: 'Practice again', exact: true })).toBeVisible({ timeout: 15000 })
+  }
+
+  await page.goto(PRACTICE_URL)
+  await startFirstDomainSession(page)
+  await completeActiveSession()
+
+  // Select the last question in the first session's results.
+  const lastCell = page.getByRole('button', { name: /^Question \d+:/ }).last()
+  await lastCell.click()
+  await expect(lastCell).toHaveAttribute('aria-current', 'true')
+
+  // Start a shorter session via "Practice again".
+  await page.getByRole('button', { name: 'Practice again', exact: true }).click()
+  await page.getByRole('button', { name: 'Decrease question count', exact: true }).click()
+  await page.getByRole('button', { name: 'Start practice', exact: true }).click()
+  await page.waitForFunction(() => document.body.dataset.practiceActive === 'true', { timeout: 25000 })
+  await completeActiveSession()
+
+  const firstCell = page.getByRole('button', { name: /^Question 1:/ })
+  await expect(firstCell).toHaveAttribute('aria-current', 'true')
+  await expect(page.getByText(/Question 1 of \d+/)).toBeVisible()
+})
