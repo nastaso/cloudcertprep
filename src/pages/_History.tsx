@@ -221,6 +221,7 @@ export function History() {
   const [showResetModal, setShowResetModal] = useState(false)
   const [resetting, setResetting] = useState(false)
   const [resetSuccess, setResetSuccess] = useState(false)
+  const [resetError, setResetError] = useState(false)
 
   // Question review state. The question bank is cached per cert so users with
   // attempts in multiple certs don't re-fetch the bank when they expand
@@ -331,6 +332,7 @@ export function History() {
   async function handleResetProgress() {
     if (!user?.id) return
     setResetting(true)
+    setResetError(false)
     try {
       const supabase = await getSupabase()
       const scopedCert = certFilter !== CERT_FILTER_ALL ? certFilter : null
@@ -379,9 +381,18 @@ export function History() {
       setTimeout(() => setResetSuccess(false), 3000)
     } catch (error: unknown) {
       logError('History.handleResetHistory', error)
+      // Some deletes may already have run, so reload the list instead of
+      // leaving the page showing rows that no longer exist.
+      setResetError(true)
+      void loadHistory()
     } finally {
       setResetting(false)
     }
+  }
+
+  function closeResetModal() {
+    setShowResetModal(false)
+    setResetError(false)
   }
 
   // Derive the list of certs the user has attempts in, in the same order as
@@ -798,7 +809,7 @@ export function History() {
       <Modal
         isOpen={showResetModal}
         title={`Reset ${resetScopeLabel} progress`}
-        onClose={() => setShowResetModal(false)}
+        onClose={closeResetModal}
       >
         <div className="space-y-4">
           <div className="flex items-start gap-3 p-4 bg-danger/10 border border-danger rounded-lg">
@@ -813,9 +824,15 @@ export function History() {
             </div>
           </div>
 
+          {resetError && (
+            <p role="alert" className="text-danger text-sm">
+              Your progress could not be fully reset. Check your connection and try again.
+            </p>
+          )}
+
           <div className="flex gap-3">
             <Button
-              onClick={() => setShowResetModal(false)}
+              onClick={closeResetModal}
               variant="secondary"
               className="flex-1"
             >
