@@ -5,6 +5,7 @@ import type { Question, OptionKey } from '../types'
 import { getCertDomains, DEFAULT_CERT_ID } from '../data/certifications'
 import { buildGitHubIssueUrl } from '../lib/constants'
 import { getQuestionType, gradedOptionState } from '../lib/utils'
+import { formatIsoDay } from '../lib/formatting'
 import { trackEvent } from '../lib/analytics'
 import { Flag, Check, X, Minus } from 'lucide-react'
 
@@ -69,6 +70,21 @@ export function QuestionReviewCard({
         <p className="text-xs md:text-sm text-text-muted mb-2">
           {`Partly right: ${userAnswerArray.length} of ${correctAnswerArray.length}. No points for part of an answer.`}
         </p>
+      )}
+
+      {question.removed && (
+        <div className="bg-bg-dark rounded-lg p-3 border border-border-hairline mb-3 text-xs md:text-sm text-text-muted">
+          <p className="font-semibold text-text-primary">{`Question removed on ${formatIsoDay(question.removed.on)}`}</p>
+          <p className="mt-1">{`${question.removed.reason} Your score was not changed.`}</p>
+          <a
+            href={question.removed.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block mt-1 text-text-primary underline underline-offset-2 hover:text-text-primary/70"
+          >
+            See the change on GitHub
+          </a>
+        </div>
       )}
 
       {/* Domain Badge */}
@@ -138,18 +154,20 @@ export function QuestionReviewCard({
       {/* Question ID + Disclaimer */}
       <div className="mt-3 pt-2 border-t border-text-muted/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2">
         <span className="text-xs text-text-muted font-mono">{question.id}</span>
-        <span className="text-[10px] text-text-muted">
-          Found an error?{' '}
-          <a
-            href={buildGitHubIssueUrl(question.id)}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackEvent('report_question_clicked', { question_id: question.id })}
-            className="text-text-primary underline underline-offset-2 hover:text-text-primary/70"
-          >
-            Report on GitHub
-          </a>
-        </span>
+        {!question.removed && (
+          <span className="text-[10px] text-text-muted">
+            Found an error?{' '}
+            <a
+              href={buildGitHubIssueUrl(question.id)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent('report_question_clicked', { question_id: question.id })}
+              className="text-text-primary underline underline-offset-2 hover:text-text-primary/70"
+            >
+              Report on GitHub
+            </a>
+          </span>
+        )}
       </div>
     </div>
   )

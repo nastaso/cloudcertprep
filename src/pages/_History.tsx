@@ -12,6 +12,7 @@ import type { Question, ExamAttempt } from '../types'
 import { formatTime } from '../lib/scoring'
 import { formatRelativeDate } from '../lib/formatting'
 import { loadAllQuestions } from '../data/questions'
+import { REMOVED_QUESTIONS } from '../data/removed'
 import { CERTIFICATIONS, getCertDomains } from '../data/certifications'
 import { Modal } from '../components/Modal'
 import { QuestionReviewCard } from '../components/QuestionReviewCard'
@@ -169,7 +170,11 @@ function AttemptReviewPanel({
         <div className="bg-bg-dark rounded-lg p-4 text-center">
           <p className="text-text-muted text-sm">No questions match the selected filters.</p>
         </div>
-      ) : null}
+      ) : (
+        <div className="bg-bg-dark rounded-lg p-4 text-center">
+          <p className="text-text-muted text-sm">This question is no longer in the question bank. Your score was not changed.</p>
+        </div>
+      )}
     </div>
   )
 }
@@ -292,7 +297,8 @@ export function History() {
       const supabase = await getSupabase()
       // Load this cert's question bank if not already cached.
       if (!questionBanks.has(certCode)) {
-        const bank = await loadAllQuestions(certCode)
+        // Removed questions too: an old exam can hold one.
+        const bank = [...await loadAllQuestions(certCode), ...(REMOVED_QUESTIONS[certCode] ?? [])]
         setQuestionBanks(prev => new Map(prev).set(certCode, bank))
       }
 
