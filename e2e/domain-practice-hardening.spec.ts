@@ -83,21 +83,17 @@ test('a failed question-chunk fetch surfaces a retryable error instead of a dead
 })
 
 test('results open on question 1 after Practice again with fewer questions', async ({ page }) => {
+  test.slow() // answers two whole sessions
   async function completeActiveSession() {
-    while (true) {
-      const nextBtn = page.getByRole('button', { name: 'Next question', exact: true })
-      const finishBtn = page.getByRole('button', { name: 'Finish session', exact: true })
-      if (!(await nextBtn.isVisible()) && !(await finishBtn.isVisible())) {
-        const option = page.locator('[role="radiogroup"] button, [role="group"] button').first()
-        if (await option.isVisible()) await option.click()
-        const submitBtn = page.getByRole('button', { name: 'Submit answer', exact: true })
-        if (await submitBtn.isVisible()) await submitBtn.click()
-      }
-      if (await finishBtn.isVisible()) {
-        await finishBtn.click()
-        break
-      }
-      await nextBtn.click()
+    for (;;) {
+      const stem = page.locator('h2.cc-question-stem')
+      const picks = Number(/\(Select (\d)\)/.exec(await stem.innerText())?.[1] ?? 1)
+      for (let i = 0; i < picks; i++) await stem.locator('+ div').getByRole('button').nth(i).click()
+      if (picks > 1) await page.getByRole('button', { name: 'Submit answer', exact: true }).click()
+      const next = page.getByRole('button', { name: /^(Next question|Finish session)$/ })
+      const isLast = (await next.innerText()).includes('Finish')
+      await next.click()
+      if (isLast) break
     }
     await expect(page.getByRole('button', { name: 'Practice again', exact: true })).toBeVisible({ timeout: 15000 })
   }
