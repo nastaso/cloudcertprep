@@ -313,6 +313,7 @@ export function DomainPractice() {
       setMultiAnswerWarning(false)
       setResults([])
       setQuestionResults([])
+      setSelectedQuestionIndex(0)
       finishingRef.current = false // re-arm the dup-write guard for this fresh session
       setScreen('practice')
       window.scrollTo(0, 0)
