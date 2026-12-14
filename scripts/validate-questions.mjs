@@ -26,6 +26,7 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findStaleCerts } from './generate-bank-lastmod.mjs'
 import { findOptionLetter } from './option-letters.mjs'
+import { checkMultiAnswerKey } from './multi-answer-key.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const dataDir = join(__dirname, '..', 'src', 'data')
@@ -164,6 +165,10 @@ function validateQuestion(q, certCode, domainNum, idx, seenIds, regEntry) {
         if (!optionKeys.includes(a)) {
           err(`${where} (${q.id}): answer key "${a}" not in options`)
         }
+      }
+      const keyError = checkMultiAnswerKey(q.answer)
+      if (keyError) {
+        err(`${where} (${q.id}): ${keyError}`)
       }
     }
   } else {
