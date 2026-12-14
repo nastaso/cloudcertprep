@@ -232,6 +232,7 @@ export function History() {
   const [questionBanks, setQuestionBanks] = useState<Map<string, Question[]>>(new Map())
   const [attemptQuestions, setAttemptQuestions] = useState<Map<string, AttemptQuestionRow[]>>(new Map())
   const [reviewLoading, setReviewLoading] = useState<string | null>(null)
+  const [reviewError, setReviewError] = useState<string | null>(null)
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all')
   const [reviewDomainFilter, setReviewDomainFilter] = useState<number | null>(null)
   const [reviewQuestionIndex, setReviewQuestionIndex] = useState(0)
@@ -285,6 +286,7 @@ export function History() {
     }
 
     setExpandedAttempt(attemptId)
+    setReviewError(null)
     setReviewFilter('all')
     setReviewDomainFilter(null)
     setReviewQuestionIndex(0)
@@ -322,6 +324,7 @@ export function History() {
       setAttemptQuestions(prev => new Map(prev).set(attemptId, data || []))
     } catch (error: unknown) {
       logError('History.loadAttemptQuestions', error)
+      setReviewError(attemptId)
     } finally {
       setReviewLoading(null)
     }
@@ -741,6 +744,10 @@ export function History() {
                                   onDomainFilterChange={setReviewDomainFilter}
                                   onQuestionIndexChange={setReviewQuestionIndex}
                                 />
+                              ) : reviewError === attempt.id ? (
+                                <Alert tone="danger" role="alert">
+                                  We could not load the questions of this exam. Close it and open it again.
+                                </Alert>
                               ) : null}
                             </div>
                           )}
