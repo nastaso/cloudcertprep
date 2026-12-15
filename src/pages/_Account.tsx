@@ -99,6 +99,7 @@ export function Account() {
             .from(table)
             .select('*')
             .eq('user_id', userId)
+            .order('id')
             .range(from, from + PAGE - 1)
           if (error) throw error
           if (!data?.length) break
