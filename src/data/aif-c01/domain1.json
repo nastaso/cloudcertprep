@@ -75,7 +75,7 @@
       "D": "Training time per epoch"
     },
     "answer": "A",
-    "explanation": "Average inference latency captures how long the model takes to return a prediction once it is running, so it directly reflects the runtime efficiency of operating the model in production, where lower latency means faster, more efficient responses.\nCustomer satisfaction score (CSAT) measures how happy users are with a product or service, which is a business outcome rather than a measure of operational efficiency. Training time per epoch and number of training examples both relate to the training phase, namely how long training runs and how much data it uses, and say nothing about how efficiently the deployed model operates at inference time.",
+    "explanation": "Average inference latency captures how long the model takes to return a prediction once it is running, so it directly reflects the runtime efficiency of operating the model in production, where lower latency means faster, more efficient responses.\nCustomer satisfaction score (CSAT) measures how happy users are with a product or service, which is a business outcome rather than a measure of operational efficiency. Training time per epoch measures how long each pass over the training dataset takes during model training, which does not show how fast the deployed model responds to production requests. Number of training examples describes the size of the training dataset rather than the runtime efficiency of serving predictions after deployment.",
     "isMultiAnswer": false,
     "taskStatement": "1.3",
     "lastVerified": "2026-06-01",
