@@ -144,6 +144,7 @@ test('a click whose target is not an element throws no error, and a link click s
   await link.click()
   await expect(page.getByRole('dialog', { name: 'Leave the exam?' })).toBeVisible()
   expect(pageErrors).toEqual([])
+})
 
 test('a failed question-chunk fetch surfaces a plain retryable error instead of raw error text', async ({ page }) => {
   // Prevent the stale-chunk auto-reload handler in BaseLayout.astro from reloading the page.
