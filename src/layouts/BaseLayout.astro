@@ -263,7 +263,7 @@ const robotsContent = effectiveRobots.includes('noindex')
          a 10s timestamp so a permanently-missing chunk can never loop) to fetch
          the current app. Inline so the CSP-hash generator covers it. DO NOT REMOVE. -->
     <script is:inline>
-      (function(){window.addEventListener('vite:preloadError',function(e){try{e.preventDefault()}catch(_){}var now=Date.now(),last=0;try{last=+sessionStorage.getItem('cc-chunk-reload')||0}catch(_){}if(now-last<10000)return;try{sessionStorage.setItem('cc-chunk-reload',String(now))}catch(_){}location.reload()})})();
+      (function(){window.addEventListener('vite:preloadError',function(e){var now=Date.now(),last=0;try{last=+sessionStorage.getItem('cc-chunk-reload')||0}catch(_){}if(now-last<10000)return;try{e.preventDefault()}catch(_){}try{sessionStorage.setItem('cc-chunk-reload',String(now))}catch(_){}location.reload()})})();
     </script>
 
     <div class="min-h-screen bg-bg-dark flex flex-col">
