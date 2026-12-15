@@ -38,7 +38,7 @@ One row per question shown in an attempt. Used for History review and `domain_pr
 
 | Column | Type | Notes |
 |---|---|---|
-| `id` | `uuid` PK | |
+| `id` | `uuid` | Not a key: the primary key was removed on 2026-12-15 (see below). |
 | `attempt_id` | `uuid` FK | References `exam_attempts(id)`, cascade on delete. NULL for Domain Practice rows (no parent exam). |
 | `user_id` | `uuid` FK | References `auth.users(id)`, cascade on delete. Denormalised for RLS efficiency. The user_id cascade is load-bearing: Domain Practice rows have `attempt_id = NULL`, so the attempt_id cascade never reaches them. |
 | `cert_code` | `text` NOT NULL | |
@@ -55,6 +55,8 @@ One row per question shown in an attempt. Used for History review and `domain_pr
 **Indexes:** `(attempt_id)`, `(user_id, domain_id, cert_code)` for the mastery query in `useSpacedRepetition`, and `(user_id, created_at DESC) WHERE user_id IS NOT NULL`.
 
 Two older indexes were dropped on 2026-11-26 because nothing needed them: `idx_aq_user_question` `(user_id, question_id)` had never been used, and `idx_aq_user_domain` `(user_id, domain_id)` repeated the start of `(user_id, domain_id, cert_code)`, which serves the same lookups. To restore them: `create index concurrently idx_aq_user_question on public.attempt_questions (user_id, question_id);` and `create index concurrently idx_aq_user_domain on public.attempt_questions (user_id, domain_id);`
+
+The primary key `attempt_questions_pkey` on `id` was removed on 2026-12-15 to save space: in the table's whole life only 21 reads used it, no foreign key points at `attempt_questions`, and no page looks a row up by `id`. Do not turn on Realtime for this table while it has no primary key, or deletes fail. To restore it: `alter table public.attempt_questions add constraint attempt_questions_pkey primary key (id);` (needs free space about the size of the index and pauses saves for a few seconds while it builds).
 
 ---
 
