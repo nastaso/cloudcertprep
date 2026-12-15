@@ -420,8 +420,7 @@ export function MockExam() {
       trackEvent('exam_started', { guest: !user })
       window.scrollTo(0, 0)
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to load questions'
-      setLoadError(`Could not start the exam. ${msg}. Please check your connection and try again.`)
+      setLoadError('Could not start the exam. Reload the page and try again.')
       logError('MockExam.startExam', err)
     } finally {
       setLoading(false)
