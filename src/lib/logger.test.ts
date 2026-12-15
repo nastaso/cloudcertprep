@@ -135,8 +135,15 @@ describe('isAddonNoise', () => {
     'func sseError not found',
     'Permission denied to access property "closest"',
     'Error invoking postMessage: Java object is gone',
+    'The provider is disconnected from all chains.',
   ])('is true for browser add-on noise: %s', (message) => {
     expect(isAddonNoise(new Error(message))).toBe(true)
+  })
+
+  it('is true for plain wallet disconnect objects', () => {
+    expect(
+      isAddonNoise({ code: 4900, message: 'The provider is disconnected from all chains.' }),
+    ).toBe(true)
   })
 
   it.each([
@@ -148,6 +155,10 @@ describe('isAddonNoise', () => {
     "Cannot read properties of undefined (reading 'ITEM_ID')",
   ])('is false for errors we want to see: %s', (message) => {
     expect(isAddonNoise(message)).toBe(false)
+  })
+
+  it('is false for genuine fetch errors', () => {
+    expect(isAddonNoise(new Error('Failed to fetch'))).toBe(false)
   })
 })
 
