@@ -325,8 +325,7 @@ export function DomainPractice() {
       // A failed chunk fetch (offline / network) used to dead-end the Start
       // button silently because there was no catch. Surface a retryable error
       // instead, matching the mock exam's startExam. (item 7)
-      const msg = err instanceof Error ? err.message : 'Failed to load questions'
-      setLoadError(`Could not start practice. ${msg}. Please check your connection and try again.`)
+      setLoadError('Could not start practice. Reload the page and try again.')
       logError('DomainPractice.startPractice', err)
     } finally {
       setLoading(false)

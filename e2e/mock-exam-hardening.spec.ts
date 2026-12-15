@@ -144,4 +144,18 @@ test('a click whose target is not an element throws no error, and a link click s
   await link.click()
   await expect(page.getByRole('dialog', { name: 'Leave the exam?' })).toBeVisible()
   expect(pageErrors).toEqual([])
+
+test('a failed question-chunk fetch surfaces a plain retryable error instead of raw error text', async ({ page }) => {
+  // Prevent the stale-chunk auto-reload handler in BaseLayout.astro from reloading the page.
+  await page.addInitScript(() => sessionStorage.setItem('cc-chunk-reload', String(Date.now())))
+  // Force the domain-1 question chunk to fail (offline / network error).
+  await page.route(/domain1\.[^/]*\.js(\?|$)/, route => route.abort())
+
+  await page.goto(EXAM_URL)
+  await page.getByRole('button', { name: 'Start exam', exact: true }).click()
+
+  await expect(
+    page.getByText('Could not start the exam. Reload the page and try again.', { exact: true }),
+  ).toBeVisible({ timeout: 15000 })
+  await expect(page.getByRole('button', { name: 'Start exam', exact: true })).toBeEnabled()
 })
