@@ -35,7 +35,7 @@ function toMessage(err: unknown): string {
 // used up the global throttle, so real errors in the same minute were lost.
 // "Script error." is left visible on purpose: it can hide a real error.
 const ADDON_NOISE =
-  /\bM_ID\b|MetaMask|window\.ethereum|__firefox__|Object Not Found Matching Id|func sseError not found|^Permission denied to access property "(__reactFiber\$|closest)|Java object is gone|userScripts is not defined|Window message "chrome/
+  /\bM_ID\b|MetaMask|window\.ethereum|__firefox__|Object Not Found Matching Id|func sseError not found|^Permission denied to access property "(__reactFiber\$|closest)|Java object is gone|userScripts is not defined|Window message "chrome|The provider is disconnected from all chains/
 
 export function isAddonNoise(err: unknown): boolean {
   return ADDON_NOISE.test(toMessage(err))

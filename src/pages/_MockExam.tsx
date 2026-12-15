@@ -277,7 +277,10 @@ export function MockExam() {
     if (screen !== 'exam') return
     function onClickCapture(e: MouseEvent) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-      const anchor = (e.target as HTMLElement)?.closest('a')
+      // A click's target is not always an element (it can be the document or a text
+      // node), and only elements have closest().
+      if (!(e.target instanceof Element)) return
+      const anchor = e.target.closest('a')
       if (!anchor) return
       const href = anchor.getAttribute('href')
       if (!href || href.startsWith('#') || href.startsWith('mailto:')) return
@@ -420,8 +423,7 @@ export function MockExam() {
       trackEvent('exam_started', { guest: !user })
       window.scrollTo(0, 0)
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to load questions'
-      setLoadError(`Could not start the exam. ${msg}. Please check your connection and try again.`)
+      setLoadError('Could not start the exam. Reload the page and try again.')
       logError('MockExam.startExam', err)
     } finally {
       setLoading(false)

@@ -120,3 +120,43 @@ test('no "Saving your attempt..." loader for a pending attempt with no save inte
   // Sanity: intent really is absent (this is what gates the loader).
   expect(await page.evaluate((k) => sessionStorage.getItem(k), INTENT_KEY)).toBeNull()
 })
+
+test('a click whose target is not an element throws no error, and a link click still asks before leaving', async ({ page }) => {
+  const pageErrors: string[] = []
+  page.on('pageerror', (error) => pageErrors.push(error.message))
+
+  await page.goto(EXAM_URL)
+  await startExam(page)
+
+  // Some browsers and add-ons dispatch clicks whose target is the document.
+  await page.evaluate(() => document.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+  // ...or a text node inside a link.
+  await page.evaluate(() => {
+    const text = document.querySelector('a[href]')?.firstChild
+    text?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  })
+  await page.waitForTimeout(250)
+  expect(pageErrors).toEqual([])
+  await expect(page.getByRole('dialog', { name: 'Leave the exam?' })).toHaveCount(0)
+
+  // A normal link click is still caught and asks before leaving the exam.
+  const link = page.locator('a[href^="/"]:not([target="_blank"])').first()
+  await link.click()
+  await expect(page.getByRole('dialog', { name: 'Leave the exam?' })).toBeVisible()
+  expect(pageErrors).toEqual([])
+})
+
+test('a failed question-chunk fetch surfaces a plain retryable error instead of raw error text', async ({ page }) => {
+  // Prevent the stale-chunk auto-reload handler in BaseLayout.astro from reloading the page.
+  await page.addInitScript(() => sessionStorage.setItem('cc-chunk-reload', String(Date.now())))
+  // Force the domain-1 question chunk to fail (offline / network error).
+  await page.route(/domain1\.[^/]*\.js(\?|$)/, route => route.abort())
+
+  await page.goto(EXAM_URL)
+  await page.getByRole('button', { name: 'Start exam', exact: true }).click()
+
+  await expect(
+    page.getByText('Could not start the exam. Reload the page and try again.', { exact: true }),
+  ).toBeVisible({ timeout: 15000 })
+  await expect(page.getByRole('button', { name: 'Start exam', exact: true })).toBeEnabled()
+})
