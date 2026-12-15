@@ -238,7 +238,7 @@
       "D": "Asynchronous inference"
     },
     "answer": "B",
-    "explanation": "Batch transform runs inference as an offline job over an entire dataset without a persistent endpoint, so it can process the multiple-gigabyte archived data efficiently when the predictions are not needed immediately.\nReal-time inference and serverless inference both return predictions synchronously from a live endpoint for low-latency, on-demand requests, so neither suits offline bulk processing of large datasets. Asynchronous inference queues incoming requests and is intended for large individual payloads that need near-real-time handling, rather than running a single job across an entire archived dataset.",
+    "explanation": "Batch transform runs inference as an offline job over an entire dataset without a persistent endpoint, so it can process the multiple-gigabyte archived data efficiently when the predictions are not needed immediately.\nReal-time inference hosts a persistent endpoint for low-latency, synchronous predictions on individual requests, which is designed for live traffic rather than multi-gigabyte offline batch jobs. Serverless inference automatically provisions and scales compute behind an on-demand endpoint for intermittent, synchronous requests, making it unsuitable for processing years of archived records in bulk. Asynchronous inference queues incoming requests and is intended for large individual payloads that need near-real-time handling, rather than running a single job across an entire archived dataset.",
     "isMultiAnswer": false,
     "taskStatement": "1.1",
     "lastVerified": "2026-06-02",
