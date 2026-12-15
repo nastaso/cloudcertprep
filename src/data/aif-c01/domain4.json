@@ -587,7 +587,7 @@
       "D": "Amazon EC2 C series"
     },
     "answer": "B",
-    "explanation": "Amazon EC2 Trn series instances are powered by AWS Trainium, which is purpose-built for energy-efficient training of large models, so it has the least environmental impact of the listed options.\nThe C series is general-purpose and compute-optimized CPU instances that are not specialized for efficient LLM training. The G and P series are GPU instances optimized for performance rather than energy efficiency, so they have a larger environmental footprint for this workload.",
+    "explanation": "Amazon EC2 Trn series instances are powered by AWS Trainium, which is purpose-built for energy-efficient training of large models, so it has the least environmental impact of the listed options.\nAmazon EC2 C series instances are compute-optimized CPU instances designed for compute-bound workloads rather than specialized, energy-efficient LLM training. The G and P series are GPU instances optimized for performance rather than energy efficiency, so they have a larger environmental footprint for this workload.",
     "isMultiAnswer": false,
     "taskStatement": "4.1",
     "lastVerified": "2026-06-02",
