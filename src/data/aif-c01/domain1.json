@@ -394,7 +394,7 @@
       "D": "Deploy the model on an Amazon Elastic Kubernetes Service (Amazon EKS) cluster"
     },
     "answer": "C",
-    "explanation": "An Amazon SageMaker AI endpoint is a fully managed deployment option that handles the underlying servers, scaling, and maintenance automatically, so the company can serve predictions from its model without provisioning or managing any infrastructure of its own.\nDeploying the model on an Amazon EC2 instance or an Amazon EKS cluster would require the company to provision, scale, patch, and manage the servers or containers itself, which is the opposite of what it wants. Amazon CloudFront with Amazon S3 is a content delivery and static-storage combination for distributing files and web content, not a service for hosting and running ML model inference.",
+    "explanation": "An Amazon SageMaker AI endpoint is a fully managed deployment option that handles the underlying servers and maintenance while supporting configurable auto scaling policies, so the company can serve predictions from its model without provisioning or managing any infrastructure of its own.\nDeploying the model on an Amazon EC2 instance or an Amazon EKS cluster would require the company to provision, scale, patch, and manage the servers or containers itself, which is the opposite of what it wants. Amazon CloudFront with Amazon S3 is a content delivery and static-storage combination for distributing files and web content, not a service for hosting and running ML model inference.",
     "isMultiAnswer": false,
     "taskStatement": "1.3",
     "lastVerified": "2026-06-02",
