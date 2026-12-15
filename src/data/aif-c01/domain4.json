@@ -237,7 +237,7 @@
       "D": "Neural network"
     },
     "answer": "B",
-    "explanation": "A logistic regression model assigns an explicit weight (coefficient) to each input variable, so employees can see how each feature contributes and adjust those weights using their domain expertise. This interpretability matches the requirement.\nK-nearest neighbors makes predictions from neighboring data points and has no per-feature weights to adjust. A neural network and a deep learning model built on principal components are opaque and do not expose simple, adjustable feature weights.",
+    "explanation": "A logistic regression model assigns an explicit weight (coefficient) to each input variable, so employees can see how each feature contributes and adjust those weights using their domain expertise. This interpretability matches the requirement.\nK-nearest neighbors makes predictions from neighboring data points and has no per-feature weights to adjust. A deep learning model built on principal components transforms inputs into derived components and learns opaque layered weights rather than directly adjustable feature weights. A neural network learns weights across hidden layers that are opaque and not exposed as simple per-feature weights for manual adjustment.",
     "isMultiAnswer": false,
     "taskStatement": "4.2",
     "lastVerified": "2026-06-02",
