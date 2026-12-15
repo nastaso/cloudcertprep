@@ -192,7 +192,10 @@ export function DomainPractice() {
     if (effectiveScreen !== 'practice' || questions.length === 0) return
     function onClickCapture(e: MouseEvent) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-      const anchor = (e.target as HTMLElement)?.closest('a')
+      // A click's target is not always an element (it can be the document or a text
+      // node), and only elements have closest().
+      if (!(e.target instanceof Element)) return
+      const anchor = e.target.closest('a')
       if (!anchor) return
       const href = anchor.getAttribute('href')
       if (!href || anchor.target === '_blank' || href.startsWith('#') || href.startsWith('mailto:')) return

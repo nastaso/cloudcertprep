@@ -43,8 +43,11 @@ export default function AnalyticsBootstrap() {
     // This restores `cta_start_practice_exam` (and any future static CTA
     // event) without a per-button island.
     const onClick = (e: MouseEvent) => {
-      const target = e.target as Element | null
-      const el = target?.closest<HTMLElement>('[data-cc-event]')
+      const target = e.target
+      // A click's target is not always an element (it can be the document or a text
+      // node), and only elements have closest().
+      if (!(target instanceof Element)) return
+      const el = target.closest<HTMLElement>('[data-cc-event]')
       if (!el) return
       const name = el.dataset.ccEvent
       if (!name) return
