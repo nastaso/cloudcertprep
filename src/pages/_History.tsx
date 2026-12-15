@@ -479,7 +479,7 @@ export function History() {
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between mb-4 md:mb-6">
             <h1 className="text-3xl md:text-4xl font-semibold tracking-[-0.02em] text-text-primary">Exam history</h1>
-            {user && attempts.length > 0 && (
+            {user && !loadError && (
               <Button
                 onClick={() => { setResetError(false); setShowResetModal(true) }}
                 variant="secondary"
