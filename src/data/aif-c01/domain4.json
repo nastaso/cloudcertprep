@@ -237,7 +237,7 @@
       "D": "Neural network"
     },
     "answer": "B",
-    "explanation": "A logistic regression model assigns an explicit weight (coefficient) to each input variable, so employees can see how each feature contributes and adjust those weights using their domain expertise. This interpretability matches the requirement.\nK-nearest neighbors makes predictions from neighboring data points and has no per-feature weights to adjust. A deep learning model built on principal components transforms inputs into derived components and learns opaque layered weights rather than directly adjustable feature weights. A neural network learns weights across hidden layers that are opaque and not exposed as simple per-feature weights for manual adjustment.",
+    "explanation": "A logistic regression model assigns an explicit weight (coefficient) to each input variable, so employees can see how each feature contributes and adjust those weights using their domain expertise. This interpretability matches the requirement.\nK-nearest neighbors makes predictions from neighboring data points and has no per-feature weights to adjust. A deep learning model built on principal components works on combinations of the original variables, so employees cannot set the weight of each variable directly. A neural network spreads each input across many weights in hidden layers, so no single weight per variable can be adjusted.",
     "isMultiAnswer": false,
     "taskStatement": "4.2",
     "lastVerified": "2026-06-02",
@@ -253,7 +253,7 @@
       "D": "Adversarial training"
     },
     "answer": "B",
-    "explanation": "Human-in-the-loop adds human review during the postprocessing stage so that biased or toxic outputs can be caught and corrected before they reach users, which reduces bias and toxicity in the generative AI application.\nData augmentation artificially generates new data from existing data to train machine learning models, so it changes the training data rather than generated outputs. Feature engineering extracts and transforms variables from raw data into features for training and prediction, which shapes the model's inputs rather than reviewing its outputs. Adversarial training retrains a model on its original training data plus adversarial examples, inputs deliberately perturbed to mislead it, so the model becomes more robust to such attacks, which hardens the model during training rather than filtering its outputs in postprocessing.",
+    "explanation": "Human-in-the-loop adds human review during the postprocessing stage so that biased or toxic outputs can be caught and corrected before they reach users, which reduces bias and toxicity in the generative AI application.\nData augmentation artificially generates new data from existing data to train machine learning models, so it changes the training data rather than generated outputs. Feature engineering extracts and transforms variables from raw data into features for training and prediction, which shapes the model's inputs rather than reviewing its outputs. Adversarial training adds deliberately altered examples to the training data to make the model more robust, so it acts during training rather than on generated outputs.",
     "isMultiAnswer": false,
     "taskStatement": "4.1",
     "lastVerified": "2026-06-02",
