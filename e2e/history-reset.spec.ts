@@ -71,3 +71,15 @@ test('failed reset shows alert, reloads history, and clears alert on close', asy
   await expect(dialog).toBeVisible()
   await expect(dialog.getByRole('alert')).toBeHidden()
 })
+
+test('signed-in user with no exam attempts sees reset progress and can open reset modal', async ({ page }) => {
+  await seedSession(page)
+
+  await page.goto('/history')
+  await expect(page.getByText('No exam attempts yet. Take your first practice exam!')).toBeVisible()
+
+  const resetButton = page.getByRole('button', { name: 'Reset progress' })
+  await expect(resetButton).toBeVisible()
+  await resetButton.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+})
