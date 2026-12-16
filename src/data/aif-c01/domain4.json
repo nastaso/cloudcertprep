@@ -253,7 +253,7 @@
       "D": "Adversarial training"
     },
     "answer": "B",
-    "explanation": "Human-in-the-loop adds human review during the postprocessing stage so that biased or toxic outputs can be caught and corrected before they reach users, which reduces bias and toxicity in the generative AI application.\nData augmentation and feature engineering act on data before or during training, and adversarial training hardens the model during training. None of these operates as a postprocessing safeguard on generated outputs.",
+    "explanation": "Human-in-the-loop adds human review during the postprocessing stage so that biased or toxic outputs can be caught and corrected before they reach users, which reduces bias and toxicity in the generative AI application.\nData augmentation artificially generates new data from existing data to train machine learning models, so it changes the training data rather than generated outputs. Feature engineering extracts and transforms variables from raw data into features for training and prediction, which shapes the model's inputs rather than reviewing its outputs. Adversarial training retrains a model on its original training data plus adversarial examples, inputs deliberately perturbed to mislead it, so the model becomes more robust to such attacks, which hardens the model during training rather than filtering its outputs in postprocessing.",
     "isMultiAnswer": false,
     "taskStatement": "4.1",
     "lastVerified": "2026-06-02",
