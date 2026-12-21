@@ -11,7 +11,6 @@
   { "file": "src/components/Header.astro", "reason": "The default logo label describes the home provider." },
   { "file": "src/pages/aws/index.astro", "reason": "The old provider URL redirects to the home page." },
   { "file": "src/pages/privacy.astro", "reason": "The privacy policy names the hosting provider." },
-  { "file": "src/pages/_Login.tsx", "reason": "The login screen describes AWS practice." },
   { "file": "src/pages/stats.astro", "reason": "The statistics page describes AWS pass rates." },
   { "file": "src/pages/terms.astro", "reason": "The trademark notice names AWS." }
 ]

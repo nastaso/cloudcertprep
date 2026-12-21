@@ -52,14 +52,15 @@ Current certifications:
 |---|---|---|
 | AWS Cloud Practitioner (CLF-C02) | Active | ~1,050 |
 | AWS Certified AI Practitioner (AIF-C01) | Active | 419 |
+| Microsoft Azure Fundamentals (AZ-900) | Active | 454 |
 | AWS Solutions Architect Associate (SAA-C03) | Coming soon | Placeholder |
 
 ---
 
 ## Roadmap
 
-- AWS Solutions Architect Associate (SAA-C03): question bank in progress, target Q3 2026
-- AWS Developer Associate (DVA-C02): planned for late 2026
+- AWS Solutions Architect Associate (SAA-C03): question bank in progress
+- AWS Developer Associate (DVA-C02): planned
 - AWS SysOps Administrator Associate (SOA-C02): planned for 2027
 - Per-cert OG share images
 - Community-contributed questions via PR review
@@ -146,8 +147,9 @@ surface to static HTML at build time, and the interactive flows hydrate as
 Mock exams report a score on the same 100 to 1,000 scale as AWS Certification exams. The scale is a straight-line estimate: AWS uses its own scaled scoring model, which adjusts for exam forms of different difficulty. The code is in [`src/lib/scoring.ts`](src/lib/scoring.ts) and [`src/data/certifications.ts`](src/data/certifications.ts):
 
 - **Scaled score (100 to 1000):** `calculateScaledScore(correct, total)` maps the raw accuracy fraction onto `[100, 1000]` using `round(100 + (correct / total) * 900)`, clamped to `100..1000`. For example, getting `45` out of `65` questions right gives `round(100 + (45 / 65) * 900) = 723`.
-- **Passing threshold:** `isPassed(scaledScore, passingScore)` compares against each certification's `passingScore` (`700` for `CLF-C02` and `AIF-C01`, `720` for `SAA-C03`).
-- **All-or-nothing grading (no partial credit):** `isAnswerCorrect(...)` requires a complete match across all question types - exact string match for single-choice, order-independent set equality for multi-answer and matching, and exact positional equality for ordering.
+- **Passing threshold:** `isPassed(scaledScore, passingScore)` compares against each certification's `passingScore` (`700` for `CLF-C02` and `AIF-C01`, `720` for `SAA-C03`). For `AZ-900`, `700` is a practice benchmark, because Microsoft's own scale is not a straight line.
+- **All-or-nothing grading (AWS exams):** `isAnswerCorrect(...)` requires a complete match across all question types - exact string match for single-choice, order-independent set equality for multi-answer and matching, and exact positional equality for ordering.
+- **Points per part (`AZ-900`):** `scoreParts(...)` gives one point for each correct pick, statement or pair, and the score is the share of points.
 - **Per-domain question mix:** `getExamDomainTargets(cert)` multiplies `examQuestionCount` by each domain's `examProportion` (rounded) and assigns any remainder to the last domain so the exam total is exact.
 
 ---
@@ -242,4 +244,4 @@ New here? The [good first issues](https://github.com/nastaso/cloudcertprep/label
 
 [MIT](./LICENSE). Built by [Alex Santonastaso](https://santonastaso.me). If this saved you the cost of a paid practice platform, you can [buy me a coffee](https://ko-fi.com/alexsantonastaso).
 
-> **Disclaimer.** Not affiliated with, endorsed by, or associated with Amazon Web Services, Inc. AWS, Amazon Web Services, and all related marks are trademarks of Amazon.com, Inc. or its affiliates.
+> **Disclaimer.** Not affiliated with, endorsed by, or associated with Amazon Web Services, Inc. or Microsoft Corporation. AWS, Amazon Web Services, and all related marks are trademarks of Amazon.com, Inc. or its affiliates. Microsoft and Azure are trademarks of the Microsoft group of companies.

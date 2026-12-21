@@ -15,7 +15,7 @@ import { Input } from '../components/Input'
 import { Card } from '../components/Card'
 import { Alert } from '../components/Alert'
 import { Turnstile, type TurnstileHandle } from '../components/Turnstile'
-import { getActiveTotalQuestions } from '../data/certifications'
+import { getActiveProviders, getActiveTotalQuestions, PROVIDERS } from '../data/certifications'
 import { safeFrom } from '../lib/navigation'
 import { authErrorMessage } from '../lib/authErrors'
 
@@ -25,6 +25,8 @@ import { authErrorMessage } from '../lib/authErrors'
 // succeed (bug 2: an instant resend after signup otherwise hits "too many
 // attempts").
 const RESEND_COOLDOWN_SECONDS = 60
+
+const companies = new Intl.ListFormat('en-US').format(getActiveProviders().map(code => PROVIDERS[code].label))
 
 export function Login() {
   const location = useLocation()
@@ -356,7 +358,7 @@ export function Login() {
           <div className="hidden md:flex flex-col justify-center space-y-6 md:pr-6 lg:pr-8 md:min-h-[718px] xl:min-h-[758px]">
               <div>
                 <h1 className="text-3xl md:text-4xl font-semibold tracking-[-0.02em] text-text-primary mb-3">
-                  Free AWS certification practice exams
+                  {`Free ${companies} certification practice exams`}
                 </h1>
               </div>
 
@@ -367,7 +369,7 @@ export function Login() {
                   </div>
                   <div>
                     <h2 className="text-text-primary font-semibold mb-1">{getActiveTotalQuestions().toLocaleString('en-US')}+ practice questions</h2>
-                    <p className="text-text-muted text-sm">Up to date with the latest exam guides, across multiple AWS certifications</p>
+                    <p className="text-text-muted text-sm">Up to date with the latest exam guides, across multiple {companies} certifications</p>
                   </div>
                 </div>
 
