@@ -348,9 +348,13 @@ export function questionPoints(
   return { earned: correct ? 1 : 0, possible: 1 }
 }
 
-/** Result of an exam whose pass mark is only a practice benchmark (`scoreIsBenchmark`): "Above 700". */
-export function benchmarkLabel(scaledScore: number, benchmark: number): string {
-  return `${scaledScore > benchmark ? 'Above' : scaledScore === benchmark ? 'At' : 'Below'} ${benchmark}`
+/**
+ * The percent beside "x/y correct", for every exam: questions fully right of
+ * all questions, never the share of points. Attempts saved before December
+ * 2026 can hold the share of points in `score_percent`, so no page shows it.
+ */
+export function percentCorrect(correct: number, total: number): number {
+  return total > 0 ? (correct / total) * 100 : 0
 }
 
 /**

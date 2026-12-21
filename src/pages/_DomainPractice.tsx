@@ -29,7 +29,7 @@ import { goToLogin } from '../lib/navigation'
 import { calculateDomainMastery } from '../lib/domainStats'
 import type { Question, OptionKey, DomainProgress } from '../types'
 import { loadDomainQuestions } from '../data/questions'
-import { isAnswerCorrect, correctAnswerFor, questionPoints } from '../lib/scoring'
+import { isAnswerCorrect, correctAnswerFor, percentCorrect, questionPoints } from '../lib/scoring'
 import { trackEvent } from '../lib/analytics'
 import { partTitle, providerOf, savesAttempts } from '../data/certifications'
 import { useSpacedRepetition } from '../hooks/useSpacedRepetition'
@@ -664,19 +664,8 @@ export function DomainPractice() {
             <Card padding="md" className="text-center mb-4 animate-enter">
               <h1 className="text-2xl md:text-3xl font-semibold text-text-primary mb-3">Practice session complete!</h1>
               <p className="text-lg md:text-xl text-text-muted">
-                You got <span className="text-success font-bold">{correctCount}/{results.length}</span> correct ({Math.round((correctCount / results.length) * 100)}%)
+                You got <span className="text-success font-bold">{correctCount}/{results.length}</span> correct ({Math.round(percentCorrect(correctCount, results.length))}%)
               </p>
-              {cert.partialCredit && (() => {
-                const pts = questionResults.reduce((acc, r) => {
-                  const p = questionPoints(r.question, r.userAnswer, cert)
-                  return { earned: acc.earned + p.earned, possible: acc.possible + p.possible }
-                }, { earned: 0, possible: 0 })
-                return (
-                  <p className="mt-1 text-sm md:text-base text-text-muted">
-                    <span>{`Points: ${pts.earned} of ${pts.possible}`}</span>
-                  </p>
-                )
-              })()}
             </Card>
 
             {/* Question Number Grid */}

@@ -13,7 +13,7 @@
  * glow bed) so the brand stays one family while the content differs.
  */
 import type { Certification } from '../../data/certifications'
-import { getCertTotalQuestions, getDomainWeightLabel, hasPublishedLength, providerOf } from '../../data/certifications'
+import { getCertTotalQuestions, getDomainWeightLabel, providerOf } from '../../data/certifications'
 
 interface Props {
   cert: Certification
@@ -28,9 +28,9 @@ const { cert, accent, glowRgb } = Astro.props
 const examMinutes = Math.round(cert.examTimeSeconds / 60)
 const totalQuestions = getCertTotalQuestions(cert.code)
 const facts = [
-  hasPublishedLength(cert) ? `${cert.examQuestionCount} questions` : `${cert.examQuestionCount}-question mock`,
+  `${cert.examQuestionCount} questions`,
   `${examMinutes} min`,
-  cert.scoreIsBenchmark ? `practice benchmark ${cert.passingScore}` : `pass ${cert.passingScore}/1000`,
+  `pass ${cert.passingScore}/1000`,
   `${totalQuestions.toLocaleString('en-US')}+ bank`,
 ]
 ---

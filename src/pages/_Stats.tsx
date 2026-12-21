@@ -300,12 +300,6 @@ export function Stats({ hideInitialSkeleton = false, onLoaded }: StatsProps = {}
               )
             }
 
-            // A practice benchmark is never called a pass.
-            const mark = cert.passingScore
-            const labels = cert.scoreIsBenchmark
-              ? { passes: `Scored ${mark} or more`, rate: `Share at ${mark} or more`, score: `Avg score (${mark} or more)`, time: `Avg time (${mark} or more)`, fastest: `Fastest at ${mark} or more`, recent: `Recent scores of ${mark} or more` }
-              : { passes: 'Total passes', rate: 'Pass rate', score: 'Avg score (passed)', time: 'Avg time (passed)', fastest: 'Fastest pass', recent: 'Recent passes' }
-
             return (
               <Card key={cert.code} padding="md">
                 <div className="flex items-center justify-between mb-4">
@@ -326,27 +320,27 @@ export function Stats({ hideInitialSkeleton = false, onLoaded }: StatsProps = {}
                   </div>
                   <div>
                     <p className="font-mono text-2xl md:text-3xl font-semibold tabular-nums text-text-primary">{cs.total_passes.toLocaleString('en-US')}</p>
-                    <p className="text-text-muted text-xs md:text-sm mt-1">{labels.passes}</p>
+                    <p className="text-text-muted text-xs md:text-sm mt-1">Total passes</p>
                   </div>
                   <div>
                     <p className="font-mono text-2xl md:text-3xl font-semibold tabular-nums text-text-primary">
                       {cs.total_attempts > 0 ? Math.round((cs.total_passes / cs.total_attempts) * 100) : 0}%
                     </p>
-                    <p className="text-text-muted text-xs md:text-sm mt-1">{labels.rate}</p>
+                    <p className="text-text-muted text-xs md:text-sm mt-1">Pass rate</p>
                   </div>
                   <div>
                     <p className="font-mono text-2xl md:text-3xl font-semibold tabular-nums text-text-primary">{Math.round(cs.avg_score)}</p>
-                    <p className="text-text-muted text-xs md:text-sm mt-1">{labels.score}</p>
+                    <p className="text-text-muted text-xs md:text-sm mt-1">Avg score (passed)</p>
                   </div>
                   <div>
                     <p className="font-mono text-2xl md:text-3xl font-semibold tabular-nums text-text-primary">{Math.round(cs.avg_time_minutes)} min</p>
-                    <p className="text-text-muted text-xs md:text-sm mt-1">{labels.time}</p>
+                    <p className="text-text-muted text-xs md:text-sm mt-1">Avg time (passed)</p>
                   </div>
                   <div>
                     <p className="font-mono text-2xl md:text-3xl font-semibold tabular-nums text-text-primary">
                       {cs.fastest_pass_seconds ? formatTime(cs.fastest_pass_seconds) : 'N/A'}
                     </p>
-                    <p className="text-text-muted text-xs md:text-sm mt-1">{labels.fastest}</p>
+                    <p className="text-text-muted text-xs md:text-sm mt-1">Fastest pass</p>
                   </div>
                 </div>
 
@@ -387,7 +381,7 @@ export function Stats({ hideInitialSkeleton = false, onLoaded }: StatsProps = {}
                   <div>
                     <h3 className="text-sm md:text-base font-semibold text-text-primary mb-3 flex items-center gap-2">
                       <Trophy className="w-4 h-4 text-success" />
-                      {labels.recent}
+                      Recent passes
                     </h3>
                     <div className="space-y-2">
                       {cs.recent_passes.map((pass, i) => (

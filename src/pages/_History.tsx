@@ -9,7 +9,7 @@ import { logError } from '../lib/logger'
 import { LoadingSpinner } from '../components/LoadingSpinner'
 import { Skeleton } from '../components/Skeleton'
 import type { Question, ExamAttempt } from '../types'
-import { benchmarkLabel, formatTime, questionPoints } from '../lib/scoring'
+import { formatTime, percentCorrect, questionPoints } from '../lib/scoring'
 import { formatRelativeDate } from '../lib/formatting'
 import { loadAllQuestions } from '../data/questions'
 import { REMOVED_QUESTIONS } from '../data/removed'
@@ -485,16 +485,9 @@ export function History() {
   const endIndex = itemsPerPage === PAGE_SIZE_ALL ? filteredAttempts.length : startIndex + itemsPerPage
   const paginatedAttempts = filteredAttempts.slice(startIndex, endIndex)
 
-  // The chips speak for the exams in view: a practice benchmark is never
-  // called passed or failed.
+  // The chips count the exams in view.
   const scopedAttempts = certFilter === CERT_FILTER_ALL ? attempts : attempts.filter(a => a.cert_code === certFilter)
   const passedAttempts = scopedAttempts.filter(a => a.passed).length
-  const benchmarkCount = scopedAttempts.filter(a => CERTIFICATIONS[a.cert_code]?.scoreIsBenchmark).length
-  const [passedLabel, failedLabel] = benchmarkCount === 0
-    ? ['Passed', 'Failed']
-    : benchmarkCount === scopedAttempts.length
-      ? ['Benchmark reached', 'Below benchmark']
-      : ['Passed or benchmark reached', 'Failed or below benchmark']
 
   const scopedCertConfig = certFilter !== CERT_FILTER_ALL ? CERTIFICATIONS[certFilter] : null
   const resetScopeLabel = scopedCertConfig ? scopedCertConfig.shortName : 'all certifications'
@@ -588,14 +581,14 @@ export function History() {
                   aria-pressed={filter === 'passed'}
                   className={filterChipClass({ active: filter === 'passed' })}
                 >
-                  {`${passedLabel} (${passedAttempts})`}
+                  {`Passed (${passedAttempts})`}
                 </button>
                 <button
                   onClick={() => setFilter('failed')}
                   aria-pressed={filter === 'failed'}
                   className={filterChipClass({ active: filter === 'failed' })}
                 >
-                  {`${failedLabel} (${scopedAttempts.length - passedAttempts})`}
+                  {`Failed (${scopedAttempts.length - passedAttempts})`}
                 </button>
               </div>
 
@@ -698,9 +691,7 @@ export function History() {
                                   wrapped line start on mobile. */}
                               <div className="flex items-center gap-2">
                                 <h2 className="text-sm md:text-base font-semibold text-text-primary">
-                                  {attemptCert?.scoreIsBenchmark
-                                    ? benchmarkLabel(attempt.scaled_score, attemptCert.passingScore)
-                                    : attempt.passed ? 'Passed' : 'Failed'}
+                                  {attempt.passed ? 'Passed' : 'Failed'}
                                 </h2>
                                 {attemptCert && (
                                   <span className="px-2 py-0.5 rounded-full font-mono text-[10px] md:text-[11px] font-semibold bg-bg-dark border border-border-hairline text-text-muted uppercase tracking-wide">
@@ -712,10 +703,7 @@ export function History() {
                                 {formatRelativeDate(attempt.attempted_at)} · {formatTime(attempt.time_taken_seconds)}
                               </p>
                               <p className="text-text-muted text-xs md:text-sm mt-0.5">
-                                {/* With per-part scoring the percent counts points, so it never sits behind a question count. */}
-                                {attemptCert?.partialCredit
-                                  ? `${attempt.correct_answers}/${attempt.total_questions} fully right · ${Math.round(attempt.score_percent)}% of points`
-                                  : `${attempt.correct_answers}/${attempt.total_questions} correct (${Math.round(attempt.score_percent)}%)`}
+                                {`${attempt.correct_answers}/${attempt.total_questions} correct (${Math.round(percentCorrect(attempt.correct_answers, attempt.total_questions))}%)`}
                               </p>
                             </div>
                           </div>

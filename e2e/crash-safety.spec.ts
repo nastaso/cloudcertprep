@@ -103,7 +103,7 @@ test('practice exam starts and advances after Google Translate DOM changes', asy
   await expect(page.getByText(/something went wrong/i)).toHaveCount(0)
 })
 
-test('AZ-900 formats (yes/no, dropdown, reusable matching, points, benchmark) survive Google Translate DOM changes', async ({ page }) => {
+test('AZ-900 formats (yes/no, dropdown, reusable matching, points) survive Google Translate DOM changes', async ({ page }) => {
   const pageErrors: Error[] = []
   page.on('pageerror', error => pageErrors.push(error))
   await routeAz900Bank(page)
@@ -159,8 +159,8 @@ test('AZ-900 formats (yes/no, dropdown, reusable matching, points, benchmark) su
   await emulateGoogleTranslate(page)
   await summary.getByRole('button', { name: 'Submit for grading' }).click()
 
-  // Results: the benchmark badge, the points tile and the score explainer.
-  await expect(page.getByText('BELOW 700', { exact: true })).toBeVisible({ timeout: 15000 })
+  // Results: the badge and the score explainer.
+  await expect(page.getByText('FAILED', { exact: true })).toBeVisible({ timeout: 15000 })
   await emulateGoogleTranslate(page)
   await page.getByRole('button', { name: 'Review questions' }).click()
 

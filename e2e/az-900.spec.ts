@@ -15,8 +15,8 @@ import {
 /**
  * AZ-900 (logged out): the three new formats answered by keyboard, and
  * the exam behaviour (incomplete-answer warning, review flag,
- * explanations hidden until the end, points per question, the 700 practice
- * benchmark, auto submit at time out). The bank is the fixed fixture of
+ * explanations hidden until the end, points per question, the 700 pass
+ * mark, auto submit at time out). The bank is the fixed fixture of
  * az900Fixture.ts. No backend: a guest exam is graded in the page.
  */
 
@@ -103,12 +103,12 @@ test('a yes/no series, a dropdown sentence and a reusable matching question are 
 
   await submitForGrading(page)
   // Every part right: 7 of 7 points, scaled 1000.
-  await expect(page.getByText('7 of 7', { exact: true })).toBeVisible()
-  await expect(page.getByText('ABOVE 700', { exact: true })).toBeVisible()
-  await expect(page.getByText('100% of points', { exact: true })).toBeVisible()
+  await expect(page.getByText(/^1000\s*\/1000$/)).toBeVisible()
+  await expect(page.getByText('PASSED', { exact: true })).toBeVisible()
+  await expect(page.getByText('100% correct', { exact: true })).toBeVisible()
 })
 
-test('an AZ-900 exam warns on incomplete answers, keeps the review flag, hides explanations until the end and shows points and the 700 benchmark', async ({ page }) => {
+test('an AZ-900 exam warns on incomplete answers, keeps the review flag, hides explanations until the end and passes at 700', async ({ page }) => {
   await page.goto(AZ900_EXAM_URL)
   await startAz900Exam(page)
 
@@ -163,15 +163,14 @@ test('an AZ-900 exam warns on incomplete answers, keeps the review flag, hides e
   await submitForGrading(page)
 
   // Score: yesno 1 of 3 + dropdown 1 of 1 + matching 3 of 3 = 5 of 7 points,
-  // 100 + 5/7 x 900 = 743, above the 700 practice benchmark.
-  await expect(page.getByText('ABOVE 700', { exact: true })).toBeVisible()
-  await expect(page.getByText('700 is a practice benchmark, not a pass prediction.')).toBeVisible()
-  await expect(page.getByText('71% of points', { exact: true })).toBeVisible()
-  await expect(page.getByText('Practice benchmark', { exact: true })).toBeVisible()
+  // 100 + 5/7 x 900 = 743, a pass. The percent counts questions: 2 of 3.
+  await expect(page.getByText('PASSED', { exact: true })).toBeVisible()
+  await expect(page.getByText('Congratulations! You passed the exam.')).toBeVisible()
+  await expect(page.getByText('67% correct', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Share my result' })).toBeVisible()
+  await expect(page.getByText('Pass mark', { exact: true })).toBeVisible()
   await expect(page.getByText('700/1000', { exact: true })).toBeVisible()
-  await expect(page.getByText('How this score works:')).toBeVisible()
-  await expect(page.getByText('5 of 7', { exact: true })).toBeVisible()
-  await expect(page.getByText('PASSED', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('You need 700+ to pass. Each correct part earns a point. Microsoft does not publish how points become a score')).toBeVisible()
   await expect(page.getByText(/^743\s*\/1000$/)).toBeVisible()
   // A guest is offered to save the attempt, as on every exam.
   await expect(page.getByText(/results are not saved/)).toHaveCount(0)
@@ -237,15 +236,15 @@ test('the AZ-900 exam submits itself when the 45 minutes run out', async ({ page
   // Graded without the submit dialog, with the points answered so far.
   await expect(page.getByRole('button', { name: 'Review questions' })).toBeVisible({ timeout: 15000 })
   await expect(page.getByRole('dialog', { name: 'Ready to submit?' })).toHaveCount(0)
-  await expect(page.getByText(`${earned} of 7`, { exact: true })).toBeVisible()
-  await expect(page.getByText('BELOW 700', { exact: true })).toBeVisible()
+  await expect(page.getByText('FAILED', { exact: true })).toBeVisible()
+  await expect(page.getByText('33% correct', { exact: true })).toBeVisible()
   await expect(page.getByText('45m', { exact: true })).toBeVisible()
 
-  // The guest snapshot waits for a sign-in. Its score counts points.
+  // The guest snapshot waits for a sign-in. Its score counts points, its percent questions.
   const pending = await page.evaluate(() => JSON.parse(localStorage.getItem('cloudcertprep_pending_attempt')!))
   expect(pending.certCode).toBe('az-900')
   expect(pending.attempt).toMatchObject({ passed: false, total_questions: 3, correct_answers: 1, scaled_score: Math.round(100 + (earned / 7) * 900) })
-  expect(pending.attempt.score_percent).toBeCloseTo((earned / 7) * 100)
+  expect(pending.attempt.score_percent).toBeCloseTo(100 / 3)
   await expect(page.getByRole('button', { name: 'Sign in to save this attempt' })).toBeVisible()
 })
 
@@ -253,9 +252,8 @@ test('a part-answered question shows in the navigator, the toolbar Submit warns,
   await page.goto(AZ900_EXAM_URL)
   await expect(page.getByText('Save your score and progress')).toBeVisible()
   await startAz900Exam(page)
-  // Benchmark wording in the page description, no pass mark; tab title counts the questions served.
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /700 as a practice benchmark, not a pass prediction/)
-  await expect(page.locator('meta[name="description"]')).not.toHaveAttribute('content', /to pass/)
+  // The page description has the pass mark, without a claim about Microsoft's exam format; the tab title counts the questions served.
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /700\/1000 to pass\)\. /)
   await expect(page).toHaveTitle('Question 1 of 3 · CloudCertPrep')
 
   // Find the yes/no question through the navigator (no warning on grid moves).

@@ -33,7 +33,6 @@ import {
   getDomainWeightLabel,
   getExamStaticPaths,
   getLevelLabel,
-  hasPublishedLength,
   isCertNoindex,
   providerOf,
   savesAttempts,
@@ -136,7 +135,7 @@ const courseJsonLd = serializeJsonLd({
   '@context': 'https://schema.org',
   '@type': 'Course',
   name: `${cert.name} (${cert.shortName}) Practice Exam`,
-  description: exam.head?.course ?? `Free practice exams and ${partName} practice for the ${cert.name} (${cert.shortName}) certification. ${cert.examQuestionCount} questions in ${examMinutes} minutes${cert.scoreIsBenchmark ? '' : ', scored 100 to 1000'}.`,
+  description: exam.head?.course ?? `Free practice exams and ${partName} practice for the ${cert.name} (${cert.shortName}) certification. ${cert.examQuestionCount} questions in ${examMinutes} minutes, scored 100 to 1000.`,
   provider: { '@id': `${SITE_URL}/#organization` },
   url: `${SITE_URL}${certPath}`,
   inLanguage: 'en',
@@ -206,12 +205,11 @@ const heroLede = exam.head?.lede
   ? fill(exam.head.lede, textValues)
   : secondaryKeyword ? `Looking for a free ${secondaryKeyword}? ${platformLine}` : platformLine
 
-// The four figures of the page head. A mock of our own size is called a mock,
-// and a benchmark is never called a pass mark.
+// The four figures of the page head.
 const heroFigures = [
-  hasPublishedLength(cert) ? `${cert.examQuestionCount} questions` : `${cert.examQuestionCount}-question mock`,
+  `${cert.examQuestionCount} questions`,
   `${examMinutes} minutes`,
-  cert.scoreIsBenchmark ? `benchmark ${cert.passingScore}` : `pass ${cert.passingScore}/1000`,
+  `pass ${cert.passingScore}/1000`,
   `${totalQuestionsLabel}+ question bank`,
 ]
 

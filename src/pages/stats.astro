@@ -39,7 +39,6 @@ const certRows = Object.values(CERTIFICATIONS)
       certCode: cert.code,
       provider: cert.provider,
       name: cert.name,
-      rateLabel: cert.scoreIsBenchmark ? `Reached the ${cert.passingScore} practice benchmark` : 'Pass rate',
       passRatePercent: data?.passRatePercent ?? 0,
       averageScaledScore: data?.averageScaledScore ?? 0,
       attemptsCompleted: data?.attemptsCompleted ?? 0,
@@ -146,7 +145,7 @@ const datasetJsonLd = serializeJsonLd({
                 </p>
               ) : (
                 <ul class="text-text-muted text-sm space-y-1 list-none p-0">
-                  <li>{c.rateLabel}: <span class="text-text-primary font-medium">{c.passRatePercent}%</span></li>
+                  <li>Pass rate: <span class="text-text-primary font-medium">{c.passRatePercent}%</span></li>
                   <li>Average scaled score: <span class="text-text-primary font-medium">{c.averageScaledScore}/1000</span></li>
                   <li>Attempts completed: <span class="text-text-primary font-medium">{c.attemptsCompleted.toLocaleString('en-US')}</span></li>
                 </ul>

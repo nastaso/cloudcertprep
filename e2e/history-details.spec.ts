@@ -87,10 +87,10 @@ test('failed details load shows alert, and reopening the exam tries again', asyn
   expect(detailsGets).toBe(2)
 })
 
-test('a saved AZ-900 exam speaks of points, the 700 benchmark and skill areas, a CLF exam beside it still of passed', async ({ page }) => {
+test('a saved AZ-900 exam names skill areas and shows partly right only in its details', async ({ page }) => {
   await routeAz900Bank(page)
   const az = {
-    ...SEEDED_ATTEMPT, id: 'attempt-az', cert_code: 'az-900', scaled_score: 614, score_percent: 57.14, passed: false,
+    ...SEEDED_ATTEMPT, cert_code: 'az-900', scaled_score: 614, score_percent: 57.14, passed: false,
     total_questions: 3, correct_answers: 1, domain_scores: { '1': 33, '2': 0, '3': 100 },
   }
   const answers = [
@@ -101,22 +101,16 @@ test('a saved AZ-900 exam speaks of points, the 700 benchmark and skill areas, a
   await seedSession(page, {
     rest: route => {
       const url = route.request().url()
-      const attempts = url.includes('cert_code=eq.az-900') ? [az] : [SEEDED_ATTEMPT, az]
-      const rows = url.includes('/exam_attempts') ? attempts : url.includes('/attempt_questions') ? answers : []
+      const rows = url.includes('/exam_attempts') ? [az] : url.includes('/attempt_questions') ? answers : []
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows) })
     },
   })
 
   await page.goto('/history')
-  await expect(page.getByRole('heading', { name: 'Passed', exact: true })).toBeVisible()
-  await expect(page.getByText('52/65 correct (80%)')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Passed or benchmark reached (1)' })).toBeVisible()
-  await page.getByRole('button', { name: 'AZ-900 (1)' }).click()
-  await expect(page.getByRole('heading', { name: 'Below 700', exact: true })).toBeVisible()
-  await expect(page.getByText('1/3 fully right · 57% of points')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Failed', exact: true })).toBeVisible()
+  await expect(page.getByText('1/3 correct (33%)', { exact: true })).toBeVisible()
   await expect(page.getByText('Skill area breakdown')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Below benchmark (1)' })).toBeVisible()
-  await expect(page.locator('main')).not.toContainText(/passed|failed|domain/i)
+  await expect(page.locator('main')).not.toContainText(/partly|points|domain/i)
 
   await page.getByRole('button', { name: 'View details' }).click()
   await expect(page.getByRole('button', { name: 'All Skill areas' })).toBeVisible()
@@ -124,12 +118,4 @@ test('a saved AZ-900 exam speaks of points, the 700 benchmark and skill areas, a
   await expect(page.getByRole('button', { name: 'Incorrect (1)' })).toBeEnabled()
   await expect(page.getByRole('button', { name: 'Question 1: partly right' })).toBeVisible()
   await expect(page.getByText('PARTLY RIGHT', { exact: true })).toBeVisible()
-
-  await page.goto('/azure/az-900')
-  await expect(page.getByRole('heading', { name: 'Recent attempts' })).toBeVisible()
-  const dashboard = page.locator('main .cc-auth-in')
-  await expect(dashboard).toContainText('Below 700')
-  await expect(dashboard).toContainText('Skill area mastery')
-  await expect(dashboard).toContainText('36 questions · 45 min · benchmark 700')
-  await expect(dashboard).not.toContainText(/\b(pass|passed|fail|failed|domain|real exam)\b/i)
 })

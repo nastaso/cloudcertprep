@@ -22,7 +22,7 @@ import { buildPassShareText } from '../lib/shareResult'
 import { LoadingSpinner } from '../components/LoadingSpinner'
 import { QuestionReviewCard } from '../components/QuestionReviewCard'
 import { UnlockCTA } from '../components/landing/UnlockCTA'
-import { selectExamQuestions, calculateScaledScore, isPassed, getDomainScore, formatTime, formatTotalTime, isAnswerCorrect, correctAnswerFor, getExamDomainTargets, computeExamTiming, questionPoints, type QuestionPoints } from '../lib/scoring'
+import { selectExamQuestions, calculateScaledScore, isPassed, getDomainScore, formatTime, formatTotalTime, isAnswerCorrect, correctAnswerFor, getExamDomainTargets, computeExamTiming, percentCorrect, questionPoints, type QuestionPoints } from '../lib/scoring'
 import { getSupabase } from '../lib/supabase'
 import { logError } from '../lib/logger'
 import { updateDomainProgress } from '../lib/supabaseUtils'
@@ -36,7 +36,7 @@ import { MAX_MULTI_ANSWER, TIMER_PULSE_THRESHOLD } from '../lib/constants'
 import { registerExamLeaveHandler, confirmExamLeave, isIntentionalLeave, SIGN_OUT_SENTINEL, markIntentionalLeave } from '../lib/examGuard'
 import { useSignOut } from '../hooks/useSignOut'
 import { storePendingAttempt, consumePendingAttemptSavedNotice, markPendingAttemptSaveIntent, PENDING_ATTEMPT_SAVED_EVENT, peekPendingAttempt, hasPendingAttemptSaveIntent, type PendingAttempt } from '../lib/pendingAttempt'
-import { getDomainWeightLabel, getProviderLabel, partTitle, providerOf, savesAttempts, type Certification } from '../data/certifications'
+import { getDomainWeightLabel, getProviderLabel, hasPublishedLength, partTitle, providerOf, savesAttempts } from '../data/certifications'
 import { findNextDomainAction } from '../lib/domainStats'
 
 type ExamScreen = 'start' | 'exam' | 'results' | 'review'
@@ -57,7 +57,6 @@ function rebuildResultsFromPending(pending: PendingAttempt) {
   const a = pending.attempt
   return {
     scaledScore: a.scaled_score,
-    percentScore: a.score_percent,
     passed: a.passed,
     correctCount: a.correct_answers,
     totalQuestions: a.total_questions,
@@ -143,14 +142,6 @@ function ExamQuestionGrid({
   )
 }
 
-function benchmarkNote(cert: Certification): string {
-  const scale = cert.vendorScale
-    ? `${providerOf(cert).vendorName} reports ${cert.shortName} on a scale of ${cert.vendorScale} and ${cert.passingScore} passes, but that scale is not ${cert.passingScore / 10} percent correct. `
-    : ''
-  const points = cert.partialCredit ? ' Each statement, pair or pick you get right earns a point.' : ''
-  return `${scale}Here your points map in a straight line to 100 to 1,000, and ${cert.passingScore} is a practice benchmark, not a prediction of your exam result.${points}`
-}
-
 export function MockExam() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -180,15 +171,12 @@ export function MockExam() {
   const [pendingExternalUrl, setPendingExternalUrl] = useState<string | null>(null)
   const [results, setResults] = useState<{
     scaledScore: number
-    percentScore: number
     passed: boolean
     correctCount: number
     totalQuestions: number
     timeTaken: number
     /** Per-domain scores keyed by stringified domain ID (matches the JSONB shape). */
     domainScores: Record<string, number>
-    /** Partial-credit certs only (AZ-900): points earned and possible over the exam. */
-    points?: QuestionPoints
     questionResults: Array<{
       questionId: string
       domainId: number
@@ -226,6 +214,8 @@ export function MockExam() {
   // Title varies by screen. All practice-exam screens are noindex (see the
   // canonical note below), so none is canonical-eligible.
   const examMinutes = Math.round(cert.examTimeSeconds / 60)
+  // Only a score on the vendor's own scale carries the vendor's name.
+  const sameScale = cert.examFormat?.scoringScale === '100-1000'
   const pageTitle = screen === 'exam'
     ? `Question ${currentIndex + 1} of ${questions.length || cert.examQuestionCount} · CloudCertPrep`
     : screen === 'results' ? 'Exam results · CloudCertPrep'
@@ -240,11 +230,8 @@ export function MockExam() {
   // Google renders the island JS. (M0d)
   useSEO({
     title: pageTitle,
-    // A benchmark-only cert (AZ-900) never claims a pass mark or the
-    // exact exam format; the AWS text is unchanged.
-    description: cert.scoreIsBenchmark
-      ? `Free ${cert.shortName} practice exam, ${examMinutes}-minute timer, points shown on a 100 to 1000 scale with ${cert.passingScore} as a practice benchmark, not a pass prediction. No signup needed.`
-      : `Free ${cert.examQuestionCount}-question ${cert.shortName} practice exam, ${examMinutes}-minute timer, scaled scoring (${cert.passingScore}/1000 to pass), exact ${cert.shortName} exam format. Open-source MIT-licensed alternative to paid ${getProviderLabel(cert.provider)} practice platforms. No signup needed.`,
+    // The exam format is only claimed when the vendor publishes one.
+    description: `Free ${cert.examQuestionCount}-question ${cert.shortName} practice exam, ${examMinutes}-minute timer, scaled scoring (${cert.passingScore}/1000 to pass)${hasPublishedLength(cert) ? `, exact ${cert.shortName} exam format` : ''}. Open-source MIT-licensed alternative to paid ${getProviderLabel(cert.provider)} practice platforms. No signup needed.`,
     canonical: null,
   })
 
@@ -602,9 +589,8 @@ export function MockExam() {
 
     const correctCount = results.filter(r => r.isCorrect).length
     let scaledScore: number
-    let percentScore: number
+    const percentScore = percentCorrect(correctCount, questions.length)
     const domainScores: Record<string, number> = {}
-    let points: QuestionPoints | undefined
     if (cert.partialCredit) {
       // Per-part scoring (AZ-900, a simulation choice): the
       // score and the domain percentages count points. correctCount and each
@@ -614,16 +600,14 @@ export function MockExam() {
         (acc, r) => ({ earned: acc.earned + r.points.earned, possible: acc.possible + r.points.possible }),
         { earned: 0, possible: 0 },
       )
-      points = sum(results)
+      const points = sum(results)
       scaledScore = calculateScaledScore(points.earned, points.possible)
-      percentScore = points.possible ? (points.earned / points.possible) * 100 : 0
       for (const domain of cert.domains) {
         const d = sum(results.filter(r => r.domainId === domain.id))
         domainScores[String(domain.id)] = d.possible ? Math.round((d.earned / d.possible) * 100) : 0
       }
     } else {
       scaledScore = calculateScaledScore(correctCount, questions.length)
-      percentScore = (correctCount / questions.length) * 100
 
       // Build per-domain scores keyed by string domain ID. Works for any number of domains.
       for (const domain of cert.domains) {
@@ -732,13 +716,11 @@ export function MockExam() {
     // Always show results even if save failed
     setResults({
       scaledScore,
-      percentScore,
       passed,
       correctCount,
       totalQuestions: questions.length,
       timeTaken,
       domainScores,
-      points,
       questionResults: results,
     })
 
@@ -903,8 +885,7 @@ export function MockExam() {
           <PassFailBanner
             passed={results!.passed}
             scaledScore={results!.scaledScore}
-            percent={results!.percentScore}
-            benchmark={cert.scoreIsBenchmark ? cert.passingScore : undefined}
+            percent={percentCorrect(results!.correctCount, results!.totalQuestions)}
           />
           {/* Share affordance lives WITH the banner (the celebration moment),
               not in the bottom action stack, which stays donate's territory.
@@ -914,8 +895,7 @@ export function MockExam() {
               pre-signup share is pure top-of-funnel, but the quiet pill styling
               keeps it secondary to UnlockCTA. Score data never rides in the
               shared URL. (Growth Build 1, phase 1) */}
-          {/* No "I passed" share for a benchmark-only score (AZ-900). */}
-          {results!.passed && !cert.scoreIsBenchmark && (
+          {results!.passed && (
             <div className="flex justify-end">
               <ShareResultButton
                 text={buildPassShareText({
@@ -949,34 +929,17 @@ export function MockExam() {
           )}
 
           <Card padding="lg" className="space-y-6">
-            {cert.scoreIsBenchmark ? (
-              <Alert tone="info" className="mb-6">
-                <p className="text-sm text-text-muted">
-                  <span className="font-semibold text-text-primary">How this score works:</span>{' '}
-                  <span>{benchmarkNote(cert)}</span>
-                </p>
-              </Alert>
-            ) : (
             <Alert tone="info" className="mb-6">
               <p className="text-sm text-text-muted">
-                <span className="font-semibold text-text-primary">{getProviderLabel(cert.provider)} Scaled Scoring:</span> Scores range from 100-1000, where 100 is the minimum (0% correct) and 1000 is the maximum (100% correct). You need {cert.passingScore}+ to pass.
+                <span className="font-semibold text-text-primary">{sameScale ? `${getProviderLabel(cert.provider)} ` : ''}Scaled Scoring:</span> Scores range from 100-1000, where 100 is the minimum (0% correct) and 1000 is the maximum (100% correct). You need {cert.passingScore}+ to pass.{cert.partialCredit && ' Each correct part earns a point.'}{!sameScale && ` ${providerOf(cert).vendorName} does not publish how points become a score, so this is a practice result.`}
               </p>
             </Alert>
-            )}
 
-            <div className={`grid grid-cols-1 ${results!.points ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-6 mb-6`}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
               <div>
-                <p className="text-text-muted text-sm mb-1">{cert.scoreIsBenchmark ? 'Practice benchmark' : 'Pass mark'}</p>
+                <p className="text-text-muted text-sm mb-1">Pass mark</p>
                 <p className="font-mono text-2xl font-semibold tabular-nums text-text-primary">{cert.passingScore}/1000</p>
               </div>
-              {results!.points && (
-                <div>
-                  <p className="text-text-muted text-sm mb-1">Points</p>
-                  <p className="font-mono text-2xl font-semibold tabular-nums text-text-primary">
-                    <span>{`${results!.points.earned} of ${results!.points.possible}`}</span>
-                  </p>
-                </div>
-              )}
               <div>
                 <p className="text-text-muted text-sm mb-1">Time taken</p>
                 <p className="font-mono text-2xl font-semibold tabular-nums text-text-primary">{results!.timeTaken < 60 ? '<1m' : formatTotalTime(Math.round(results!.timeTaken / 60))}</p>
@@ -991,7 +954,7 @@ export function MockExam() {
                 const correct = domainQuestions.filter(r => r.isCorrect).length
                 // Partial-credit certs show points per domain (a rehydrated
                 // snapshot has no per-question points, so it keeps "correct").
-                const domainPoints = results!.points && domainQuestions.every(r => r.points)
+                const domainPoints = cert.partialCredit && domainQuestions.every(r => r.points)
                   ? domainQuestions.reduce((acc, r) => ({ earned: acc.earned + r.points!.earned, possible: acc.possible + r.points!.possible }), { earned: 0, possible: 0 })
                   : null
                 

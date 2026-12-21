@@ -187,13 +187,6 @@ export interface Certification {
    * Microsoft's exam does. AZ-900 only.
    */
   incompleteWarning?: boolean
-  /**
-   * `passingScore` is shown as a labelled practice benchmark, not a pass mark:
-   * Microsoft's 1 to 1,000 scale is not 70 percent correct. AZ-900 only.
-   */
-  scoreIsBenchmark?: boolean
-  /** The vendor's own score scale, named in the note after a benchmark mock. */
-  vendorScale?: string
   /** Short link text in the footer; `name` when absent. */
   footerLabel?: string
   /** Question check: exact number of statements of a yes/no question (2 to 5 when absent). */
@@ -220,9 +213,6 @@ export const CERTIFICATIONS: Record<string, Certification> = {
     examQuestionCount: 65,
     examTimeSeconds: 90 * 60,
     passingScore: 700,
-    // Short skill-area names so the page URLs and headings carry the keyword
-    // (/azure/az-900/cloud-concepts). Microsoft's own full names are the
-    // "Describe ..." forms in its study guide; the pages print them once.
     domains: [
       { id: 1, name: 'Cloud Concepts', questionCount: 187, examProportion: 0.24, weight: 24, taskRange: '1.1-1.4', blurb: 'what the AWS Cloud offers, the Cloud Adoption Framework, and core design ideas like elasticity, high availability, and why cloud can cost less than your own servers' },
       { id: 2, name: 'Security & Compliance', questionCount: 247, examProportion: 0.30, weight: 30, taskRange: '2.1-2.4', blurb: 'the AWS shared responsibility model, identity and access management, encryption, and the AWS tools that keep cloud workloads secure and compliant' },
@@ -580,9 +570,7 @@ export const CERTIFICATIONS: Record<string, Certification> = {
     status: 'active',
     partialCredit: true,
     incompleteWarning: true,
-    scoreIsBenchmark: true,
     footerLabel: 'Azure Fundamentals',
-    vendorScale: '1 to 1,000',
     yesnoRows: 3,
     learnUrlRequired: true,
     // Format targets for the mock: single 53%, choose two
