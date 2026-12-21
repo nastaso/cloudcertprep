@@ -88,7 +88,7 @@
     {
       "category": "general",
       "question": "Is there a free AZ-900 practice test?",
-      "answer": "Yes. CloudCertPrep has a free AZ-900 practice test: take the mock or practice one skill area at a time. Microsoft also offers a Practice Assessment. Its questions “are not the same as what you will see on the exam” (Exam duration and exam experience, 1 Dec 2026). There is no PDF download. You can practice online or read the full question bank on GitHub.",
+      "answer": "Yes. CloudCertPrep has a free AZ-900 practice test: take the mock or practice one skill area at a time. Microsoft also offers a Practice Assessment. Its questions “are not the same as what you will see on the exam” (Exam duration and exam experience, 31 Mar 2026). There is no PDF download. You can practice online or read the full question bank on GitHub.",
       "links": [
         {
           "text": "Exam duration and exam experience",
@@ -115,7 +115,7 @@
     {
       "category": "format",
       "question": "How long is the AZ-900 exam?",
-      "answer": "The AZ-900 exam is 45 minutes long, with 65 minutes of seat time. See the Fundamentals exams row in Microsoft’s Exam duration and exam experience (1 Dec 2026).",
+      "answer": "The AZ-900 exam is 45 minutes long, with 65 minutes of seat time. See the Fundamentals exams row in Microsoft’s Exam duration and exam experience (31 Mar 2026).",
       "links": [
         {
           "text": "Exam duration and exam experience",
@@ -126,7 +126,7 @@
     {
       "category": "format",
       "question": "What is the AZ-900 passing score?",
-      "answer": "The AZ-900 passing score is 700 on a scale of 1 to 1,000. It is a scaled score, so it may not equal 70 percent of the points. No points are deducted for wrong answers. See Microsoft’s Exam scoring and score reports (30 Nov 2026).",
+      "answer": "The AZ-900 passing score is 700 on a scale of 1 to 1,000. It is a scaled score, so it may not equal 70 percent of the points. No points are deducted for wrong answers. See Microsoft’s Exam scoring and score reports (27 May 2025).",
       "links": [
         {
           "text": "Exam scoring and score reports",
@@ -191,7 +191,7 @@
     {
       "category": "format",
       "question": "Can I retake the AZ-900 exam if I fail?",
-      "answer": "Yes, you can retake AZ-900. You can retake it 24 hours after the first attempt (Azure Fundamentals exam page, 20 Jul 2026). A 14-day waiting period is imposed between all subsequent attempts (up to 5). You may not take a given exam more than five (5) times within a 12-month period from the first attempt (Microsoft exam retake policy, 30 Nov 2026).",
+      "answer": "Yes, you can retake AZ-900. You can retake it 24 hours after the first attempt (Azure Fundamentals exam page, 20 Jul 2026). A 14-day waiting period is imposed between all subsequent attempts (up to 5). You may not take a given exam more than five (5) times within a 12-month period from the first attempt (Microsoft exam retake policy, 27 Jul 2026).",
       "links": [
         {
           "text": "Azure Fundamentals exam page",
