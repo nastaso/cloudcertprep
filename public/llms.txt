@@ -182,6 +182,10 @@ Yes. Like all AWS certifications, the AI Practitioner (AIF-C01) is valid for thr
 
 No. We do not provide exam dumps, which are leaked or stolen real exam questions that violate the AWS Certification agreement and can get your certification revoked. Every AIF-C01 question is original, written from the published AWS exam guide and AWS documentation, and aligned to the five current AIF-C01 domains. We help you pass legitimately by teaching the material, not by sharing stolen answers.
 
+### What is AZ-900?
+
+AZ-900 is the exam for the Microsoft Certified: Azure Fundamentals certification. Microsoft describes it as a way to demonstrate “foundational knowledge of cloud concepts, core Azure services, plus Azure management and governance features and tools” (Azure Fundamentals exam page, 20 Jul 2026). The exam lasts 45 minutes, and you need 700 to pass.
+
 ### Is there a free AZ-900 practice test?
 
 Yes. CloudCertPrep has a free AZ-900 practice test: take the mock or practice one skill area at a time. Microsoft also offers a Practice Assessment. Its questions “are not the same as what you will see on the exam” (Exam duration and exam experience, 31 Mar 2026). There is no PDF download. You can practice online or read the full question bank on GitHub.
@@ -197,6 +201,10 @@ Microsoft does not publish a fixed number for AZ-900. It says most Fundamentals 
 ### How long is the AZ-900 exam?
 
 The AZ-900 exam is 45 minutes long, with 65 minutes of seat time. See the Fundamentals exams row in Microsoft’s Exam duration and exam experience (31 Mar 2026).
+
+### Is the AZ-900 exam open book?
+
+No. You cannot open Microsoft Learn during the AZ-900 exam. Microsoft allows it on associate and expert exams, but says “access to Learn is NOT available on Fundamentals exams” (Exam duration and exam experience, 31 Mar 2026).
 
 ### What is the AZ-900 passing score?
 

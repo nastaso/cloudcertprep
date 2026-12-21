@@ -106,7 +106,7 @@ test('AZ-900 exam page prints ten answers and the exact custom FAQ without scrip
     /Question pool\s*One timed sitting\s*454\+ questions, unlimited free attempts/,
   ])
   await checkSamples(page, hub)
-  expect(entries).toHaveLength(16)
+  expect(entries).toHaveLength(18)
   expect(entries).toEqual(site.faq!.map(({ question, answer }) => ({ question, answer })))
   for (const [i, entry] of site.faq!.entries()) {
     const links = page.locator(faqDetails).nth(i).locator('p a')

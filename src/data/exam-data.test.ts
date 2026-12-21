@@ -81,8 +81,8 @@ describe('AZ-900 exam copy', () => {
     expect(fkGrade(site.faq.map(entry => entry.answer).join(' '))).toBeLessThanOrEqual(9.5)
   })
 
-  it('has 16 custom answers, with only the difficulty opinion excluded from llms.txt', () => {
-    expect(site.faq).toHaveLength(16)
+  it('has 18 custom answers, with only the difficulty opinion excluded from llms.txt', () => {
+    expect(site.faq).toHaveLength(18)
     expect(site.faq.filter(entry => entry.excludeFromLlms).map(entry => entry.question)).toEqual(['Is the AZ-900 exam hard?'])
     expect(answer('Can I retake the AZ-900 exam if I fail?')).toContain('24 hours after the first attempt')
     expect(answer('Does every question have an explanation?')).toContain('a link to Microsoft documentation')
@@ -92,6 +92,8 @@ describe('AZ-900 exam copy', () => {
   it('quotes Microsoft only in its own words and with the date its exam page shows', () => {
     expect(answer('Is AZ-900 for beginners?')).toContain('lists the level as Beginner')
     expect(answer('Is AZ-900 for beginners?')).toContain('“a common starting point in a journey towards a career in Azure.”')
+    expect(answer('What is AZ-900?')).toContain('“foundational knowledge of cloud concepts, core Azure services, plus Azure management and governance features and tools” (Azure Fundamentals exam page, 20 Jul 2026)')
+    expect(answer('Is the AZ-900 exam open book?')).toContain('“access to Learn is NOT available on Fundamentals exams”')
     expect(site.head.lede).not.toMatch(/study guide/i)
     // The exam page shows 07/20/2026. Its meta date (13 Nov) is never printed.
     expect(answer('Is AZ-900 for beginners?')).toContain('exam page (20 Jul 2026)')

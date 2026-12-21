@@ -87,6 +87,17 @@
   "faq": [
     {
       "category": "general",
+      "question": "What is AZ-900?",
+      "answer": "AZ-900 is the exam for the Microsoft Certified: Azure Fundamentals certification. Microsoft describes it as a way to demonstrate “foundational knowledge of cloud concepts, core Azure services, plus Azure management and governance features and tools” (Azure Fundamentals exam page, 20 Jul 2026). The exam lasts 45 minutes, and you need 700 to pass.",
+      "links": [
+        {
+          "text": "Azure Fundamentals exam page",
+          "source": "exam"
+        }
+      ]
+    },
+    {
+      "category": "general",
       "question": "Is there a free AZ-900 practice test?",
       "answer": "Yes. CloudCertPrep has a free AZ-900 practice test: take the mock or practice one skill area at a time. Microsoft also offers a Practice Assessment. Its questions “are not the same as what you will see on the exam” (Exam duration and exam experience, 31 Mar 2026). There is no PDF download. You can practice online or read the full question bank on GitHub.",
       "links": [
@@ -116,6 +127,17 @@
       "category": "format",
       "question": "How long is the AZ-900 exam?",
       "answer": "The AZ-900 exam is 45 minutes long, with 65 minutes of seat time. See the Fundamentals exams row in Microsoft’s Exam duration and exam experience (31 Mar 2026).",
+      "links": [
+        {
+          "text": "Exam duration and exam experience",
+          "source": "time"
+        }
+      ]
+    },
+    {
+      "category": "format",
+      "question": "Is the AZ-900 exam open book?",
+      "answer": "No. You cannot open Microsoft Learn during the AZ-900 exam. Microsoft allows it on associate and expert exams, but says “access to Learn is NOT available on Fundamentals exams” (Exam duration and exam experience, 31 Mar 2026).",
       "links": [
         {
           "text": "Exam duration and exam experience",
