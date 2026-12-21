@@ -17,7 +17,6 @@
     examFormat: {
       timeMinutes: 50,
       passingScore: 700,
-      scoringScale: '1-1000',
       practiceQuestionTypes: ['multiple choice'],
     },
     taskStatements: [

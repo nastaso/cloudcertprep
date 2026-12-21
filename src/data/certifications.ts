@@ -94,8 +94,6 @@ export interface ExamFormat {
   timeMinutes: number
   /** Scaled score required to pass. */
   passingScore: number
-  /** Scaled-score range, e.g. '100-1000'. */
-  scoringScale: string
   /**
    * Question formats used by the REAL exam, e.g. 'single-select',
    * 'multi-select', 'ordering', 'matching'. Mirrors the official
@@ -232,7 +230,6 @@ export const CERTIFICATIONS: Record<string, Certification> = {
       questionCount: 65,
       timeMinutes: 90,
       passingScore: 700,
-      scoringScale: '100-1000',
       questionTypes: ['multiple choice', 'multiple response'],
     },
     // Task statements verbatim from the AWS CLF-C02 exam guide content outline.
@@ -425,7 +422,6 @@ export const CERTIFICATIONS: Record<string, Certification> = {
       questionCount: 65,
       timeMinutes: 90,
       passingScore: 700,
-      scoringScale: '100-1000',
       // Real AIF-C01 exam (guide v1.1, April 2026) uses these four response
       // formats. The official exam guide lists NO case-study format — do not
       // re-add it (verified against the AIF-C01 guide question-types section).
@@ -588,7 +584,6 @@ export const CERTIFICATIONS: Record<string, Certification> = {
       questionTypesNote: 'Not listed in advance. Samples show multiple choice, drag and drop, hot area',
       timeMinutes: 45,
       passingScore: 700,
-      scoringScale: '1-1000',
       practiceQuestionTypes: ['multiple choice', 'multiple response', 'yes/no', 'dropdown', 'matching'],
     },
     // Objectives verbatim from the Microsoft AZ-900 study guide (skills
@@ -699,6 +694,8 @@ export interface ProviderInfo {
   partInFull: string
   /** The vendor's own names for the exam levels; ours when absent. */
   levels?: Partial<Record<CertLevel, string>>
+  /** Lowest and highest score the vendor reports, the same for all its exams: '100-1000'. */
+  scoringScale: string
   guideNoun: string
   guideName: string
   docsName?: string

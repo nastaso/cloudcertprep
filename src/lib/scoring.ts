@@ -1,11 +1,11 @@
 import type { Question, QuestionType } from '../types'
-import type { Certification } from '../data/certifications'
+import { providerOf, type Certification } from '../data/certifications'
 import { fisherYatesShuffle, getQuestionType, matchesToTokens, yesNoToTokens } from './utils'
 import { MIN_VALID_EXAM_SECONDS } from './constants'
 
-/** Lowest and highest score of an exam, from `examFormat.scoringScale` ('100-1000' for AWS, '1-1000' for Microsoft). */
-export function scoreRange(cert: Pick<Certification, 'examFormat'>): [number, number] {
-  const [min, max] = (cert.examFormat?.scoringScale ?? '100-1000').split('-').map(Number)
+/** Lowest and highest score of an exam: its company's `scoringScale` in providers.json. */
+export function scoreRange(cert: Pick<Certification, 'provider'>): [number, number] {
+  const [min, max] = providerOf(cert).scoringScale.split('-').map(Number)
   return [min, max]
 }
 
@@ -14,7 +14,7 @@ export function scoreRange(cert: Pick<Certification, 'examFormat'>): [number, nu
  * The passing threshold is per-cert (see `Certification.passingScore`); use
  * `isPassed` to test against it.
  */
-export function calculateScaledScore(correct: number, total: number, [min, max]: [number, number] = [100, 1000]): number {
+export function calculateScaledScore(correct: number, total: number, [min, max]: [number, number]): number {
   const scaled = Math.round(min + (correct / total) * (max - min))
   return Math.min(max, Math.max(min, scaled))
 }

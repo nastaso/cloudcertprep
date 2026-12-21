@@ -38,8 +38,9 @@ const examFormat = cert.examFormat
   const oursTypesLabel = fmtTypes(oursTypes)
   const typesDiffer = examFormat.questionTypes !== undefined && oursTypesLabel !== realTypesLabel
 
+  const { scoringScale } = providerOf(cert)
   // Scale ceiling for the passing-score cell, e.g. '100-1000' -> '1000'.
-  const scaleMax = examFormat.scoringScale.split('-').pop() ?? '1000'
+  const scaleMax = scoringScale.split('-').pop() ?? '1000'
 
   // Our mock-exam logistics, sourced from the same registry.
   const mockMinutes = Math.round(cert.examTimeSeconds / 60)
@@ -64,8 +65,8 @@ const examFormat = cert.examFormat
     },
     {
       feature: 'Scoring scale',
-      real: `${examFormat.scoringScale} scaled`,
-      ours: `${examFormat.scoringScale} scaled`,
+      real: `${scoringScale} scaled`,
+      ours: `${scoringScale} scaled`,
     },
     {
       feature: 'Question types',

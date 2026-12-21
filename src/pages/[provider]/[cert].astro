@@ -40,6 +40,7 @@ import {
 } from '../../data/certifications'
 import { fill, getExam } from '../../data/exams'
 import { examSections, getCountLabel, isPlayable, otherPublicExams, platformPoints } from '../../lib/exam-page'
+import { scoreRange } from '../../lib/scoring'
 import { SITE_URL } from '../../lib/seo-data'
 import { getCertLastmod } from '../../lib/bankFreshness'
 import { serializeJsonLd } from '../../lib/jsonld'
@@ -135,7 +136,7 @@ const courseJsonLd = serializeJsonLd({
   '@context': 'https://schema.org',
   '@type': 'Course',
   name: `${cert.name} (${cert.shortName}) Practice Exam`,
-  description: exam.head?.course ?? `Free practice exams and ${partName} practice for the ${cert.name} (${cert.shortName}) certification. ${cert.examQuestionCount} questions in ${examMinutes} minutes, scored ${(cert.examFormat?.scoringScale ?? '100-1000').replace('-', ' to ')}.`,
+  description: exam.head?.course ?? `Free practice exams and ${partName} practice for the ${cert.name} (${cert.shortName}) certification. ${cert.examQuestionCount} questions in ${examMinutes} minutes, scored ${scoreRange(cert).join(' to ')}.`,
   provider: { '@id': `${SITE_URL}/#organization` },
   url: `${SITE_URL}${certPath}`,
   inLanguage: 'en',
