@@ -22,7 +22,7 @@ import { buildPassShareText } from '../lib/shareResult'
 import { LoadingSpinner } from '../components/LoadingSpinner'
 import { QuestionReviewCard } from '../components/QuestionReviewCard'
 import { UnlockCTA } from '../components/landing/UnlockCTA'
-import { selectExamQuestions, calculateScaledScore, isPassed, getDomainScore, formatTime, formatTotalTime, isAnswerCorrect, correctAnswerFor, getExamDomainTargets, computeExamTiming, percentCorrect, questionPoints, type QuestionPoints } from '../lib/scoring'
+import { selectExamQuestions, calculateScaledScore, scoreRange, isPassed, getDomainScore, formatTime, formatTotalTime, isAnswerCorrect, correctAnswerFor, getExamDomainTargets, computeExamTiming, percentCorrect, questionPoints, type QuestionPoints } from '../lib/scoring'
 import { getSupabase } from '../lib/supabase'
 import { logError } from '../lib/logger'
 import { updateDomainProgress } from '../lib/supabaseUtils'
@@ -214,8 +214,7 @@ export function MockExam() {
   // Title varies by screen. All practice-exam screens are noindex (see the
   // canonical note below), so none is canonical-eligible.
   const examMinutes = Math.round(cert.examTimeSeconds / 60)
-  // Only a score on the vendor's own scale carries the vendor's name.
-  const sameScale = cert.examFormat?.scoringScale === '100-1000'
+  const [minScore, maxScore] = scoreRange(cert)
   const pageTitle = screen === 'exam'
     ? `Question ${currentIndex + 1} of ${questions.length || cert.examQuestionCount} · CloudCertPrep`
     : screen === 'results' ? 'Exam results · CloudCertPrep'
@@ -601,13 +600,13 @@ export function MockExam() {
         { earned: 0, possible: 0 },
       )
       const points = sum(results)
-      scaledScore = calculateScaledScore(points.earned, points.possible)
+      scaledScore = calculateScaledScore(points.earned, points.possible, scoreRange(cert))
       for (const domain of cert.domains) {
         const d = sum(results.filter(r => r.domainId === domain.id))
         domainScores[String(domain.id)] = d.possible ? Math.round((d.earned / d.possible) * 100) : 0
       }
     } else {
-      scaledScore = calculateScaledScore(correctCount, questions.length)
+      scaledScore = calculateScaledScore(correctCount, questions.length, scoreRange(cert))
 
       // Build per-domain scores keyed by string domain ID. Works for any number of domains.
       for (const domain of cert.domains) {
@@ -931,7 +930,7 @@ export function MockExam() {
           <Card padding="lg" className="space-y-6">
             <Alert tone="info" className="mb-6">
               <p className="text-sm text-text-muted">
-                <span className="font-semibold text-text-primary">{sameScale ? `${getProviderLabel(cert.provider)} ` : ''}Scaled Scoring:</span> Scores range from 100 (nothing correct) to 1000 (everything correct). You need {cert.passingScore}+ to pass.{cert.partialCredit && ' Each correct part earns a point.'}{!sameScale && ` ${providerOf(cert).vendorName} does not publish how points become a score, so this is a practice result.`}
+                <span className="font-semibold text-text-primary">Scaled Scoring:</span> {`Scores range from ${minScore} (nothing correct) to ${maxScore} (everything correct). You need ${cert.passingScore}+ to pass.${cert.partialCredit ? ' Each correct part earns a point.' : ''} ${providerOf(cert).vendorName} does not publish how answers become a score, so this is a practice result.`}
               </p>
             </Alert>
 

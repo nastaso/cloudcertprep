@@ -135,7 +135,7 @@ const courseJsonLd = serializeJsonLd({
   '@context': 'https://schema.org',
   '@type': 'Course',
   name: `${cert.name} (${cert.shortName}) Practice Exam`,
-  description: exam.head?.course ?? `Free practice exams and ${partName} practice for the ${cert.name} (${cert.shortName}) certification. ${cert.examQuestionCount} questions in ${examMinutes} minutes, scored 100 to 1000.`,
+  description: exam.head?.course ?? `Free practice exams and ${partName} practice for the ${cert.name} (${cert.shortName}) certification. ${cert.examQuestionCount} questions in ${examMinutes} minutes, scored ${(cert.examFormat?.scoringScale ?? '100-1000').replace('-', ' to ')}.`,
   provider: { '@id': `${SITE_URL}/#organization` },
   url: `${SITE_URL}${certPath}`,
   inLanguage: 'en',

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   calculateScaledScore,
+  scoreRange,
   isPassed,
   getDomainScore,
   formatTime,
@@ -472,12 +473,16 @@ describe('questionPoints', () => {
     }
   })
 
-  it('an AZ-900 score maps points in a straight line to 100 to 1,000 against the 700 pass mark', () => {
+  it('an AZ-900 score maps points in a straight line to 1 to 1,000 against the 700 pass mark', () => {
+    const range = scoreRange(CERTIFICATIONS['az-900'])
+    expect(range).toEqual([1, 1000])
+    expect(scoreRange(CERTIFICATIONS['clf-c02'])).toEqual([100, 1000])
     // 5 of 7 points (yesno 1 of 3, dropdown 1 of 1, matching 3 of 3), the e2e exam.
-    expect(calculateScaledScore(5, 7)).toBe(743)
-    expect(isPassed(calculateScaledScore(5, 7), CERTIFICATIONS['az-900'].passingScore)).toBe(true)
-    expect(calculateScaledScore(0, 7)).toBe(100)
-    expect(isPassed(calculateScaledScore(4, 7), CERTIFICATIONS['az-900'].passingScore)).toBe(false)
+    expect(calculateScaledScore(5, 7, range)).toBe(715)
+    expect(isPassed(calculateScaledScore(5, 7, range), CERTIFICATIONS['az-900'].passingScore)).toBe(true)
+    expect(calculateScaledScore(0, 7, range)).toBe(1)
+    expect(calculateScaledScore(7, 7, range)).toBe(1000)
+    expect(isPassed(calculateScaledScore(4, 7, range), CERTIFICATIONS['az-900'].passingScore)).toBe(false)
   })
 
   it('the percent beside "x/y correct" counts questions, never points', () => {

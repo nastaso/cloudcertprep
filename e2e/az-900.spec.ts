@@ -163,15 +163,15 @@ test('an AZ-900 exam warns on incomplete answers, keeps the review flag, hides e
   await submitForGrading(page)
 
   // Score: yesno 1 of 3 + dropdown 1 of 1 + matching 3 of 3 = 5 of 7 points,
-  // 100 + 5/7 x 900 = 743, a pass. The percent counts questions: 2 of 3.
+  // 1 + 5/7 x 999 = 715, a pass. The percent counts questions: 2 of 3.
   await expect(page.getByText('PASSED', { exact: true })).toBeVisible()
   await expect(page.getByText('Congratulations! You passed the exam.')).toBeVisible()
   await expect(page.getByText('67% correct', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Share my result' })).toBeVisible()
   await expect(page.getByText('Pass mark', { exact: true })).toBeVisible()
   await expect(page.getByText('700/1000', { exact: true })).toBeVisible()
-  await expect(page.getByText('You need 700+ to pass. Each correct part earns a point. Microsoft does not publish how points become a score')).toBeVisible()
-  await expect(page.getByText(/^743\s*\/1000$/)).toBeVisible()
+  await expect(page.getByText('You need 700+ to pass. Each correct part earns a point. Microsoft does not publish how answers become a score')).toBeVisible()
+  await expect(page.getByText(/^715\s*\/1000$/)).toBeVisible()
   // A guest is offered to save the attempt, as on every exam.
   await expect(page.getByText(/results are not saved/)).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Sign in to save this attempt' })).toBeVisible()
@@ -243,7 +243,7 @@ test('the AZ-900 exam submits itself when the 45 minutes run out', async ({ page
   // The guest snapshot waits for a sign-in. Its score counts points, its percent questions.
   const pending = await page.evaluate(() => JSON.parse(localStorage.getItem('cloudcertprep_pending_attempt')!))
   expect(pending.certCode).toBe('az-900')
-  expect(pending.attempt).toMatchObject({ passed: false, total_questions: 3, correct_answers: 1, scaled_score: Math.round(100 + (earned / 7) * 900) })
+  expect(pending.attempt).toMatchObject({ passed: false, total_questions: 3, correct_answers: 1, scaled_score: Math.round(1 + (earned / 7) * 999) })
   expect(pending.attempt.score_percent).toBeCloseTo(100 / 3)
   await expect(page.getByRole('button', { name: 'Sign in to save this attempt' })).toBeVisible()
 })

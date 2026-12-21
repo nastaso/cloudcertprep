@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { getPublicCerts, type Certification } from '../src/data/certifications'
+import { scoreRange } from '../src/lib/scoring'
 import { seedSession } from './seededSession'
 
 // One result, one set of words: the same numbers must read the same for every
@@ -107,11 +108,11 @@ test('the result page of a mock exam has the same banner and figures for every e
     const banner = page.getByRole('status').filter({ hasText: '/1000' })
     await expect(banner).toContainText('0% correct')
     // The score counts up; wait for its end.
-    await expect(banner).toContainText(/100\s*\/1000/)
+    await expect(banner).toContainText(new RegExp(`(^|\\D)${scoreRange(cert)[0]}\\s*/1000`))
     const figures = page.getByText('Pass mark', { exact: true }).locator('xpath=../..')
-    // No percent here: half right answers can score above 100 with 0% correct.
-    await expect(page.getByText(`Scores range from 100 (nothing correct) to 1000 (everything correct). You need ${cert.passingScore}+ to pass.`)).toBeVisible()
-    results.push(`${await banner.innerText()} ${await figures.innerText()}`)
+    // No percent here: half right answers score points with 0% correct.
+    await expect(page.getByText(`Scores range from ${scoreRange(cert)[0]} (nothing correct) to 1000 (everything correct). You need ${cert.passingScore}+ to pass.`)).toBeVisible()
+    results.push(`${(await banner.innerText()).replace(/\d+\s*\/1000/, 'LOWEST/1000')} ${await figures.innerText()}`)
   }
   expect(results[0]).toContain('FAILED')
   expectSame(results)

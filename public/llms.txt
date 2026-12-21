@@ -250,7 +250,7 @@ Yes. Each AZ-900 question has an explanation and a link to Microsoft documentati
 
 ### How are AZ-900 practice exams scored here?
 
-Our AZ-900 mock gives you 45 minutes for 36 questions. You earn one point for each correct part. We show your score on a scale of 100 to 1000. You need 700 to pass. Microsoft does not publish how points become a score, so this is a practice result.
+Our AZ-900 mock gives you 45 minutes for 36 questions. You earn one point for each correct part. We show your score on Microsoft’s scale of 1 to 1,000. You need 700 to pass. Microsoft does not publish how points become a score, so this is a practice result.
 
 ## Articles
 

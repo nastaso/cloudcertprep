@@ -65,8 +65,7 @@ const examFormat = cert.examFormat
     {
       feature: 'Scoring scale',
       real: `${examFormat.scoringScale} scaled`,
-      // Our own scale (calculateScaledScore), the same for every exam.
-      ours: '100-1000 scaled',
+      ours: `${examFormat.scoringScale} scaled`,
     },
     {
       feature: 'Question types',

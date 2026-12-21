@@ -3,18 +3,20 @@ import type { Certification } from '../data/certifications'
 import { fisherYatesShuffle, getQuestionType, matchesToTokens, yesNoToTokens } from './utils'
 import { MIN_VALID_EXAM_SECONDS } from './constants'
 
+/** Lowest and highest score of an exam, from `examFormat.scoringScale` ('100-1000' for AWS, '1-1000' for Microsoft). */
+export function scoreRange(cert: Pick<Certification, 'examFormat'>): [number, number] {
+  const [min, max] = (cert.examFormat?.scoringScale ?? '100-1000').split('-').map(Number)
+  return [min, max]
+}
+
 /**
- * Calculate AWS scaled score (100-1000 range)
- * AWS uses a scaled scoring system where:
- * - Minimum score: 100
- * - Maximum score: 1000
+ * Calculate the scaled score: a straight line over the exam's own scale.
  * The passing threshold is per-cert (see `Certification.passingScore`); use
  * `isPassed` to test against it.
  */
-export function calculateScaledScore(correct: number, total: number): number {
-  const rawPercent = correct / total
-  const scaled = Math.round(100 + rawPercent * 900)
-  return Math.min(1000, Math.max(100, scaled))
+export function calculateScaledScore(correct: number, total: number, [min, max]: [number, number] = [100, 1000]): number {
+  const scaled = Math.round(min + (correct / total) * (max - min))
+  return Math.min(max, Math.max(min, scaled))
 }
 
 /**
