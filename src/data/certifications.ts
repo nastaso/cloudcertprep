@@ -586,7 +586,7 @@ export const CERTIFICATIONS: Record<string, Certification> = {
       { id: 2, name: 'Architecture and Services', questionCount: 225, examProportion: 0.3889, weightRange: '35 to 40%', taskRange: '2.1-2.4', blurb: 'the core architectural components of Azure, its compute, networking and storage services, and identity, access and security' },
       { id: 3, name: 'Management and Governance', questionCount: 132, examProportion: 0.3333, weightRange: '30 to 35%', taskRange: '3.1-3.4', blurb: 'cost management, governance and compliance, tools for managing and deploying Azure resources, and monitoring' },
     ],
-    status: 'local',
+    status: 'active',
     saveAttempts: false,
     partialCredit: true,
     incompleteWarning: true,

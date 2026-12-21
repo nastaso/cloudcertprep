@@ -7,7 +7,11 @@
         "http://localhost/about.html",
         "http://localhost/blog.html",
         "http://localhost/aws/clf-c02.html",
-        "http://localhost/aws/aif-c01.html"
+        "http://localhost/aws/aif-c01.html",
+        "http://localhost/azure/az-900.html",
+        "http://localhost/azure/az-900/cloud-concepts.html",
+        "http://localhost/azure/az-900/architecture-and-services.html",
+        "http://localhost/azure/az-900/management-and-governance.html"
       ],
       "numberOfRuns": 3,
       "settings": {

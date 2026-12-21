@@ -1,0 +1,112 @@
+{
+  "azure/az-900.html": {
+    "title": "Free Microsoft Azure AZ-900 Practice Test · 450+ Qs",
+    "canonical": "https://www.cloudcertprep.io/azure/az-900",
+    "meta": {
+      "description": "Free AZ-900 practice test for Microsoft Azure Fundamentals: 450+ explained questions, sample questions and a 36-question timed mock. No signup, no ads.",
+      "og:description": "Free AZ-900 practice test for Microsoft Azure Fundamentals: 450+ explained questions, sample questions and a 36-question timed mock. No signup, no ads.",
+      "og:image": "https://www.cloudcertprep.io/og/og-az-900.png",
+      "og:image:alt": "Free Microsoft Azure AZ-900 Practice Test · 450+ Qs",
+      "og:image:height": "630",
+      "og:image:type": "image/png",
+      "og:image:width": "1200",
+      "og:locale": "en_US",
+      "og:locale:alternate": "en_GB",
+      "og:site_name": "CloudCertPrep",
+      "og:title": "Free Microsoft Azure AZ-900 Practice Test · 450+ Qs",
+      "og:type": "website",
+      "og:url": "https://www.cloudcertprep.io/azure/az-900",
+      "robots": "index, follow, max-image-preview:large",
+      "twitter:card": "summary_large_image",
+      "twitter:description": "Free AZ-900 practice test for Microsoft Azure Fundamentals: 450+ explained questions, sample questions and a 36-question timed mock. No signup, no ads.",
+      "twitter:image": "https://www.cloudcertprep.io/og/og-az-900.png",
+      "twitter:image:alt": "Free Microsoft Azure AZ-900 Practice Test · 450+ Qs",
+      "twitter:title": "Free Microsoft Azure AZ-900 Practice Test · 450+ Qs",
+      "twitter:url": "https://www.cloudcertprep.io/azure/az-900"
+    },
+    "jsonld": [
+      "{\"@context\":\"https://schema.org\",\"@type\":\"Course\",\"name\":\"Microsoft Azure Fundamentals (AZ-900) Practice Exam\",\"description\":\"CloudCertPrep offers free practice by skill area and a 36-question timed mock with a 45-minute limit for Microsoft Azure Fundamentals (AZ-900).\",\"provider\":{\"@id\":\"https://www.cloudcertprep.io/#organization\"},\"url\":\"https://www.cloudcertprep.io/azure/az-900\",\"inLanguage\":\"en\",\"isAccessibleForFree\":true,\"educationalLevel\":\"Fundamentals\",\"teaches\":\"Cloud Concepts, Architecture and Services, Management and Governance\",\"dateModified\":\"<DATE>\",\"about\":{\"@type\":\"EducationalOccupationalCredential\",\"name\":\"Microsoft Azure Fundamentals\",\"credentialCategory\":\"certification\",\"educationalLevel\":\"Fundamentals\",\"url\":\"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900\",\"recognizedBy\":{\"@type\":\"Organization\",\"name\":\"Microsoft\",\"url\":\"https://www.microsoft.com\"}},\"hasCourseInstance\":{\"@type\":\"CourseInstance\",\"courseMode\":\"online\"},\"offers\":{\"@type\":\"Offer\",\"price\":\"0\",\"priceCurrency\":\"USD\",\"category\":\"Free\"}}"
+    ]
+  },
+  "azure/az-900/architecture-and-services.html": {
+    "title": "Azure Architecture and Services Practice Questions (AZ-900)",
+    "canonical": "https://www.cloudcertprep.io/azure/az-900/architecture-and-services",
+    "meta": {
+      "description": "Azure Architecture and Services Practice Questions for AZ-900: 225+ free questions with full explanations. No signup, no ads.",
+      "og:description": "Azure Architecture and Services Practice Questions for AZ-900: 225+ free questions with full explanations. No signup, no ads.",
+      "og:image": "https://www.cloudcertprep.io/og/og-az-900-architecture-and-services.png",
+      "og:image:alt": "Azure Architecture and Services Practice Questions (AZ-900)",
+      "og:image:height": "630",
+      "og:image:type": "image/png",
+      "og:image:width": "1200",
+      "og:locale": "en_US",
+      "og:locale:alternate": "en_GB",
+      "og:site_name": "CloudCertPrep",
+      "og:title": "Azure Architecture and Services Practice Questions (AZ-900)",
+      "og:type": "website",
+      "og:url": "https://www.cloudcertprep.io/azure/az-900/architecture-and-services",
+      "robots": "index, follow, max-image-preview:large",
+      "twitter:card": "summary_large_image",
+      "twitter:description": "Azure Architecture and Services Practice Questions for AZ-900: 225+ free questions with full explanations. No signup, no ads.",
+      "twitter:image": "https://www.cloudcertprep.io/og/og-az-900-architecture-and-services.png",
+      "twitter:image:alt": "Azure Architecture and Services Practice Questions (AZ-900)",
+      "twitter:title": "Azure Architecture and Services Practice Questions (AZ-900)",
+      "twitter:url": "https://www.cloudcertprep.io/azure/az-900/architecture-and-services"
+    },
+    "jsonld": []
+  },
+  "azure/az-900/cloud-concepts.html": {
+    "title": "Azure Cloud Concepts Practice Questions (AZ-900)",
+    "canonical": "https://www.cloudcertprep.io/azure/az-900/cloud-concepts",
+    "meta": {
+      "description": "Azure Cloud Concepts Practice Questions for AZ-900: 95+ free questions with full explanations. No signup, no ads.",
+      "og:description": "Azure Cloud Concepts Practice Questions for AZ-900: 95+ free questions with full explanations. No signup, no ads.",
+      "og:image": "https://www.cloudcertprep.io/og/og-az-900-cloud-concepts.png",
+      "og:image:alt": "Azure Cloud Concepts Practice Questions (AZ-900)",
+      "og:image:height": "630",
+      "og:image:type": "image/png",
+      "og:image:width": "1200",
+      "og:locale": "en_US",
+      "og:locale:alternate": "en_GB",
+      "og:site_name": "CloudCertPrep",
+      "og:title": "Azure Cloud Concepts Practice Questions (AZ-900)",
+      "og:type": "website",
+      "og:url": "https://www.cloudcertprep.io/azure/az-900/cloud-concepts",
+      "robots": "index, follow, max-image-preview:large",
+      "twitter:card": "summary_large_image",
+      "twitter:description": "Azure Cloud Concepts Practice Questions for AZ-900: 95+ free questions with full explanations. No signup, no ads.",
+      "twitter:image": "https://www.cloudcertprep.io/og/og-az-900-cloud-concepts.png",
+      "twitter:image:alt": "Azure Cloud Concepts Practice Questions (AZ-900)",
+      "twitter:title": "Azure Cloud Concepts Practice Questions (AZ-900)",
+      "twitter:url": "https://www.cloudcertprep.io/azure/az-900/cloud-concepts"
+    },
+    "jsonld": []
+  },
+  "azure/az-900/management-and-governance.html": {
+    "title": "Azure Management and Governance Practice Questions (AZ-900)",
+    "canonical": "https://www.cloudcertprep.io/azure/az-900/management-and-governance",
+    "meta": {
+      "description": "Azure Management and Governance Practice Questions for AZ-900: 130+ free questions with full explanations. No signup, no ads.",
+      "og:description": "Azure Management and Governance Practice Questions for AZ-900: 130+ free questions with full explanations. No signup, no ads.",
+      "og:image": "https://www.cloudcertprep.io/og/og-az-900-management-and-governance.png",
+      "og:image:alt": "Azure Management and Governance Practice Questions (AZ-900)",
+      "og:image:height": "630",
+      "og:image:type": "image/png",
+      "og:image:width": "1200",
+      "og:locale": "en_US",
+      "og:locale:alternate": "en_GB",
+      "og:site_name": "CloudCertPrep",
+      "og:title": "Azure Management and Governance Practice Questions (AZ-900)",
+      "og:type": "website",
+      "og:url": "https://www.cloudcertprep.io/azure/az-900/management-and-governance",
+      "robots": "index, follow, max-image-preview:large",
+      "twitter:card": "summary_large_image",
+      "twitter:description": "Azure Management and Governance Practice Questions for AZ-900: 130+ free questions with full explanations. No signup, no ads.",
+      "twitter:image": "https://www.cloudcertprep.io/og/og-az-900-management-and-governance.png",
+      "twitter:image:alt": "Azure Management and Governance Practice Questions (AZ-900)",
+      "twitter:title": "Azure Management and Governance Practice Questions (AZ-900)",
+      "twitter:url": "https://www.cloudcertprep.io/azure/az-900/management-and-governance"
+    },
+    "jsonld": []
+  }
+}
