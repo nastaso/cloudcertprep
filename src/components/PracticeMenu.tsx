@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { ChevronDown, FileText, Target, Gauge } from 'lucide-react'
+import { ChevronDown, Target } from 'lucide-react'
 import { getSortedCerts } from '../data/certifications'
+import { itemsFor } from './practice-menu-items'
 import { useExamActive } from '../hooks/useExamActive'
-import type { Certification } from '../data/certifications'
 
 /**
  * Practice menu - the global entry into the funnel from any page/header.
@@ -26,23 +26,6 @@ import type { Certification } from '../data/certifications'
  * Links are real anchors, so the in-exam / in-practice anchor-capture leave
  * guards already route a mid-session click through a "leave?" confirm.
  */
-
-const PRACTICE_MODES = [
-  { seg: 'practice-exam', label: 'Practice exam', desc: 'Full-length, timed, scored', Icon: FileText },
-  { seg: 'domain-practice', label: 'Domain practice', desc: 'One domain at a time', Icon: Target },
-] as const
-
-type MenuItem = { href: string; label: string; desc: string; Icon: typeof FileText }
-
-function itemsFor(cert: Certification, isAuthed: boolean): MenuItem[] {
-  const modes: MenuItem[] = PRACTICE_MODES.map(m => ({
-    href: `/${cert.provider}/${cert.code}/${m.seg}`, label: m.label, desc: m.desc, Icon: m.Icon,
-  }))
-  // Signed-in: the cert dashboard (progress + mastery) is the returning-user hub.
-  return isAuthed
-    ? [{ href: `/${cert.provider}/${cert.code}`, label: 'Dashboard', desc: 'Your progress and mastery', Icon: Gauge }, ...modes]
-    : modes
-}
 
 export function PracticeMenu({ variant, isAuthed = false, onNavigate, currentPath }: { variant: 'desktop' | 'mobile'; isAuthed?: boolean; onNavigate?: () => void; currentPath?: string }) {
   const certs = getSortedCerts().filter(c => c.status === 'active')

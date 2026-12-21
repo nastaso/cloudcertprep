@@ -209,8 +209,10 @@ export function reviewCellClass(opts: {
   current?: boolean
   flagged?: boolean
   inSet?: boolean
+  /** Per-part scoring certs (AZ-900) only: not fully right but some points earned. */
+  partial?: boolean
 }): string {
-  const { correct, answered = true, current = false, flagged = false, inSet = true } = opts
+  const { correct, answered = true, current = false, flagged = false, inSet = true, partial = false } = opts
   return [
     'w-8 h-8 md:w-9 md:h-9 rounded-lg font-mono text-[10px] md:text-xs font-semibold tabular-nums',
     // Calm tint feedback only: a scale-pop on every cell across the grid reads
@@ -219,7 +221,9 @@ export function reviewCellClass(opts: {
     answered
       ? correct
         ? 'bg-success/15 border-success/30 text-success'
-        : 'bg-danger/10 border-danger/25 text-danger'
+        : partial
+          ? 'bg-warning/15 border-warning/40 text-warning'
+          : 'bg-danger/10 border-danger/25 text-danger'
       : 'bg-text-muted/10 border-text-muted/30 text-text-muted',
     flagged ? 'ring-2 ring-warning' : '',
     current ? 'ring-2 ring-brand ring-offset-1 ring-offset-bg-card' : '',

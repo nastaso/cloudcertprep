@@ -18,7 +18,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import Card from '../components/Card.astro'
 import StatsIsland from '../components/StatsIsland.tsx'
 import snapshot from '../lib/generated/stats-snapshot.json'
-import { CERTIFICATIONS } from '../data/certifications'
+import { CERTIFICATIONS, savesAttempts } from '../data/certifications'
 import { SITE_URL } from '../lib/seo-data'
 import { serializeJsonLd } from '../lib/jsonld'
 
@@ -31,12 +31,15 @@ const overall = snapshot.overall
 // present; otherwise a zeroed placeholder. Property 6 preserved — the figures
 // that DO render still come from the snapshot.
 const snapshotByCode = new Map(snapshot.certs.map((c) => [c.certCode, c]))
+// A live cert whose attempts are not saved (AZ-900 at launch) has no
+// community data to show, so it gets no row.
 const certRows = Object.values(CERTIFICATIONS)
-  .filter((cert) => cert.status === 'active')
+  .filter((cert) => cert.status === 'active' && savesAttempts(cert))
   .map((cert) => {
     const data = snapshotByCode.get(cert.code)
     return {
       certCode: cert.code,
+      provider: cert.provider,
       name: cert.name,
       passRatePercent: data?.passRatePercent ?? 0,
       averageScaledScore: data?.averageScaledScore ?? 0,
@@ -140,7 +143,7 @@ const datasetJsonLd = serializeJsonLd({
               {c.noDataYet ? (
                 <p class="text-text-muted text-sm">
                   Not enough attempts yet. Be the first to set the community benchmark.{' '}
-                  <a href={`/aws/${c.certCode}/practice-exam`} class="text-text-primary hover:text-text-primary/70 underline">Start practicing →</a>
+                  <a href={`/${c.provider}/${c.certCode}/practice-exam`} class="text-text-primary hover:text-text-primary/70 underline">Start practicing →</a>
                 </p>
               ) : (
                 <ul class="text-text-muted text-sm space-y-1 list-none p-0">

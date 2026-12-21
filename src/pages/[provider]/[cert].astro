@@ -1,6 +1,9 @@
 ---
 /**
- * /aws/:cert — the Cert_Landing.
+ * /:provider/:cert, the exam page of every exam in the registry. It names no
+ * exam and no company: numbers come from data/certifications.ts, company words
+ * from data/providers.json, page text from data/<cert>/exam.json (optional),
+ * and `examSections` says which sections show.
  *
  * Dual-view by auth state, served from a single prerendered document:
  *   - The GUEST SEO landing (hero, CTA, bullets, AboutCard, FAQ) is prerendered
@@ -19,20 +22,26 @@ import Breadcrumb from '../../components/Breadcrumb.astro'
 import ComingSoonBanner from '../../components/ComingSoonBanner.astro'
 import AboutCard from '../../components/landing/AboutCard.astro'
 import ExamRealismTable from '../../components/ExamRealismTable.astro'
+import ExamSamples from '../../components/ExamSamples.astro'
 import ExplanationShowcase from '../../components/ExplanationShowcase.astro'
 import Faq from '../../components/Faq.astro'
 import LastUpdatedStamp from '../../components/LastUpdatedStamp.astro'
 import CertDashboardIsland from '../../components/CertDashboardIsland.tsx'
 import {
-  CERTIFICATION_LIST,
-  getActiveProviders,
+  providerCrumb,
   getCertDomainSlug,
   getCertTotalQuestions,
+  getDomainWeightLabel,
+  getExamStaticPaths,
   getLevelLabel,
-  getProviderLabel,
+  hasPublishedLength,
   isCertNoindex,
+  providerOf,
+  savesAttempts,
   type Certification,
 } from '../../data/certifications'
+import { fill, getExam } from '../../data/exams'
+import { examSections, getCountLabel, isPlayable, otherPublicExams, platformPoints } from '../../lib/exam-page'
 import { SITE_URL } from '../../lib/seo-data'
 import { getCertLastmod } from '../../lib/bankFreshness'
 import { serializeJsonLd } from '../../lib/jsonld'
@@ -42,17 +51,8 @@ import { LEVEL_ACCENT_HEX, LEVEL_ACCENT_RGB, LEVEL_ACCENT_UI_HEX } from '../../l
 import { getCollection, type CollectionEntry } from 'astro:content'
 import PostCard from '../../components/PostCard.astro'
 
-export function getStaticPaths() {
-  // Enumerate all AWS certs (active + coming-soon). Coming-soon certs like
-  // SAA-C03 still render a landing (with the ComingSoonBanner + GitHub watch
-  // CTA). The `provider === 'aws'` filter scopes this `/aws/[cert]` route to
-  // AWS certs only: a future non-AWS cert in the registry must NOT prerender at
-  // `/aws/<code>` with a wrong provider label/canonical. (M8)
-  return CERTIFICATION_LIST.filter(cert => cert.provider === 'aws').map(cert => ({
-    params: { cert: cert.code },
-    props: { cert },
-  }))
-}
+// Coming-soon certs also render a landing (ComingSoonBanner + GitHub watch CTA).
+export const getStaticPaths = () => getExamStaticPaths({ comingSoon: true })
 
 interface Props {
   cert: Certification
@@ -60,27 +60,34 @@ interface Props {
 
 const { cert } = Astro.props
 
-const isActive = cert.status === 'active'
-const isComingSoon = cert.status === 'coming-soon'
+const exam = getExam(cert.code)
+const provider = providerOf(cert)
+const { partName } = provider
+// Public and hidden exams print the same page; only a coming-soon one differs.
+const isActive = isPlayable(cert)
+const isComingSoon = !isActive
+// The signed-in dashboard replaces the page only for an exam that saves results.
+const hasDashboard = isActive && savesAttempts(cert)
 
 const examMinutes = Math.round(cert.examTimeSeconds / 60)
-const providerLabel = getProviderLabel(cert.provider)
+const providerLabel = provider.label
 const certPath = `/${cert.provider}/${cert.code}`
 const totalQuestions = getCertTotalQuestions(cert.code)
 const totalQuestionsLabel = totalQuestions.toLocaleString('en-US')
-const levelLabel = getLevelLabel(cert.level)
+const levelLabel = getLevelLabel(cert.level, cert.provider)
+const textValues = { label: getCountLabel(cert), total: totalQuestions }
 
 // Per-cert SEO. Active certs get SERP-friendly specifics (question count,
 // year); coming-soon certs avoid promising practice content they don't ship.
 const title = isActive
-  ? `Free ${cert.name} Practice Exam · ${totalQuestionsLabel}+ Qs`
+  ? fill(exam.head?.title ?? `Free ${cert.name} Practice Exam · {label} Qs`, textValues)
   : `${cert.name} (${cert.shortName}) Practice Exams · Coming Soon · CloudCertPrep`
 
 const description = isActive
-  ? `Free ${cert.name} (${cert.shortName}) practice exams: ${totalQuestionsLabel}+ questions with explanations, plus a ${cert.examQuestionCount}-question timed mock. No signup, no ads.`
+  ? fill(exam.head?.description ?? `Free ${cert.name} (${cert.shortName}) practice exams: {label} questions with explanations, plus a ${cert.examQuestionCount}-question timed mock. No signup, no ads.`, textValues)
   : `${cert.name} (${cert.shortName}) practice exams are coming soon to CloudCertPrep. Watch the GitHub repository to be notified at launch.`
 
-const canonical = `${SITE_URL}/aws/${cert.code}`
+const canonical = `${SITE_URL}${certPath}`
 
 // Per-cert OG composite generated at build time by generate-og-images.mjs
 // (resolves the prior AIF-C01-shares-CLF-OG mismatch). Falls back to the
@@ -94,16 +101,18 @@ const ogImage = `${SITE_URL}/og/og-${cert.code}.png`
 // (the set is empty at squash). (R2.9, R6.17)
 const robots = isCertNoindex(cert) ? 'noindex' : 'index, follow'
 
-// Breadcrumb items mirror the canonical navigation hierarchy. When there is
-// only one active provider, the provider hub collapses to `/`, so the trail
-// is Home → Credential name. The cert crumb uses the full credential name
-// (cert.name) rather than the short code, so the BreadcrumbList structured data
-// names the certification the way search engines index it (D8). The visible
-// mono trail in the hero keeps the compact short code for wayfinding.
-const breadcrumbItems = getActiveProviders().length > 1
+// Breadcrumb items mirror the canonical navigation hierarchy. A provider has no
+// hub page of its own (the provider hub collapses to `/`), so the trail is Home
+// → Credential name, also once a second provider is public. The cert crumb uses
+// the full credential name (cert.name) rather than the short code, so the
+// BreadcrumbList structured data names the certification the way search engines
+// index it. The visible mono trail in the hero keeps the compact short code
+// for wayfinding.
+const providerHubCrumb = providerCrumb(cert.provider)
+const breadcrumbItems = providerHubCrumb
   ? [
       { label: 'Home', to: '/' },
-      { label: providerLabel, to: `/${cert.provider}` },
+      providerHubCrumb,
       { label: cert.name },
     ]
   : [
@@ -128,7 +137,7 @@ const courseJsonLd = serializeJsonLd({
   '@context': 'https://schema.org',
   '@type': 'Course',
   name: `${cert.name} (${cert.shortName}) Practice Exam`,
-  description: `Free practice exams and domain practice for the ${cert.name} (${cert.shortName}) certification. ${cert.examQuestionCount} questions in ${examMinutes} minutes, scored 100 to 1000.`,
+  description: exam.head?.course ?? `Free practice exams and ${partName} practice for the ${cert.name} (${cert.shortName}) certification. ${cert.examQuestionCount} questions in ${examMinutes} minutes${cert.scoreIsBenchmark ? '' : ', scored 100 to 1000'}.`,
   provider: { '@id': `${SITE_URL}/#organization` },
   url: `${SITE_URL}${certPath}`,
   inLanguage: 'en',
@@ -142,13 +151,13 @@ const courseJsonLd = serializeJsonLd({
     name: cert.name,
     credentialCategory: 'certification',
     educationalLevel: levelLabel,
-    // Official AWS exam-guide URL for this credential (omitted for certs that
-    // do not carry one, e.g. coming-soon certs).
+    // Official exam-guide URL for this credential (omitted for certs that do
+    // not carry one, e.g. coming-soon certs).
     ...(cert.examGuideUrl ? { url: cert.examGuideUrl } : {}),
     recognizedBy: {
       '@type': 'Organization',
-      name: 'Amazon Web Services',
-      url: 'https://aws.amazon.com',
+      name: provider.vendorName,
+      ...(provider.vendorUrl ? { url: provider.vendorUrl } : {}),
     },
   },
   hasCourseInstance: {
@@ -188,18 +197,26 @@ const certForIsland = {
 // spaced query while reading naturally (the verbatim "clf c02 ..." weave was
 // awkward in a sentence/H2). BODY COPY ONLY — never the <title>/<meta>
 // (R16.5). Coming-soon certs target nothing.
-const CERT_SECONDARY_KEYWORD: Record<string, string> = {
-  'clf-c02': 'CLF-C02 practice exam',
-  'aif-c01': 'AIF-C01 practice exam',
-}
-const secondaryKeyword = isActive ? CERT_SECONDARY_KEYWORD[cert.code] : undefined
+const secondaryKeyword = isActive ? exam.secondaryKeyword : undefined
 
 // Guest hero lede. When a secondary keyword exists, lead with it (mirroring the
 // Domain_Landing's "Looking for {primaryKeyword}?" opener); otherwise keep the
-// generic platform line.
-const heroLede = secondaryKeyword
-  ? `Looking for a free ${secondaryKeyword}? Practice realistic ${providerLabel} exam questions with adaptive domain mastery, randomized exams, and unlimited free attempts.`
-  : `Practice realistic ${providerLabel} exam questions with adaptive domain mastery, randomized exams, and unlimited free attempts.`
+// generic platform line. An exam that saves nothing makes no mastery promise.
+const platformLine = isComingSoon || savesAttempts(cert)
+  ? `Practice realistic ${providerLabel} exam questions with adaptive domain mastery, randomized exams, and unlimited free attempts.`
+  : `Practice realistic ${providerLabel} exam questions with randomized exams and unlimited free attempts.`
+const heroLede = exam.head?.lede
+  ? fill(exam.head.lede, textValues)
+  : secondaryKeyword ? `Looking for a free ${secondaryKeyword}? ${platformLine}` : platformLine
+
+// The four figures of the page head. A mock of our own size is called a mock,
+// and a benchmark is never called a pass mark.
+const heroFigures = [
+  hasPublishedLength(cert) ? `${cert.examQuestionCount} questions` : `${cert.examQuestionCount}-question mock`,
+  `${examMinutes} minutes`,
+  cert.scoreIsBenchmark ? `benchmark ${cert.passingScore}` : `pass ${cert.passingScore}/1000`,
+  `${totalQuestionsLabel}+ question bank`,
+]
 
 // DSv6 wayfinding: the exam-UI mockup is the HOME page's exclusive hero
 // signature. Cert hubs show the exam blueprint (CertSpecPanel: domain weights
@@ -212,30 +229,26 @@ const levelGlow = LEVEL_ACCENT_RGB[cert.level]
 // the bars use the darker slate UI accent, same as the signed-in dashboard.
 const levelAccentUi = LEVEL_ACCENT_UI_HEX[cert.level]
 
-// Per-domain landing links. These keyword-rich pages are the indexable SEO
-// surface for each exam domain; linking them here creates the
-// Home -> Cert -> Domain crawl path and makes them reachable by users.
-// Active certs only (coming-soon certs have no published domain landings).
-const domainLinks = isActive
-  ? cert.domains.map(d => ({
-      name: d.name,
-      questionCount: d.questionCount,
-      href: `/${cert.provider}/${cert.code}/${getCertDomainSlug(cert, d.id)}`,
-    }))
-  : []
-
 // Latest blog posts for this cert (audit W13). Surfaces the blog on the
 // highest-authority indexable page so posts get inbound internal links from
-// the Cert_Landing, not just the Header island. Posts tagged with the cert
-// code (e.g. 'clf-c02') come first; if none are tagged, fall back to the most
-// recent non-draft posts so the block is never empty on an active cert.
+// the Cert_Landing, not just the Header island. Only posts tagged with the cert
+// code (e.g. 'clf-c02'): a post about another exam never fills the block.
 const allPosts = isActive
   ? (await getCollection('blog'))
       .filter((post: CollectionEntry<'blog'>) => !post.data.draft)
       .sort((a: CollectionEntry<'blog'>, b: CollectionEntry<'blog'>) => b.data.date.getTime() - a.data.date.getTime())
   : []
 const taggedPosts = allPosts.filter((post: CollectionEntry<'blog'>) => post.data.tags.includes(cert.code))
-const latestPosts = (taggedPosts.length > 0 ? taggedPosts : allPosts).slice(0, 2)
+const latestPosts = taggedPosts.slice(0, 2)
+
+const sections = examSections(cert, { hasPosts: latestPosts.length > 0 }).exam
+const shows = (id: string) => sections.some(s => s.id === id && s.show)
+const faqEntries = exam.faq?.map(({ question, answer, category, links }) => ({
+  question,
+  answer,
+  category,
+  links: links?.map(({ text, source }) => ({ text, href: exam.sources![source] })),
+}))
 ---
 
 <BaseLayout
@@ -246,7 +259,8 @@ const latestPosts = (taggedPosts.length > 0 ? taggedPosts : allPosts).slice(0, 2
   robots={robots}
   jsonLd={[courseJsonLd]}
   headerOverlay={true}
-  headerNoAuthedFrost={isComingSoon}
+  headerNoAuthedFrost={!hasDashboard}
+  tagline={provider.tagline}
 >
   {/* BreadcrumbList JSON-LD only (visuallyHidden); the visible mono trail
       renders inside the stage hero. */}
@@ -257,7 +271,7 @@ const latestPosts = (taggedPosts.length > 0 ? taggedPosts : allPosts).slice(0, 2
       instant BaseLayout adds cc-authed to <html>, before CertDashboardIsland
       hydrates (mirrors how #home-guest-hero works). Coming-soon certs omit the
       class: a signed-in visitor still sees the coming-soon page. */}
-  <div id="cert-guest-view" class:list={[isActive && 'cc-auth-out']}>
+  <div id="cert-guest-view" class:list={[hasDashboard && 'cc-auth-out']}>
     {/* ---- Stage hero, glow in the cert's official LEVEL color ---- */}
     <section class="stage relative overflow-hidden -mt-[calc(3rem+1px)] md:-mt-[calc(3.5rem+1px)]" style={`--stage-glow: ${levelGlow}`}>
       <div class="relative max-w-6xl mx-auto px-4 md:px-8 pt-28 md:pt-36 pb-16 md:pb-24">
@@ -274,7 +288,7 @@ const latestPosts = (taggedPosts.length > 0 ? taggedPosts : allPosts).slice(0, 2
             </p>
 
             <h1 class="font-display mt-3 text-[2rem] leading-[1.05] md:text-[2.5rem] lg:text-[3rem] font-bold tracking-[-0.025em] text-[#F4F6F8]">
-              Free {cert.name} <span class="whitespace-nowrap">({cert.shortName})</span> Practice Exams
+              Free {cert.name} <span class="whitespace-nowrap">({cert.shortName})</span> {exam.head?.h1End ?? 'Practice Exams'}
             </h1>
 
             <p class="mt-5 text-lg md:text-xl leading-relaxed text-[#9AA6B2]">
@@ -296,7 +310,7 @@ const latestPosts = (taggedPosts.length > 0 ? taggedPosts : allPosts).slice(0, 2
                   href="#domains"
                   class="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/20 px-6 py-3 text-base font-medium text-[#F4F6F8] transition-[border-color,background-color,transform] duration-gentle ease-press hover:border-white/40 hover:bg-white/5 active:scale-[0.97] active:duration-press focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E1116]"
                 >
-                  Practice by domain
+                  Practice by {partName}
                 </a>
               </div>
             )}
@@ -306,16 +320,16 @@ const latestPosts = (taggedPosts.length > 0 ? taggedPosts : allPosts).slice(0, 2
                 facts rendered twice side by side; hide this strip there. */}
             {!isComingSoon && (
               <ul class="mt-10 grid grid-cols-2 gap-x-6 gap-y-2 sm:hidden list-none font-mono text-[13px] tracking-wide text-[#8B95A3]">
-                <li class="whitespace-nowrap">{cert.examQuestionCount} questions</li>
-                <li class="whitespace-nowrap">{examMinutes} minutes</li>
-                <li class="whitespace-nowrap">pass {cert.passingScore}/1000</li>
-                <li class="whitespace-nowrap">{totalQuestionsLabel}+ question bank</li>
+                <li class="whitespace-nowrap">{heroFigures[0]}</li>
+                <li class="whitespace-nowrap">{heroFigures[1]}</li>
+                <li class="whitespace-nowrap">{heroFigures[2]}</li>
+                <li class="whitespace-nowrap">{heroFigures[3]}</li>
               </ul>
             )}
 
             {isActive && (
               <div class="mt-5" style="--color-text-muted: 139 149 163; --color-text-primary: 244 246 248; --color-success: 74 222 128;">
-                <LastUpdatedStamp examGuideVersion={cert.examGuideVersion} examGuideUrl={cert.examGuideUrl} lastmod={bankLastmod} />
+                <LastUpdatedStamp guideNoun={provider.guideNoun} examGuideVersion={cert.examGuideVersion} examGuideUrl={cert.examGuideUrl} lastmod={bankLastmod} />
               </div>
             )}
           </div>
@@ -336,15 +350,15 @@ const latestPosts = (taggedPosts.length > 0 ? taggedPosts : allPosts).slice(0, 2
 
           {/* Practice by exam domain — links to the per-domain keyword landing
               pages (Home -> Cert -> Domain crawl path). Active certs only. */}
-          {domainLinks.length > 0 && (
-            <section id="domains" data-reveal>
-              <p class="kicker" aria-hidden="true">Practice by domain</p>
+          {shows('domains') && (
+            <section id="domains" data-reveal class="scroll-mt-20">
+              <p class="kicker" aria-hidden="true">Practice by {partName}</p>
               <h2 class="font-display text-[1.75rem] md:text-[2.25rem] font-semibold tracking-[-0.02em] text-text-primary mb-2">
-                Practice {cert.shortName} by exam domain
+                Practice {cert.shortName} by {provider.partInFull}
               </h2>
               <p class="text-lead mb-8">
-                Focused question sets for every exam domain, with instant feedback on each answer.
-                The percentage is that domain's share of the real exam.
+                Focused question sets for every {provider.partInFull}, with instant feedback on each answer.
+                The percentage is that {partName}'s share of the real exam.
               </p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {cert.domains.map(d => (
@@ -355,7 +369,7 @@ const latestPosts = (taggedPosts.length > 0 ? taggedPosts : allPosts).slice(0, 2
                   >
                     <span class="flex items-baseline justify-between gap-4">
                       <span class="text-base md:text-lg font-semibold text-text-primary">{d.name}</span>
-                      <span class="font-mono text-[12px] text-text-muted whitespace-nowrap">{Math.round(d.examProportion * 100)}%</span>
+                      <span class="font-mono text-[12px] text-text-muted whitespace-nowrap">{getDomainWeightLabel(d)}</span>
                     </span>
                     <span class="h-1 w-full overflow-hidden rounded-full bg-border-hairline/60">
                       <span class="block h-full rounded-full" style={`width: ${Math.round(d.examProportion * 100)}%; background-color: ${levelAccentUi}`}></span>
@@ -371,14 +385,16 @@ const latestPosts = (taggedPosts.length > 0 ? taggedPosts : allPosts).slice(0, 2
           )}
 
           {/* Platform pillars (shared with home) */}
-          {!isComingSoon && <div data-reveal><AboutCard /></div>}
+          {shows('platform') && <div data-reveal><AboutCard points={platformPoints(cert)} /></div>}
 
-          {/* Exam realism + explanation showcase (self-guarding). (R23.1, R23.2) */}
-          <ExamRealismTable cert={cert} />
-          <ExplanationShowcase cert={cert} />
+          {/* The published exam format beside our mock. (R23.1) */}
+          {shows('realism') && <ExamRealismTable cert={cert} />}
+
+          {/* The samples of exam.json, or one explained question. (R23.2) */}
+          {shows('samples') && (exam.samples?.exam ? <ExamSamples cert={cert} exam={exam} /> : <ExplanationShowcase cert={cert} />)}
 
           {/* Latest from the blog (audit W13) */}
-          {latestPosts.length > 0 && (
+          {shows('blog') && (
             <section data-reveal>
               <p class="kicker" aria-hidden="true">Guides</p>
               <h2 class="font-display text-[1.75rem] md:text-[2.25rem] font-semibold tracking-[-0.02em] text-text-primary mb-8">Latest from the blog</h2>
@@ -394,13 +410,31 @@ const latestPosts = (taggedPosts.length > 0 ? taggedPosts : allPosts).slice(0, 2
           )}
 
           {/* Per-cert FAQ + FAQPage JSON-LD */}
-          <Faq certCode={cert.code} />
+          {faqEntries ? <Faq entries={faqEntries} /> : <Faq certCode={cert.code} />}
+
+          {/* One link to every other public exam: a new exam joins by itself. */}
+          {shows('others') && (
+            <section class="max-w-3xl mx-auto">
+              <p class="kicker" aria-hidden="true">More exams</p>
+              <h2 class="font-display text-[1.75rem] md:text-[2.25rem] font-semibold tracking-[-0.02em] text-text-primary mb-8">Other practice exams</h2>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {otherPublicExams(cert).map(other => (
+                  <a
+                    href={`/${other.provider}/${other.code}`}
+                    class="block bg-bg-card hover:bg-bg-card-hover border border-border-hairline hover:border-text-muted/40 rounded-xl shadow-card p-4 transition-[background-color,border-color] duration-200 text-text-primary font-medium text-sm md:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-bg-dark"
+                  >
+                    {other.name} ({other.shortName})
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </div>
     </div>
   </div>
 
-  {/* Authenticated dashboard island. ACTIVE certs only: a coming-soon cert has
+  {/* Authenticated dashboard island. Only for an exam that saves results: a coming-soon cert has
       no question bank, so a logged-in visitor must keep seeing the coming-soon
       guest view (Watch on GitHub) rather than a practice dashboard whose CTAs
       lead to non-existent exam routes. */}
@@ -410,7 +444,7 @@ const latestPosts = (taggedPosts.length > 0 ? taggedPosts : allPosts).slice(0, 2
       [domain].astro:368. Sized to push the footer below the fold on every
       device: viewport height minus the sticky header (3rem mobile / 3.5rem
       desktop per h-12 md:h-14 in Header.astro). */}
-  {isActive && (
+  {hasDashboard && (
     <div class="cc-auth-in px-4 md:px-8 min-h-[calc(100vh-3rem)] md:min-h-[calc(100vh-3.5rem)]">
       <CertDashboardIsland cert={certForIsland} client:only="react" />
     </div>
@@ -429,11 +463,11 @@ const latestPosts = (taggedPosts.length > 0 ? taggedPosts : allPosts).slice(0, 2
     the overlay would paint white-on-white. Removing data-overlay restores
     the standard frosted themed header before first paint.
 
-    Coming-soon certs never mount the dashboard, so this pre-hide is gated to
-    active certs (otherwise a signed-in visitor would see the guest view
+    An exam without a dashboard never mounts it, so this pre-hide has the same
+    gate (otherwise a signed-in visitor would see the guest view
     hidden with nothing to replace it).
   */}
-  {isActive && (
+  {hasDashboard && (
     <script is:inline>
       (function () {
         function apply() {

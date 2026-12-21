@@ -1,0 +1,16 @@
+{
+  "nimbus": {
+    "label": "Nimbus",
+    "tagline": "Cloud Certification Exam Prep",
+    "footerName": "Nimbus",
+    "vendorName": "Nimbus Cloud Ltd",
+    "vendorUrl": "https://nimbus.example",
+    "partName": "module",
+    "partInFull": "exam module",
+    "guideNoun": "study guide",
+    "guideName": "official Nimbus study guide",
+    "docsName": "Nimbus documentation",
+    "learnUrlHosts": ["docs.nimbus.example"],
+    "disclaimer": "Not affiliated with or endorsed by Nimbus Cloud Ltd."
+  }
+}

@@ -11,10 +11,14 @@
  *       multi    -> `answer` is an array of option keys (isMultiAnswer === true)
  *       ordering -> `correctOrder` is a permutation of all option keys
  *       matching -> `targets` (keys 1-5) + `correctMatches` map every option key
- *                   to a valid target key
+ *                   to a valid target key (one to one unless `reuseTargets`)
+ *       yesno    -> `statements` + `correctYesNo`, options empty
+ *   - `display: 'dropdown'` only on single, with one ____ blank
+ *   - `learnUrl` follows exam and provider rules
  *   - explanation is non-empty
  *   - explanation never names an option by its letter (the site shuffles them)
  *   - No em dashes (only ASCII punctuation)
+ *   - pinned count labels (`<cert>/exam.json`, when present) never exceed the real count
  *
  * Run via `npm run validate`.
  * Exits with code 0 on success, 1 on any validation error.
@@ -26,13 +30,23 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findStaleCerts } from './generate-bank-lastmod.mjs'
 import { findOptionLetter } from './option-letters.mjs'
+import { readExam, readProviders } from './lib/exam-data.mjs'
+import { findLabelViolations } from './lib/pinned-labels.mjs'
 import { checkMultiAnswerKey } from './multi-answer-key.mjs'
+import { checkYesNo, checkDisplay, checkMatchingTargets, checkLearnUrl, checkTypeAgreement, checkChoiceOptions, EXPLANATION_REQUIRED } from './question-formats.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const dataDir = join(__dirname, '..', 'src', 'data')
+// VALIDATE_DATA_DIR points the per-question checks at a copy of a bank (unit
+// tests of the validator); unset, it is src/data as always.
+const dataDir = process.env.VALIDATE_DATA_DIR || join(__dirname, '..', 'src', 'data')
 
 // sha256 of the explanation of clf-c02 q047 before its repair. Delete it with the repair.
 const Q047_OLD_TEXT = 'a51abab3a3d6d108c933e3554ba3954583dcde9f7f5227c6d99a8c5b3f8626ab'
+
+const dottedNames = Object.values(readProviders()).flatMap(p => p.dottedNames ?? [])
+const DOTTED_NAME_ALLOW = new RegExp(
+  `\\b(?:${dottedNames.map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g',
+)
 
 const errors = []
 const warnings = []
@@ -66,12 +80,13 @@ function validateQuestion(q, certCode, domainNum, idx, seenIds, regEntry) {
     err(`${where} (${q.id}): missing or empty question text`)
   }
 
-  if (typeof q.options !== 'object' || q.options === null) {
+  if (typeof q.options !== 'object' || q.options === null || Array.isArray(q.options)) {
     err(`${where} (${q.id}): missing options object`)
     return
   }
   const optionKeys = Object.keys(q.options).filter(k => q.options[k] !== undefined && q.options[k] !== '')
-  if (optionKeys.length < 2) {
+  // yesno keeps its options empty (the statements carry the content).
+  if (optionKeys.length < 2 && q.type !== 'yesno') {
     err(`${where} (${q.id}): fewer than 2 non-empty options`)
   }
   for (const k of optionKeys) {
@@ -86,11 +101,13 @@ function validateQuestion(q, certCode, domainNum, idx, seenIds, regEntry) {
   // Response format. `type` is optional; absent => inferred from isMultiAnswer
   // (single/multi back-compat). ordering/matching carry their correct answer in
   // dedicated fields (correctOrder / targets+correctMatches), not `answer`.
-  const VALID_TYPES = ['single', 'multi', 'ordering', 'matching']
+  const VALID_TYPES = ['single', 'multi', 'ordering', 'matching', 'yesno']
   if (q.type !== undefined && !VALID_TYPES.includes(q.type)) {
     err(`${where} (${q.id}): invalid type "${q.type}" (must be ${VALID_TYPES.join('|')})`)
   }
   const qType = typeof q.type === 'string' ? q.type : (q.isMultiAnswer === true ? 'multi' : 'single')
+  for (const e of checkTypeAgreement(q)) err(`${where} (${q.id}): ${e}`)
+  for (const e of checkChoiceOptions(q, qType)) err(`${where} (${q.id}): ${e}`)
 
   if (qType === 'ordering') {
     if (q.isMultiAnswer === true) {
@@ -149,14 +166,12 @@ function validateQuestion(q, certCode, domainNum, idx, seenIds, regEntry) {
       }
       // One-to-one: each option must map to a DISTINCT target (no two options
       // share a target). Catches accidental duplicate pairings; extra distractor
-      // targets beyond the option count are still allowed.
-      const usedTargets = new Set(
-        Object.values(q.correctMatches).filter(tk => targetKeys.includes(tk)),
-      )
-      if (usedTargets.size !== optionKeys.length) {
-        err(`${where} (${q.id}): correctMatches must be one-to-one - ${optionKeys.length} option(s) map to only ${usedTargets.size} distinct target(s)`)
-      }
+      // targets beyond the option count are still allowed. With
+      // `reuseTargets: true` repeats are allowed (at least 2 distinct targets).
+      for (const e of checkMatchingTargets(q, optionKeys, targetKeys)) err(`${where} (${q.id}): ${e}`)
     }
+  } else if (qType === 'yesno') {
+    for (const e of checkYesNo(q, certCode)) err(`${where} (${q.id}): ${e}`)
   } else if (qType === 'multi') {
     if (!Array.isArray(q.answer)) {
       err(`${where} (${q.id}): isMultiAnswer is true but answer is not an array`)
@@ -177,17 +192,26 @@ function validateQuestion(q, certCode, domainNum, idx, seenIds, regEntry) {
     }
   }
 
+  if (q.reuseTargets !== undefined && qType !== 'matching') {
+    err(`${where} (${q.id}): reuseTargets is only for matching questions`)
+  }
+  for (const e of checkDisplay(q, qType)) err(`${where} (${q.id}): ${e}`)
+  for (const e of checkLearnUrl(q, certCode)) err(`${where} (${q.id}): ${e}`)
+
   if (!isNonEmptyString(q.explanation)) {
-    warn(`${where} (${q.id}): missing or empty explanation`)
+    if (EXPLANATION_REQUIRED.has(certCode)) err(`${where} (${q.id}): explanation is required on every ${certCode} question`)
+    else warn(`${where} (${q.id}): missing or empty explanation`)
   }
 
   // Em-dash discipline: warn (not error) so existing data isn't blocked
-  // until contributors clean it up. Matching `targets` text is scanned too.
+  // until contributors clean it up. Matching `targets` and yesno `statements`
+  // text are scanned too.
   const fields = [
     q.question,
     q.explanation,
     ...Object.values(q.options),
     ...(q.targets && typeof q.targets === 'object' ? Object.values(q.targets) : []),
+    ...(Array.isArray(q.statements) ? q.statements : []),
   ]
   for (const f of fields) {
     if (typeof f === 'string' && /[\u2013\u2014]/.test(f)) {
@@ -202,8 +226,9 @@ function validateQuestion(q, certCode, domainNum, idx, seenIds, regEntry) {
   // extra newlines change the layout per-question. Corpus normalised
   // 2026-06-13. Error for live (active, non-beta) banks so it cannot
   // regress; warn for coming-soon/beta placeholder banks (same convention as
-  // the count-drift check).
-  const liveBank = regEntry?.status === 'active' && !regEntry?.beta
+  // the count-drift check). A `local` bank (AZ-900, playable by URL) is
+  // judged like a live one.
+  const liveBank = (regEntry?.status === 'active' || regEntry?.status === 'local') && !regEntry?.beta
   const formatIssue = liveBank ? err : warn
   if (typeof q.explanation === 'string' && q.explanation.trim().length > 0) {
     const newlines = (q.explanation.match(/\n/g) || []).length
@@ -227,10 +252,10 @@ function validateQuestion(q, certCode, domainNum, idx, seenIds, regEntry) {
   // means a missing space ("Auto Scaling.Reducing"); stray leading/trailing
   // whitespace breaks the JSON diff conventions. The live corpus is clean
   // (verified 2026-06-13), so any hit is a real defect. If a legitimate
-  // token ever matches (e.g. a product name), allowlist it here explicitly.
+  // token ever matches (e.g. a product name), list it in providers.json.
   for (const f of fields) {
     if (typeof f !== 'string') continue
-    const missingSpace = f.match(/[a-z]\.[A-Z]/)
+    const missingSpace = f.replace(DOTTED_NAME_ALLOW, '').match(/[a-z]\.[A-Z]/)
     if (missingSpace) {
       formatIssue(`${where} (${q.id}): missing space after period ("...${missingSpace[0]}...")`)
     }
@@ -350,6 +375,21 @@ function validateCert(certDir) {
     actualDomainCounts[domainNum] = parsed.length
   }
 
+  // A page may round down its question count, never up.
+  let labels
+  try {
+    labels = readExam(certCode, dataDir).labels
+  } catch (e) {
+    err(`${certCode}/exam.json: cannot read: ${e.message}`)
+  }
+  if (labels) {
+    const real = {
+      total: Object.values(actualDomainCounts).reduce((s, n) => s + n, 0),
+      domains: actualDomainCounts,
+    }
+    for (const v of findLabelViolations(labels, real)) err(`${certCode}/exam.json: ${v}`)
+  }
+
   // Per-domain count drift check against certifications.ts registry
   const regEntry = certRegistry[certCode]
   if (regEntry) {
@@ -358,7 +398,7 @@ function validateCert(certDir) {
       const actualCount = actualDomainCounts[domainId] ?? 0
       if (actualCount !== expectedCount) {
         const msg = `${certCode}/domain${domainId}.json: registry expects ${expectedCount} questions, found ${actualCount}`
-        if (regEntry.status === 'active' && !regEntry.beta) {
+        if ((regEntry.status === 'active' || regEntry.status === 'local') && !regEntry.beta) {
           err(msg)
         } else {
           // beta certs are mid-shaping; coming-soon banks are placeholders

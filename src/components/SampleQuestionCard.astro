@@ -43,11 +43,18 @@ interface Props {
   targets?: Record<string, string>
   /** Matching only: correct pairing { optionKey: targetKey }. */
   correctMatches?: Record<string, string>
+  /** Official page on the topic, linked under the explanation as `docsName`. */
+  learnUrl?: string
+  docsName?: string
+  /** Single and multi only: "Correct answer: ..." as the first line of the explanation. */
+  answerLine?: boolean
+  /** Single and multi only: the card is a closed native fold and its question is the summary. */
+  folded?: boolean
   /**
-   * Optional context for the prerendered "Suggest a fix on GitHub" link.
-   * When all three are provided, a pre-filled new-issue link is rendered at
-   * the bottom of the card. (R22.5)
+   * Optional context for the prerendered "Suggest a fix on GitHub" link:
+   * `pagePath` is the page the sample sits on. The exam page has no domain slug.
    */
+  pagePath?: string
   certCode?: string
   domainSlug?: string
   questionId?: string
@@ -60,7 +67,10 @@ interface Props {
   reveal?: boolean
 }
 
-const { question, options, answer, explanation, index, type, correctOrder, targets, correctMatches, certCode, domainSlug, questionId, reveal } = Astro.props
+const { learnUrl, docsName, answerLine = false, folded = false, pagePath, question, options, answer, explanation, index, type, correctOrder, targets, correctMatches, certCode, domainSlug, questionId, reveal } = Astro.props
+
+const Card = folded ? 'details' : 'div'
+const Stem = folded ? 'summary' : 'div'
 
 // Response format. Ordering/matching render as interactive attempt-then-check
 // cards (like the MCQ sample), with the correct answer kept in the static HTML.
@@ -90,10 +100,10 @@ const matchTargetKeys = qType === 'matching'
 // question. Only rendered when the cert/domain/question context is supplied.
 const GITHUB_REPO = 'https://github.com/nastaso/cloudcertprep'
 let suggestFixUrl: string | null = null
-if (certCode && domainSlug && questionId) {
+if (certCode && questionId && pagePath) {
   const params = new URLSearchParams({
-    title: `Question error: ${certCode} ${domainSlug} ${questionId}`,
-    body: `**Page:** /aws/${certCode}/${domainSlug}\n**Question ID:** ${questionId}\n\n**What is wrong:**\n\n**Suggested correction:**\n`,
+    title: `Question error: ${certCode} ${domainSlug ?? 'sample'} ${questionId}`,
+    body: `**Page:** ${pagePath}\n**Question ID:** ${questionId}\n\n**What is wrong:**\n\n**Suggested correction:**\n`,
   })
   suggestFixUrl = `${GITHUB_REPO}/issues/new?${params.toString()}`
 }
@@ -105,6 +115,7 @@ const correctKeys = new Set(Array.isArray(answer) ? answer : [answer])
 const optionEntries = Object.entries(options).sort(([a], [b]) => a.localeCompare(b))
 
 const isMultiAnswer = correctKeys.size > 1
+const correctAnswer = [...correctKeys].map(key => options[key]).join(', ')
 
 // Full explanation, split into paragraphs (the bank stores the correct-answer
 // rationale and the per-distractor analysis joined by newlines). The first
@@ -115,6 +126,8 @@ const explanationParagraphs = (explanation ?? '')
   .split('\n')
   .map(p => p.trim())
   .filter(Boolean)
+
+const STEM_FOLDED = 'flex items-start gap-2 cursor-pointer list-none rounded-lg [&::-webkit-details-marker]:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-brand'
 ---
 
 {qType === 'ordering' ? (
@@ -223,15 +236,16 @@ const explanationParagraphs = (explanation ?? '')
     )}
   </div>
 ) : (
-<div
-  class="sample-question bg-bg-card rounded-2xl border border-border-hairline shadow-card p-4 md:p-6"
+<Card
+  class={`sample-question${folded ? ' group' : ''} bg-bg-card rounded-2xl border border-border-hairline shadow-card p-4 md:p-6`}
   data-answer-count={correctKeys.size}
   data-showcase={reveal ? 'true' : undefined}
 >
-  <div class="flex items-start gap-2 mb-3">
+  <Stem class={folded ? STEM_FOLDED : 'flex items-start gap-2 mb-3'}>
     <span class="flex-shrink-0 font-mono text-xs md:text-sm font-semibold text-text-muted pt-px">Q{index}.</span>
-    <p class="text-text-primary text-sm md:text-base font-medium">{question}</p>
-  </div>
+    {folded ? <span class="flex-1 text-text-primary text-sm md:text-base font-medium">{question}</span> : <p class="text-text-primary text-sm md:text-base font-medium">{question}</p>}
+    {folded && <svg class="w-4 h-4 mt-1 flex-shrink-0 text-text-muted transition-transform duration-gentle group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>}
+  </Stem>
 
   {isMultiAnswer && (
     <p class="text-xs text-text-muted mb-2">Select {correctKeys.size} answers.</p>
@@ -258,11 +272,13 @@ const explanationParagraphs = (explanation ?? '')
 
   {explanationParagraphs.length > 0 && (
     <div class="sample-explanation mt-4 hidden rounded-xl border border-border-hairline bg-bg-dark/60 px-4 py-3">
+      {answerLine && <p class="text-sm md:text-base font-semibold text-text-primary mb-2">Correct answer: {correctAnswer}</p>}
       <p class="text-xs md:text-sm font-semibold text-text-primary mb-1">Explanation</p>
       <div class="space-y-2">
         {explanationParagraphs.map(para => (
           <p class="text-text-muted text-xs md:text-sm leading-relaxed">{para}</p>
         ))}
+        {learnUrl && docsName && <p><a href={learnUrl} class="text-sm text-text-primary underline">{docsName}</a></p>}
       </div>
     </div>
   )}
@@ -279,7 +295,7 @@ const explanationParagraphs = (explanation ?? '')
       </a>
     </p>
   )}
-</div>
+</Card>
 )}
 
 <script>

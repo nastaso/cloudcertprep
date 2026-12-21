@@ -17,6 +17,7 @@
 import HeaderInteractive from './HeaderInteractive.tsx'
 
 interface Props {
+  tagline?: string
   /** When false, render only the logo (no nav cluster / island). Default true. */
   showNav?: boolean
   /** When true (default), the header sticks to the top of the viewport on scroll. */
@@ -36,7 +37,13 @@ interface Props {
   noAuthedFrost?: boolean
 }
 
-const { showNav = true, sticky = true, overlay = false, noAuthedFrost = false } = Astro.props
+const {
+  tagline = 'AWS Certification Exam Prep',
+  showNav = true,
+  sticky = true,
+  overlay = false,
+  noAuthedFrost = false,
+} = Astro.props
 
 // Current request path, resolved at build time for each prerendered page.
 // Passed into the island so the CertSwitcher renders the correct state in the
@@ -45,8 +52,6 @@ const { showNav = true, sticky = true, overlay = false, noAuthedFrost = false } 
 // from the server HTML and only pops in after client:idle hydration — a visible
 // load delay on cert pages and a flash on every navigation.
 const pathname = Astro.url.pathname
-
-const PLATFORM_TAGLINE = 'AWS Certification Exam Prep'
 
 // Inline lucide icon paths (lucide-react is React-only).
 const cloudPath = 'M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z'
@@ -70,7 +75,7 @@ const checkPath = 'M20 6 9 17l-5-5'
           (previously a visible subheader) so the chrome reads as a clean
           single-wordmark (premium) while screen readers and crawlers still get
           the descriptive context. (audit-reconciliation: tagline → aria-label) */}
-      <a href="/" class="flex items-center gap-2 md:gap-3 group" aria-label={`CloudCertPrep, ${PLATFORM_TAGLINE}, home`}>
+      <a href="/" class="flex items-center gap-2 md:gap-3 group" aria-label={`CloudCertPrep, ${tagline}, home`}>
         {/* Brand mark: white tile + orange cloud + white check — the live
             cloudcertprep.io mark, preserved on the navy bar for brand
             continuity. The tile stays white in both themes (the header is

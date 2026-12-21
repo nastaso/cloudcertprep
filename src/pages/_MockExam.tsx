@@ -13,6 +13,8 @@ import { useCertNavigate } from '../hooks/useCertNavigate'
 import { AnswerButton } from '../components/AnswerButton'
 import { OrderingInput } from '../components/OrderingInput'
 import { MatchingInput } from '../components/MatchingInput'
+import { YesNoInput } from '../components/YesNoInput'
+import { DropdownStem } from '../components/DropdownStem'
 import { Modal } from '../components/Modal'
 import { PassFailBanner } from '../components/PassFailBanner'
 import { ShareResultButton } from '../components/ShareResultButton'
@@ -20,21 +22,21 @@ import { buildPassShareText } from '../lib/shareResult'
 import { LoadingSpinner } from '../components/LoadingSpinner'
 import { QuestionReviewCard } from '../components/QuestionReviewCard'
 import { UnlockCTA } from '../components/landing/UnlockCTA'
-import { selectExamQuestions, calculateScaledScore, isPassed, getDomainScore, formatTime, formatTotalTime, isAnswerCorrect, correctAnswerFor, getExamDomainTargets, computeExamTiming } from '../lib/scoring'
+import { selectExamQuestions, calculateScaledScore, isPassed, getDomainScore, formatTime, formatTotalTime, isAnswerCorrect, correctAnswerFor, getExamDomainTargets, computeExamTiming, questionPoints, type QuestionPoints } from '../lib/scoring'
 import { getSupabase } from '../lib/supabase'
 import { logError } from '../lib/logger'
 import { updateDomainProgress } from '../lib/supabaseUtils'
 import { goToLogin } from '../lib/navigation'
 import type { Question, OptionKey } from '../types'
 import { loadAllQuestions } from '../data/questions'
-import { shuffleAndMapQuestions, toggleMultiAnswer, getQuestionType, encodeAnswerForDb, type OptionKeyMap } from '../lib/utils'
+import { shuffleAndMapQuestions, toggleMultiAnswer, getQuestionType, encodeAnswerForDb, answerProgress, isAnswerComplete, multiAnswerLimit, visibleOptionEntries, type OptionKeyMap } from '../lib/utils'
 import { trackEvent } from '../lib/analytics'
 import { KOFI_URL } from '../lib/constants'
 import { MAX_MULTI_ANSWER, TIMER_PULSE_THRESHOLD } from '../lib/constants'
 import { registerExamLeaveHandler, confirmExamLeave, isIntentionalLeave, SIGN_OUT_SENTINEL, markIntentionalLeave } from '../lib/examGuard'
 import { useSignOut } from '../hooks/useSignOut'
 import { storePendingAttempt, consumePendingAttemptSavedNotice, markPendingAttemptSaveIntent, PENDING_ATTEMPT_SAVED_EVENT, peekPendingAttempt, hasPendingAttemptSaveIntent, type PendingAttempt } from '../lib/pendingAttempt'
-import { getProviderLabel } from '../data/certifications'
+import { getDomainWeightLabel, getProviderLabel, partTitle, providerOf, savesAttempts, type Certification } from '../data/certifications'
 import { findNextDomainAction } from '../lib/domainStats'
 
 type ExamScreen = 'start' | 'exam' | 'results' | 'review'
@@ -88,12 +90,15 @@ function ExamQuestionGrid({
   currentIndex,
   onSelect,
   variant = 'sidebar',
+  partAware = false,
 }: {
   questions: Question[]
   answers: Map<number, QuestionState>
   currentIndex: number
   onSelect: (idx: number) => void
   variant?: 'sidebar' | 'modal'
+  /** Certs with the incomplete-answer warning (AZ-900): mark questions answered only in part. */
+  partAware?: boolean
 }) {
   // 'modal' fills the narrow mobile sheet with a 5-col grid; 'sidebar' is the
   // slim in-exam navigator.
@@ -101,14 +106,15 @@ function ExamQuestionGrid({
   const cellSize = variant === 'modal' ? 'w-full aspect-square' : 'w-10 h-10'
   return (
     <div className={containerClass}>
-      {questions.map((_, idx) => {
+      {questions.map((q, idx) => {
         const state = answers.get(idx)
         const isAnswered = isQuestionAnswered(state)
+        const isPart = partAware && isAnswered && !isAnswerComplete(q, state?.userAnswer)
         const isFlagged = state?.flagged || false
         const isCurrent = idx === currentIndex
         const stateLabel = [
           isCurrent ? 'current' : null,
-          isAnswered ? 'answered' : 'not answered',
+          isPart ? 'answered in part' : isAnswered ? 'answered' : 'not answered',
           isFlagged ? 'flagged for review' : null,
         ].filter(Boolean).join(', ')
         const ariaLabel = `Question ${idx + 1}, ${stateLabel}`
@@ -119,7 +125,9 @@ function ExamQuestionGrid({
             aria-label={ariaLabel}
             aria-current={isCurrent ? 'true' : undefined}
             className={`relative ${cellSize} rounded text-sm font-medium transition-colors focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand ${
-              isAnswered
+              isPart
+                ? 'bg-warning/15 text-text-primary border border-warning/40 hover:bg-bg-card-hover'
+                : isAnswered
                 ? 'bg-brand/30 text-text-primary hover:bg-brand/50'
                 : 'bg-bg-dark text-text-muted hover:bg-bg-card-hover'
             }${isCurrent ? ' ring-2 ring-inset ring-brand' : ''}`}
@@ -135,6 +143,14 @@ function ExamQuestionGrid({
   )
 }
 
+function benchmarkNote(cert: Certification): string {
+  const scale = cert.vendorScale
+    ? `${providerOf(cert).vendorName} reports ${cert.shortName} on a scale of ${cert.vendorScale} and ${cert.passingScore} passes, but that scale is not ${cert.passingScore / 10} percent correct. `
+    : ''
+  const points = cert.partialCredit ? ' Each statement, pair or pick you get right earns a point.' : ''
+  return `${scale}Here your points map in a straight line to 100 to 1,000, and ${cert.passingScore} is a practice benchmark, not a prediction of your exam result.${points}`
+}
+
 export function MockExam() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -142,12 +158,18 @@ export function MockExam() {
   const { user, loading: authLoading } = useAuth()
   const signOut = useSignOut()
   const cert = useCert()
+  const { partName } = providerOf(cert)
+  const part = partTitle(cert)
   const [screen, setScreen] = useState<ExamScreen>('start')
   const [questions, setQuestions] = useState<Question[]>([])
   const [currentIndex, setCurrentIndex] = useState(0)
   const [answers, setAnswers] = useState<Map<number, QuestionState>>(new Map())
   const [showEndModal, setShowEndModal] = useState(false)
   const [showQuestionNav, setShowQuestionNav] = useState(false)
+  // Incomplete-answer warning (certs with `incompleteWarning`): set to
+  // the action the user tried (Next, or Submit on the last question) while the
+  // "Incomplete question" modal asks to stay or go on.
+  const [incompletePrompt, setIncompletePrompt] = useState<'next' | 'submit' | null>(null)
   // Pending in-app leave target. When set, the custom "Leave the exam?" modal
   // is shown (replacing the un-stylable native dialog for intercepted nav).
   const [pendingLeaveUrl, setPendingLeaveUrl] = useState<string | null>(null)
@@ -164,6 +186,8 @@ export function MockExam() {
     timeTaken: number
     /** Per-domain scores keyed by stringified domain ID (matches the JSONB shape). */
     domainScores: Record<string, number>
+    /** Partial-credit certs only (AZ-900): points earned and possible over the exam. */
+    points?: QuestionPoints
     questionResults: Array<{
       questionId: string
       domainId: number
@@ -171,6 +195,8 @@ export function MockExam() {
       correctAnswer: string | string[]
       isCorrect: boolean
       wasFlagged: boolean
+      /** Points this question earned; absent on a rehydrated guest snapshot. */
+      points?: QuestionPoints
     }>
   } | null>(null)
   const [loading, setLoading] = useState(false)
@@ -186,7 +212,7 @@ export function MockExam() {
   const [tooShortNotSaved, setTooShortNotSaved] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [startTime, setStartTime] = useState<number>(0)
-  const [reviewFilter, setReviewFilter] = useState<'all' | 'incorrect' | 'flagged'>('all')
+  const [reviewFilter, setReviewFilter] = useState<'all' | 'incorrect' | 'partly' | 'flagged'>('all')
   const [reviewDomainFilter, setReviewDomainFilter] = useState<number | null>(null)
   const [reviewQuestionIndex, setReviewQuestionIndex] = useState(0)
   const [optionKeyMaps, setOptionKeyMaps] = useState<Map<string, OptionKeyMap>>(new Map())
@@ -200,7 +226,7 @@ export function MockExam() {
   // canonical note below), so none is canonical-eligible.
   const examMinutes = Math.round(cert.examTimeSeconds / 60)
   const pageTitle = screen === 'exam'
-    ? `Question ${currentIndex + 1} of ${cert.examQuestionCount} · CloudCertPrep`
+    ? `Question ${currentIndex + 1} of ${questions.length || cert.examQuestionCount} · CloudCertPrep`
     : screen === 'results' ? 'Exam results · CloudCertPrep'
     : screen === 'review' ? 'Review exam · CloudCertPrep'
     : `${cert.shortName} Practice Exam · ${cert.examQuestionCount} Questions, ${examMinutes} Min, Free · CloudCertPrep`
@@ -213,7 +239,11 @@ export function MockExam() {
   // Google renders the island JS. (M0d)
   useSEO({
     title: pageTitle,
-    description: `Free ${cert.examQuestionCount}-question ${cert.shortName} practice exam, ${examMinutes}-minute timer, scaled scoring (${cert.passingScore}/1000 to pass), exact ${cert.shortName} exam format. Open-source MIT-licensed alternative to paid AWS practice platforms. No signup needed.`,
+    // A benchmark-only cert (AZ-900) never claims a pass mark or the
+    // exact exam format; the AWS text is unchanged.
+    description: cert.scoreIsBenchmark
+      ? `Free ${cert.shortName} practice exam, ${examMinutes}-minute timer, points shown on a 100 to 1000 scale with ${cert.passingScore} as a practice benchmark, not a pass prediction. No signup needed.`
+      : `Free ${cert.examQuestionCount}-question ${cert.shortName} practice exam, ${examMinutes}-minute timer, scaled scoring (${cert.passingScore}/1000 to pass), exact ${cert.shortName} exam format. Open-source MIT-licensed alternative to paid ${getProviderLabel(cert.provider)} practice platforms. No signup needed.`,
     canonical: null,
   })
 
@@ -406,6 +436,7 @@ export function MockExam() {
       // grading" instantly grades the fresh exam 0/total). (item 1)
       setShowEndModal(false)
       setShowQuestionNav(false)
+      setIncompletePrompt(null)
       setPendingLeaveUrl(null)
       setPendingExternalUrl(null)
       setSubmitError(null)
@@ -444,7 +475,7 @@ export function MockExam() {
 
     if (current.isMultiAnswer) {
       const currentAnswers = Array.isArray(currentState.userAnswer) ? currentState.userAnswer : []
-      const newAnswers = toggleMultiAnswer(currentAnswers, answer, MAX_MULTI_ANSWER)
+      const newAnswers = toggleMultiAnswer(currentAnswers, answer, multiAnswerLimit(current))
       setAnswers(prev => new Map(prev).set(currentIndex, { ...currentState, userAnswer: newAnswers }))
       if (wasUnanswered && newAnswers.length > 0) {
         trackEvent('question_answered', { surface: 'exam', domain_id: current.domainId })
@@ -470,6 +501,37 @@ export function MockExam() {
     if (wasUnanswered && value.length > 0) {
       trackEvent('question_answered', { surface: 'exam', domain_id: current.domainId })
     }
+  }
+
+  // Dropdown sentence: picking a value answers like a single click; the empty
+  // "Select..." entry clears the answer.
+  function handleDropdown(key: string) {
+    if (key) {
+      handleAnswer(key)
+      return
+    }
+    const currentState = answers.get(currentIndex) || { userAnswer: null, flagged: false }
+    setAnswers(prev => new Map(prev).set(currentIndex, { ...currentState, userAnswer: null }))
+  }
+
+  /** True when the cert warns on incomplete answers and the current one is incomplete. */
+  function currentNeedsWarning(): boolean {
+    if (!cert.incompleteWarning) return false
+    const current = questions[currentIndex]
+    return !!current && !isAnswerComplete(current, answers.get(currentIndex)?.userAnswer)
+  }
+
+  function handleNext() {
+    if (currentNeedsWarning()) { setIncompletePrompt('next'); return }
+    nextQuestion()
+  }
+
+  // Submit exam (toolbar, or the last question's button): leaving an incomplete
+  // question this way warns too. Without `incompleteWarning` (AWS) it opens the
+  // summary straight away, as before.
+  function requestSubmit() {
+    if (currentNeedsWarning()) { setIncompletePrompt('submit'); return }
+    setShowEndModal(true)
   }
 
   function toggleFlag() {
@@ -508,6 +570,12 @@ export function MockExam() {
     // saved time and a backward jump can't discard a completed attempt. (item 3)
     const { timeTaken, isTooShort } = computeExamTiming(startTime, Date.now(), cert.examTimeSeconds)
     const isGuest = !user
+    // A cert that does not save attempts (`savesAttempts`: a `local` cert, or
+    // a live one with `saveAttempts: false`, AZ-900 at launch) never
+    // writes to the database: no attempt rows and no guest snapshot for useAuth
+    // to flush at sign-in. Its points-based score and the History page do not
+    // fit together yet, and a real-account test comes before saving is on.
+    const localOnly = !savesAttempts(cert)
 
     const results = questions.map((q, idx) => {
       const state = answers.get(idx)
@@ -529,23 +597,47 @@ export function MockExam() {
         originalCorrectAnswer: encodeAnswerForDb(correctAnswer, keyMap, type),
         isCorrect: correct,
         wasFlagged: state?.flagged || false,
+        points: questionPoints(q, state?.userAnswer ?? null, cert),
       }
     })
 
     const correctCount = results.filter(r => r.isCorrect).length
-    const scaledScore = calculateScaledScore(correctCount, questions.length)
-    const passed = isPassed(scaledScore, cert.passingScore)
-    const percentScore = (correctCount / questions.length) * 100
-
-    // Build per-domain scores keyed by string domain ID. Works for any number of domains.
+    let scaledScore: number
+    let percentScore: number
     const domainScores: Record<string, number> = {}
-    for (const domain of cert.domains) {
-      domainScores[String(domain.id)] = getDomainScore(results, domain.id)
+    let points: QuestionPoints | undefined
+    if (cert.partialCredit) {
+      // Per-part scoring (AZ-900, a simulation choice): the
+      // score and the domain percentages count points. correctCount and each
+      // row's is_correct stay "question fully right", so the DB rows, mastery
+      // and spaced repetition keep their meaning.
+      const sum = (list: { points: QuestionPoints }[]) => list.reduce(
+        (acc, r) => ({ earned: acc.earned + r.points.earned, possible: acc.possible + r.points.possible }),
+        { earned: 0, possible: 0 },
+      )
+      points = sum(results)
+      scaledScore = calculateScaledScore(points.earned, points.possible)
+      percentScore = points.possible ? (points.earned / points.possible) * 100 : 0
+      for (const domain of cert.domains) {
+        const d = sum(results.filter(r => r.domainId === domain.id))
+        domainScores[String(domain.id)] = d.possible ? Math.round((d.earned / d.possible) * 100) : 0
+      }
+    } else {
+      scaledScore = calculateScaledScore(correctCount, questions.length)
+      percentScore = (correctCount / questions.length) * 100
+
+      // Build per-domain scores keyed by string domain ID. Works for any number of domains.
+      for (const domain of cert.domains) {
+        domainScores[String(domain.id)] = getDomainScore(results, domain.id)
+      }
     }
+    const passed = isPassed(scaledScore, cert.passingScore)
 
     try {
       // Only save to database if user is logged in AND exam took at least 60 seconds
-      if (!isGuest && user && !isTooShort) {
+      if (localOnly) {
+        // Nothing is saved; the results screen says so.
+      } else if (!isGuest && user && !isTooShort) {
         const userId = user.id
         const supabase = await getSupabase()
         const { data: attemptData, error: attemptError } = await supabase
@@ -647,6 +739,7 @@ export function MockExam() {
       totalQuestions: questions.length,
       timeTaken,
       domainScores,
+      points,
       questionResults: results,
     })
 
@@ -671,7 +764,7 @@ export function MockExam() {
   // built for and the bare results screen + stale "Sign in to save" CTA
   // flashed until the redirect (#125 fixed the email path only). Mirrors the
   // arm effect's own screen exclusions: never over an active exam or review.
-  if (savingToHistory && (screen === 'start' || screen === 'results')) {
+  if (savesAttempts(cert) && savingToHistory && (screen === 'start' || screen === 'results')) {
     return (
       <div className="flex-1 flex items-center justify-center p-8">
         <LoadingSpinner text="Saving your attempt..." />
@@ -688,7 +781,7 @@ export function MockExam() {
             <p className="text-sm md:text-base text-text-muted mb-6 md:mb-8">{cert.examQuestionCount} questions, {Math.round(cert.examTimeSeconds / 60)} minutes. No answer feedback during exam.</p>
 
             <div className="bg-bg-dark rounded-xl p-4 md:p-6 mb-6 md:mb-8">
-              <h2 className="text-lg md:text-xl font-semibold text-text-primary mb-3 md:mb-4">Domain breakdown</h2>
+              <h2 className="text-lg md:text-xl font-semibold text-text-primary mb-3 md:mb-4">{`${part} breakdown`}</h2>
               {(() => {
                 const targets = getExamDomainTargets(cert)
                 return (
@@ -706,7 +799,7 @@ export function MockExam() {
                           <li key={d.id} className="flex items-baseline justify-between gap-3">
                             <span className="min-w-0 text-text-muted">{d.name}</span>
                             <span className="shrink-0 font-mono tabular-nums whitespace-nowrap font-medium text-text-primary">
-                              {targets[d.id]}<span className="ml-1.5 font-normal text-text-muted">· {Math.round(d.examProportion * 100)}%</span>
+                              {targets[d.id]}<span className="ml-1.5 font-normal text-text-muted">{`· ${getDomainWeightLabel(d)}`}</span>
                             </span>
                           </li>
                         ))}
@@ -721,7 +814,7 @@ export function MockExam() {
                         <Fragment key={d.id}>
                           <span className="py-1 text-text-muted">{d.name}</span>
                           <span className="py-1 justify-self-end font-mono tabular-nums font-medium text-text-primary">{targets[d.id]}</span>
-                          <span className="py-1 justify-self-end font-mono tabular-nums text-text-muted">{Math.round(d.examProportion * 100)}%</span>
+                          <span className="py-1 justify-self-end font-mono tabular-nums text-text-muted">{getDomainWeightLabel(d)}</span>
                         </Fragment>
                       ))}
                     </div>
@@ -783,13 +876,13 @@ export function MockExam() {
               `?code=` exchange window, when `user` is still null (hardening
               F5; CertDashboardIsland/_DomainPractice already do this). A real
               guest resolves loading=false synchronously, so no pop for them. */}
-          {!user && !authLoading && (
+          {!user && !authLoading && savesAttempts(cert) && (
             <div className="mt-4 md:mt-6">
               <UnlockCTA
                 onSignIn={() => goToLogin(navigate, location)}
                 location="mock_exam_start"
                 title="Save your score and progress"
-                body="Guest mode is fully functional, but your score, time, and per-domain breakdown will not be saved to your history."
+                body={`Guest mode is fully functional, but your score, time, and per-${partName} breakdown will not be saved to your history.`}
                 ctaLabel="Sign in to save this attempt"
                 noTopMargin
               />
@@ -812,6 +905,7 @@ export function MockExam() {
             passed={results!.passed}
             scaledScore={results!.scaledScore}
             percent={results!.percentScore}
+            benchmark={cert.scoreIsBenchmark ? cert.passingScore : undefined}
           />
           {/* Share affordance lives WITH the banner (the celebration moment),
               not in the bottom action stack, which stays donate's territory.
@@ -821,7 +915,8 @@ export function MockExam() {
               pre-signup share is pure top-of-funnel, but the quiet pill styling
               keeps it secondary to UnlockCTA. Score data never rides in the
               shared URL. (Growth Build 1, phase 1) */}
-          {results!.passed && (
+          {/* No "I passed" share for a benchmark-only score (AZ-900, local). */}
+          {results!.passed && !cert.scoreIsBenchmark && (
             <div className="flex justify-end">
               <ShareResultButton
                 text={buildPassShareText({
@@ -848,37 +943,68 @@ export function MockExam() {
               This attempt was too short to be saved to your history.
             </Alert>
           )}
+          {!savesAttempts(cert) && (
+            <Alert tone="info">
+              <span>{`${cert.shortName} results are not saved to an account yet.`}</span>
+            </Alert>
+          )}
 
           <Card padding="lg" className="space-y-6">
+            {cert.scoreIsBenchmark ? (
+              <Alert tone="info" className="mb-6">
+                <p className="text-sm text-text-muted">
+                  <span className="font-semibold text-text-primary">How this score works:</span>{' '}
+                  <span>{benchmarkNote(cert)}</span>
+                </p>
+              </Alert>
+            ) : (
             <Alert tone="info" className="mb-6">
               <p className="text-sm text-text-muted">
                 <span className="font-semibold text-text-primary">{getProviderLabel(cert.provider)} Scaled Scoring:</span> Scores range from 100-1000, where 100 is the minimum (0% correct) and 1000 is the maximum (100% correct). You need {cert.passingScore}+ to pass.
               </p>
             </Alert>
+            )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div className={`grid grid-cols-1 ${results!.points ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-6 mb-6`}>
               <div>
-                <p className="text-text-muted text-sm mb-1">Pass mark</p>
+                <p className="text-text-muted text-sm mb-1">{cert.scoreIsBenchmark ? 'Practice benchmark' : 'Pass mark'}</p>
                 <p className="font-mono text-2xl font-semibold tabular-nums text-text-primary">{cert.passingScore}/1000</p>
               </div>
+              {results!.points && (
+                <div>
+                  <p className="text-text-muted text-sm mb-1">Points</p>
+                  <p className="font-mono text-2xl font-semibold tabular-nums text-text-primary">
+                    <span>{`${results!.points.earned} of ${results!.points.possible}`}</span>
+                  </p>
+                </div>
+              )}
               <div>
                 <p className="text-text-muted text-sm mb-1">Time taken</p>
                 <p className="font-mono text-2xl font-semibold tabular-nums text-text-primary">{results!.timeTaken < 60 ? '<1m' : formatTotalTime(Math.round(results!.timeTaken / 60))}</p>
               </div>
             </div>
 
-            <h2 className="text-xl font-semibold text-text-primary mb-4">Domain breakdown</h2>
+            <h2 className="text-xl font-semibold text-text-primary mb-4">{`${part} breakdown`}</h2>
             <div className="space-y-4">
               {cert.domains.map(domain => {
                 const score = results!.domainScores[String(domain.id)] ?? 0
                 const domainQuestions = results!.questionResults.filter(r => r.domainId === domain.id)
                 const correct = domainQuestions.filter(r => r.isCorrect).length
+                // Partial-credit certs show points per domain (a rehydrated
+                // snapshot has no per-question points, so it keeps "correct").
+                const domainPoints = results!.points && domainQuestions.every(r => r.points)
+                  ? domainQuestions.reduce((acc, r) => ({ earned: acc.earned + r.points!.earned, possible: acc.possible + r.points!.possible }), { earned: 0, possible: 0 })
+                  : null
                 
                 return (
                   <div key={domain.id} className="flex items-center justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <p className="text-text-primary font-medium">{domain.name}</p>
+                      {domainPoints ? (
+                        <p className="font-mono text-[12px] text-text-muted"><span>{`${domainPoints.earned}/${domainPoints.possible} points`}</span></p>
+                      ) : (
                       <p className="font-mono text-[12px] text-text-muted">{correct}/{domainQuestions.length} correct</p>
+                      )}
                     </div>
                     <span className={`font-mono text-xl font-semibold tabular-nums ${score < 60 ? 'text-danger' : score < 80 ? 'text-warning' : 'text-success'}`}>
                       {score}%
@@ -897,7 +1023,7 @@ export function MockExam() {
               user is not a guest; without the arm this flashes "Sign in to
               save" for the whole exchange window (hardening F5, part of F3's
               flash). */}
-          {!user && !authLoading && (
+          {!user && !authLoading && savesAttempts(cert) && (
             <UnlockCTA
               onSignIn={() => {
                 // Bind the stored snapshot to THIS save action: flushPendingAttempt
@@ -910,11 +1036,11 @@ export function MockExam() {
                 goToLogin(navigate, location)
               }}
               location="exam_results"
-              title={results!.passed ? 'Sign in to save this win' : 'Sign in to target your weak domains'}
+              title={results!.passed ? 'Sign in to save this win' : `Sign in to target your weak ${partName}s`}
               body={
                 results!.passed
-                  ? 'Create a free account to save this attempt, track your score over time, and keep your per-domain breakdown.'
-                  : 'Create a free account to save this attempt and get adaptive practice focused on the domains you scored lowest in.'
+                  ? `Create a free account to save this attempt, track your score over time, and keep your per-${partName} breakdown.`
+                  : `Create a free account to save this attempt and get adaptive practice focused on the ${partName}s you scored lowest in.`
               }
               ctaLabel="Sign in to save this attempt"
             />
@@ -941,7 +1067,7 @@ export function MockExam() {
                   onClick={() => trackEvent('weakest_domain_cta_clicked', { surface: 'exam_results', variant: weakest!.kind })}
                   className={buttonClass({ variant: 'brand', fullWidth: true })}
                 >
-                  Practice your weakest domain: {weakestDomain.name}
+                  {`Practice your weakest ${partName}: ${weakestDomain.name}`}
                 </a>
               ) : null
             })()}
@@ -1041,7 +1167,7 @@ export function MockExam() {
                 <span>{formatTime(timer.seconds)}</span>
               </div>
               <TimerAnnouncer seconds={timer.seconds} />
-              <Button onClick={() => setShowEndModal(true)} variant="secondary" size="sm">
+              <Button onClick={requestSubmit} variant="secondary" size="sm">
                 Submit exam
               </Button>
             </div>
@@ -1087,7 +1213,16 @@ export function MockExam() {
                   question stem forces an early break with a big trailing gap (reads
                   as "wrapped wrong"). Body-length text wants greedy wrapping. */}
               <h2 className="cc-question-stem text-base md:text-lg text-text-primary mb-4 md:mb-5">
-                <span>{currentQuestion.question}</span>
+                {currentQuestion.display === 'dropdown' ? (
+                  <DropdownStem
+                    question={currentQuestion.question}
+                    options={currentQuestion.options}
+                    value={typeof currentState?.userAnswer === 'string' ? currentState.userAnswer : null}
+                    onChange={handleDropdown}
+                  />
+                ) : (
+                  <span>{currentQuestion.question}</span>
+                )}
                 {currentType === 'multi' && (
                   <span className="text-text-primary font-semibold ml-2">(Select {Array.isArray(currentQuestion.answer) ? currentQuestion.answer.length : MAX_MULTI_ANSWER})</span>
                 )}
@@ -1115,8 +1250,18 @@ export function MockExam() {
                     value={Array.isArray(currentState?.userAnswer) ? currentState.userAnswer : null}
                     onChange={setCurrentAnswer}
                   />
+                ) : currentType === 'yesno' ? (
+                  <YesNoInput
+                    mode="input"
+                    statements={currentQuestion.statements ?? []}
+                    value={Array.isArray(currentState?.userAnswer) ? currentState.userAnswer : null}
+                    onChange={setCurrentAnswer}
+                  />
+                ) : currentQuestion.display === 'dropdown' ? (
+                  // The answer is the select inside the stem above.
+                  null
                 ) : (
-                  Object.entries(currentQuestion.options).map(([key, value]) => {
+                  visibleOptionEntries(currentQuestion.options).map(([key, value]) => {
                     const isSelected = currentQuestion.isMultiAnswer
                       ? Array.isArray(currentState?.userAnswer) && currentState.userAnswer.includes(key)
                       : currentState?.userAnswer === key
@@ -1170,6 +1315,19 @@ export function MockExam() {
                 )
               })()}
 
+              {currentType === 'yesno' && (() => {
+                const { done, needed } = answerProgress(currentQuestion, currentState?.userAnswer)
+                return (
+                  <div className="mb-3 text-xs md:text-sm text-text-muted">
+                    {done > 0 ? (
+                      <span className="text-text-primary font-medium"><span>{`${done}/${needed} answered`}</span></span>
+                    ) : (
+                      <span>{`Answer all ${needed} statements`}</span>
+                    )}
+                  </div>
+                )
+              })()}
+
               <button
                 onClick={toggleFlag}
                 aria-pressed={!!currentState?.flagged}
@@ -1195,11 +1353,11 @@ export function MockExam() {
                 Previous
               </Button>
               {currentIndex === questions.length - 1 ? (
-                <Button onClick={() => setShowEndModal(true)} variant="primary" className="flex-1">
+                <Button onClick={requestSubmit} variant="primary" className="flex-1">
                   Submit exam
                 </Button>
               ) : (
-                <Button onClick={nextQuestion} variant="secondary" className="flex-1" arrow>
+                <Button onClick={handleNext} variant="secondary" className="flex-1" arrow>
                   Next
                 </Button>
               )}
@@ -1215,11 +1373,15 @@ export function MockExam() {
                 answers={answers}
                 currentIndex={currentIndex}
                 onSelect={goToQuestion}
+                partAware={!!cert.incompleteWarning}
               />
               {/* Legend: the grid's colors were previously unexplained. */}
               <ul className="mt-4 pt-3 border-t border-border-hairline/60 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px] text-text-muted list-none p-0 m-0">
                 <li className="flex items-center gap-1.5"><span className="h-3 w-3 flex-shrink-0 rounded-sm bg-brand/30" aria-hidden="true" /> Answered</li>
                 <li className="flex items-center gap-1.5"><span className="h-3 w-3 flex-shrink-0 rounded-sm bg-bg-dark border border-border-hairline" aria-hidden="true" /> Unanswered</li>
+                {cert.incompleteWarning && (
+                  <li className="flex items-center gap-1.5"><span className="h-3 w-3 flex-shrink-0 rounded-sm bg-warning/15 border border-warning/40" aria-hidden="true" /> In part</li>
+                )}
                 <li className="flex items-center gap-1.5"><span className="h-3 w-3 flex-shrink-0 rounded-sm ring-2 ring-inset ring-brand" aria-hidden="true" /> Current</li>
                 <li className="flex items-center gap-1.5"><Flag className="h-3 w-3 flex-shrink-0 text-warning fill-warning" aria-hidden="true" /> Flagged</li>
               </ul>
@@ -1241,6 +1403,7 @@ export function MockExam() {
               currentIndex={currentIndex}
               onSelect={(idx) => { goToQuestion(idx); setShowQuestionNav(false) }}
               variant="modal"
+              partAware={!!cert.incompleteWarning}
             />
           </div>
         </Modal>
@@ -1259,6 +1422,36 @@ export function MockExam() {
                 <span className="font-semibold">{questions.length - answeredCount} unanswered</span> {questions.length - answeredCount === 1 ? 'question is' : 'questions are'} marked incorrect on submit.
               </p>
             )}
+            {cert.incompleteWarning && (() => {
+              // Answered in part only (some statements, pairs or picks missing):
+              // those earn points only for the parts answered.
+              // Each one is listed as a button that goes back to it.
+              const partIndexes = questions.flatMap((q, idx) => {
+                const value = answers.get(idx)?.userAnswer
+                return isQuestionAnswered(answers.get(idx)) && !isAnswerComplete(q, value) ? [idx] : []
+              })
+              const partCount = partIndexes.length
+              return partCount > 0 ? (
+                <div className="space-y-2">
+                  <p className="text-warning text-sm">
+                    <span>{`${partCount} ${partCount === 1 ? 'question is' : 'questions are'} answered only in part and ${partCount === 1 ? 'earns' : 'earn'} points only for the parts answered.`}</span>
+                  </p>
+                  <ul className="flex flex-wrap gap-2 list-none p-0 m-0" aria-label="Questions answered only in part">
+                    {partIndexes.map(idx => (
+                      <li key={idx}>
+                        <Button
+                          onClick={() => { setShowEndModal(false); goToQuestion(idx) }}
+                          variant="secondary"
+                          size="sm"
+                        >
+                          <span>{`Go to question ${idx + 1}`}</span>
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null
+            })()}
             {loading ? (
               <div className="py-8">
                 <LoadingSpinner text="Submitting exam..." />
@@ -1276,6 +1469,36 @@ export function MockExam() {
           </div>
         </Modal>
 
+        {/* Incomplete-answer warning (certs with incompleteWarning):
+            Microsoft's "Incomplete Question Warning" on Next with no answer or
+            not every part answered, paraphrased. Stay = Cancel, Go on = OK. */}
+        <Modal isOpen={incompletePrompt !== null} title="Incomplete question" onClose={() => setIncompletePrompt(null)}>
+          <div className="space-y-4">
+            <p className="text-text-primary">
+              <span>{incompletePrompt === 'submit'
+                ? 'You have not answered this question, or not every part of it. You can stay on it, or go on to submit the exam with it incomplete.'
+                : 'You have not answered this question, or not every part of it. You can stay on it, or go to the next question and come back later.'}</span>
+            </p>
+            <div className="flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 mt-6">
+              <Button onClick={() => setIncompletePrompt(null)} variant="secondary" className="flex-1">
+                Stay on this question
+              </Button>
+              <Button
+                onClick={() => {
+                  const action = incompletePrompt
+                  setIncompletePrompt(null)
+                  if (action === 'submit') setShowEndModal(true)
+                  else nextQuestion()
+                }}
+                variant="primary"
+                className="flex-1"
+              >
+                <span>{incompletePrompt === 'submit' ? 'Go on to submit' : 'Go to next question'}</span>
+              </Button>
+            </div>
+          </div>
+        </Modal>
+
         {/* Custom leave-confirm modal — replaces the native beforeunload dialog
             for intercepted in-app navigation. Leaving discards the in-progress
             attempt (exam state lives in this island's memory), so this is a real
@@ -1288,9 +1511,11 @@ export function MockExam() {
         >
           <div className="space-y-4">
             <p className="text-text-primary">
-              {pendingLeaveUrl === SIGN_OUT_SENTINEL
-                ? 'Your exam is still in progress. If you sign out now, your current answers and timer will be lost and this attempt will not be saved.'
-                : 'Your exam is still in progress. If you leave this page now, your current answers and timer will be lost and this attempt will not be saved.'}
+              {!savesAttempts(cert)
+                ? 'If you leave now, you will lose your answers and the timer will stop.'
+                : pendingLeaveUrl === SIGN_OUT_SENTINEL
+                  ? 'Your exam is still in progress. If you sign out now, your current answers and timer will be lost and this attempt will not be saved.'
+                  : 'Your exam is still in progress. If you leave this page now, your current answers and timer will be lost and this attempt will not be saved.'}
             </p>
             <div className="flex gap-4 mt-6">
               <Button onClick={() => setPendingLeaveUrl(null)} variant="secondary" className="flex-1">
@@ -1353,15 +1578,21 @@ export function MockExam() {
 
   // Review screen
   if (screen === 'review' && results) {
+    // Per-part scoring certs (AZ-900): a question with some points but not all
+    // is "partly right", in its own colour and filter, matching its card.
+    const isPartlyRight = (r: { isCorrect: boolean; points?: QuestionPoints }) =>
+      !!cert.partialCredit && !r.isCorrect && !!r.points && r.points.earned > 0
     const filteredQuestions = results.questionResults.filter(result => {
       // Apply filters
-      if (reviewFilter === 'incorrect' && result.isCorrect) return false
+      if (reviewFilter === 'incorrect' && (result.isCorrect || isPartlyRight(result))) return false
+      if (reviewFilter === 'partly' && !isPartlyRight(result)) return false
       if (reviewFilter === 'flagged' && !result.wasFlagged) return false
       if (reviewDomainFilter !== null && result.domainId !== reviewDomainFilter) return false
       return true
     })
 
-    const incorrectCount = results.questionResults.filter(r => !r.isCorrect).length
+    const incorrectCount = results.questionResults.filter(r => !r.isCorrect && !isPartlyRight(r)).length
+    const partlyCount = results.questionResults.filter(isPartlyRight).length
     const flaggedReviewCount = results.questionResults.filter(r => r.wasFlagged).length
 
     if (filteredQuestions.length === 0) {
@@ -1428,6 +1659,23 @@ export function MockExam() {
                     >
                       Incorrect ({incorrectCount})
                     </button>
+                    {cert.partialCredit && (
+                      <button
+                        onClick={() => {
+                          if (partlyCount > 0) {
+                            setReviewFilter('partly')
+                            setReviewQuestionIndex(0)
+                          }
+                        }}
+                        disabled={partlyCount === 0}
+                        aria-pressed={reviewFilter === 'partly'}
+                        className={`${filterChipClass({ active: reviewFilter === 'partly', surface: 'dark' })} ${
+                          partlyCount === 0 ? 'opacity-50 cursor-not-allowed' : ''
+                        }`}
+                      >
+                        <span>{`Partly right (${partlyCount})`}</span>
+                      </button>
+                    )}
                     <button
                       onClick={() => {
                         if (flaggedReviewCount > 0) {
@@ -1448,7 +1696,7 @@ export function MockExam() {
 
                 {/* Domain Filter Buttons */}
                 <div>
-                  <span className="text-text-muted text-xs md:text-sm font-medium mb-2 block">Domain:</span>
+                  <span className="text-text-muted text-xs md:text-sm font-medium mb-2 block">{`${part}:`}</span>
                   <div className="flex flex-wrap gap-2">
                     <button
                       onClick={() => {
@@ -1458,7 +1706,7 @@ export function MockExam() {
                       aria-pressed={reviewDomainFilter === null}
                       className={filterChipClass({ active: reviewDomainFilter === null, surface: 'dark' })}
                     >
-                      All Domains
+                      {`All ${part}s`}
                     </button>
                     {cert.domains.map(domain => (
                       <button
@@ -1486,7 +1734,8 @@ export function MockExam() {
                       const answered = Array.isArray(result.userAnswer)
                         ? result.userAnswer.length > 0
                         : result.userAnswer !== '' && result.userAnswer != null
-                      const stateLabel = !answered ? 'not answered' : result.isCorrect ? 'correct' : 'incorrect'
+                      const partly = isPartlyRight(result)
+                      const stateLabel = !answered ? 'not answered' : result.isCorrect ? 'correct' : partly ? 'partly right' : 'incorrect'
                       const flagLabel = result.wasFlagged ? ', flagged' : ''
                       const ariaLabel = `Question ${idx + 1}: ${stateLabel}${flagLabel}`
 
@@ -1504,6 +1753,7 @@ export function MockExam() {
                           aria-current={isCurrentQuestion ? 'true' : undefined}
                           className={reviewCellClass({
                             correct: result.isCorrect,
+                            partial: partly,
                             answered,
                             current: isCurrentQuestion,
                             flagged: result.wasFlagged,
@@ -1519,6 +1769,11 @@ export function MockExam() {
                     <span className="flex items-center gap-1.5">
                       <span className="w-3 h-3 rounded bg-success/15 border border-success/30"></span> Correct
                     </span>
+                    {cert.partialCredit && (
+                      <span className="flex items-center gap-1.5">
+                        <span className="w-3 h-3 rounded bg-warning/15 border border-warning/40"></span> Partly right
+                      </span>
+                    )}
                     <span className="flex items-center gap-1.5">
                       <span className="w-3 h-3 rounded bg-danger/10 border border-danger/25"></span> Incorrect
                     </span>

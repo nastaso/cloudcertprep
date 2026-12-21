@@ -1,4 +1,5 @@
 import type { Question, OptionKey, QuestionType } from '../types'
+import { MAX_MULTI_ANSWER } from './constants'
 
 /**
  * Resolve a question's response format. `type` is optional in the bank JSON;
@@ -24,6 +25,17 @@ export function matchesToTokens(matches: Record<string, string>): string[] {
 }
 
 /**
+ * Encode a yesno question's `correctYesNo` into the same sorted token shape as
+ * matching: `'<row>:<Y|N>'` with 1-based rows, e.g. `[true, false, true]` ->
+ * `['1:Y', '2:N', '3:Y']`. A user's answer uses the same tokens (unanswered rows
+ * left out), so it is graded by set equality and stored in the existing text
+ * columns as `1:Y,2:N,3:Y` with no DB change. Statements are never shuffled.
+ */
+export function yesNoToTokens(correctYesNo: boolean[]): string[] {
+  return correctYesNo.map((yes, i) => `${i + 1}:${yes ? 'Y' : 'N'}`)
+}
+
+/**
  * Convert matching tokens (`['A:3', ...]`) from display keys back to original
  * option keys for DB storage, remapping ONLY the left option key of each token
  * (the right target key is never shuffled). Mirrors `toOriginalAnswer` but for
@@ -43,8 +55,9 @@ export function toOriginalMatchTokens(tokens: string[], keyMap: OptionKeyMap): s
  * Encode an in-memory answer value to the single text string persisted in the
  * `user_answer` / `correct_answer` columns, converting display keys back to
  * original bank keys via `keyMap`. Type-aware: matching uses the `K:T` token
- * remap; ordering/single/multi remap plain keys. The inverse decode lives in
- * `QuestionReviewCard` (which `.split(',')` then renders per type).
+ * remap; yesno row tokens pass through, sorted; ordering/single/multi remap
+ * plain keys. The inverse decode lives in `QuestionReviewCard` (which
+ * `.split(',')` then renders per type).
  */
 export function encodeAnswerForDb(
   value: string | string[] | null,
@@ -53,6 +66,10 @@ export function encodeAnswerForDb(
 ): string {
   if (type === 'matching') {
     return toOriginalMatchTokens(Array.isArray(value) ? value : [], keyMap).join(',')
+  }
+  if (type === 'yesno') {
+    // Row tokens carry no option key, so nothing to remap; sort for a stable string.
+    return (Array.isArray(value) ? [...value].sort() : []).join(',')
   }
   const original = toOriginalAnswer(value ?? '', keyMap)
   return Array.isArray(original) ? original.join(',') : original
@@ -215,10 +232,73 @@ export function toggleMultiAnswer(
   return [...current, answer]
 }
 
-/** What a screen reader says after an answer: "Incorrect. Correct answer: C, Amazon S3." */
-export function answerAnnouncement(question: Question, isCorrect: boolean): string {
-  if (isCorrect) return 'Correct.'
+/**
+ * What a screen reader says after an answer: "Incorrect. Correct answer: C, Amazon S3."
+ * `points` is given only on certs with per-part scoring (AZ-900): the line then
+ * says the points, and "Partly right" when some parts earned a point, as the
+ * screen does. Without `points` (every AWS cert) the text is as before.
+ */
+export function answerAnnouncement(
+  question: Question,
+  isCorrect: boolean,
+  points?: { earned: number; possible: number } | null,
+): string {
+  const pointsText = points ? ` ${points.earned} of ${points.possible} ${points.possible === 1 ? 'point' : 'points'}.` : ''
+  if (isCorrect) return `Correct.${pointsText}`
+  const verdict = points && points.earned > 0 ? 'Partly right.' : 'Incorrect.'
   const keys = [question.answer].flat().filter(Boolean) as OptionKey[]
-  if (keys.length === 0) return 'Incorrect.' // ordering and matching show the solution in place
-  return `Incorrect. Correct answer: ${keys.map((k) => `${k}, ${question.options[k]}`).join('; ')}.`
+  if (keys.length === 0) return `${verdict}${pointsText}` // ordering, matching and yesno show the solution in place
+  // A dropdown shows option text only (its letters are never on screen).
+  if (question.display === 'dropdown') return `${verdict}${pointsText} Correct answer: ${keys.map((k) => question.options[k]).join('; ')}.`
+  return `${verdict}${pointsText} Correct answer: ${keys.map((k) => `${k}, ${question.options[k]}`).join('; ')}.`
+}
+
+/**
+ * How many options a choose-n question lets the user pick: n, the size of its
+ * key. Every AWS multi is a choose two, so for them this is the old fixed cap
+ * of MAX_MULTI_ANSWER (2); a choose three (allowed for AZ-900) can now be
+ * completed. Non-array answers fall back to MAX_MULTI_ANSWER.
+ */
+export function multiAnswerLimit(q: Pick<Question, 'answer'>): number {
+  return Array.isArray(q.answer) && q.answer.length > 0 ? q.answer.length : MAX_MULTI_ANSWER
+}
+
+/** The option keys a single or multi question shows: an empty value is never a button. */
+export function visibleOptionEntries(options: Question['options']): [string, string][] {
+  return Object.entries(options).filter(([, text]) => typeof text === 'string' && text !== '')
+}
+
+/**
+ * How many parts of a question an answer fills, for the incomplete-answer
+ * warning (certs with `incompleteWarning`): `needed` is what a full
+ * answer takes, `done` what this answer has. Single, dropdown and ordering need
+ * 1 (ordering counts once reordered); choose n needs n picks; yesno one answer
+ * per statement; matching one target per option row.
+ */
+export function answerProgress(
+  q: Question,
+  value: string | string[] | null | undefined,
+): { done: number; needed: number } {
+  const list = Array.isArray(value) ? value : value ? [value] : []
+  switch (getQuestionType(q)) {
+    case 'multi':
+      return { done: new Set(list).size, needed: Array.isArray(q.answer) ? q.answer.length : 1 }
+    case 'yesno': {
+      const rows = new Set(list.map(t => t.split(':')[0]).filter(Boolean))
+      return { done: rows.size, needed: q.statements?.length ?? 0 }
+    }
+    case 'matching': {
+      const rows = new Set(list.map(t => t.split(':')[0]).filter(Boolean))
+      const needed = (Object.keys(q.options) as OptionKey[]).filter(k => q.options[k]).length
+      return { done: rows.size, needed }
+    }
+    default:
+      return { done: list.length > 0 ? 1 : 0, needed: 1 }
+  }
+}
+
+/** True when every part of the question has an answer (see `answerProgress`). */
+export function isAnswerComplete(q: Question, value: string | string[] | null | undefined): boolean {
+  const { done, needed } = answerProgress(q, value)
+  return done >= needed
 }

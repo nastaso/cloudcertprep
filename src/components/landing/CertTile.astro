@@ -13,7 +13,8 @@
  * graph; the home page must keep its hub links to /aws/<cert>).
  */
 import type { Certification } from '../../data/certifications'
-import { getCertTotalQuestions } from '../../data/certifications'
+import { hasPublishedLength, providerOf } from '../../data/certifications'
+import { getCountLabel } from '../../lib/exam-page'
 import { LEVEL_ACCENT_RGB } from '../../lib/levelAccent'
 
 interface Props {
@@ -23,8 +24,10 @@ interface Props {
 const { cert } = Astro.props
 const isComingSoon = cert.status === 'coming-soon'
 const href = `/${cert.provider}/${cert.code}`
-const questions = getCertTotalQuestions(cert.code)
-const domains = cert.domains.length
+const parts = `${cert.domains.length} ${providerOf(cert).partName}s`
+const countLabel = getCountLabel(cert)
+// "Full" is a claim about the real exam, so it needs a published format.
+const mockLabel = hasPublishedLength(cert) ? 'with full mock exams' : 'with a timed mock exam'
 
 ---
 
@@ -32,7 +35,7 @@ const domains = cert.domains.length
   href={href}
   class:list={['feature-card group relative', !isComingSoon && 'halo']}
   style={`--halo-color: ${LEVEL_ACCENT_RGB[cert.level]}`}
-  aria-label={`${cert.name}: ${isComingSoon ? 'coming soon' : `${questions.toLocaleString('en-US')}+ practice questions`}`}
+  aria-label={`${cert.name}: ${isComingSoon ? 'coming soon' : `${countLabel} practice questions`}`}
 >
   {/* Coming-soon badge as a corner overlay (not in the body flow) so the title
       row shares a baseline with the live tiles. */}
@@ -66,8 +69,8 @@ const domains = cert.domains.length
 
     <p class="text-sm md:text-base leading-relaxed text-text-muted">
       {isComingSoon
-        ? `${domains} domains. Question bank in development. Watch the repo to follow progress.`
-        : `${questions.toLocaleString('en-US')}+ practice questions across ${domains} domains, with full mock exams and per-question explanations.`}
+        ? `${parts}. Question bank in development. Watch the repo to follow progress.`
+        : `${countLabel} practice questions across ${parts}, ${mockLabel} and per-question explanations.`}
     </p>
 
     <span class="mt-auto pt-2 inline-flex items-center gap-1 text-sm font-medium text-text-primary">

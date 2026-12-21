@@ -1,7 +1,10 @@
 import { test, expect, type Page } from '@playwright/test'
+import { getSortedCerts } from '../src/data/certifications'
 
 const AXE = 'node_modules/axe-core/axe.min.js'
 const SHOTS = '.kiro/ux/audit-2026-06-24/qa-shots'
+// One row per live cert: 2 while AZ-900 is off, 3 once the switch is on.
+const LIVE_CERTS = getSortedCerts().filter(c => c.status === 'active').length
 const FIRST_LINK = '#site-header a[href="/aws/clf-c02/practice-exam"]'
 
 // Open the desktop disclosure robustly: the trigger lives in the SSR'd header
@@ -32,8 +35,8 @@ test('desktop: opens, lists cert x mode links, Escape + outside-click close', as
   await expect(trigger).toHaveAttribute('aria-expanded', 'true')
 
   const panel = page.locator('#site-header')
-  await expect(panel.locator('a[href$="/practice-exam"]')).toHaveCount(2)
-  await expect(panel.locator('a[href$="/domain-practice"]')).toHaveCount(2)
+  await expect(panel.locator('a[href$="/practice-exam"]')).toHaveCount(LIVE_CERTS)
+  await expect(panel.locator('a[href$="/domain-practice"]')).toHaveCount(LIVE_CERTS)
   await expect(panel.locator('a[href="/aws/clf-c02/practice-exam"]')).toBeVisible()
   await expect(panel.locator('a[href="/aws/aif-c01/domain-practice"]')).toBeVisible()
   await expect(panel.getByRole('link', { name: 'Browse all certifications' })).toHaveAttribute('href', '/#certifications')
@@ -66,7 +69,7 @@ test('logged-out: menu shows the two modes and NO Dashboard link', async ({ page
   await page.goto('/')
   await openDesktopMenu(page)
   const panel = page.locator('#site-header')
-  await expect(panel.locator('a[href$="/practice-exam"]')).toHaveCount(2)
+  await expect(panel.locator('a[href$="/practice-exam"]')).toHaveCount(LIVE_CERTS)
   await expect(panel.getByRole('link', { name: 'Dashboard' })).toHaveCount(0)
 })
 

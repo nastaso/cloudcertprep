@@ -27,6 +27,8 @@
  *
  * Satisfies: R17.5, R23.3.
  */
+import { toMonthYear } from '../lib/bankFreshness'
+
 interface Props {
   /**
    * Optional exam-guide version label, e.g. 'AIF-C01 (1.1, April 2026)' or a
@@ -34,6 +36,8 @@ interface Props {
    * the stamp renders the "✓ Aligned to the <code> exam guide …" line.
    */
   examGuideVersion?: string
+  /** The vendor's word for its guide (`guideNoun` in providers.json). */
+  guideNoun?: string
   /**
    * Optional official AWS exam-guide URL. When provided, "exam guide" renders
    * as an outbound link to it.
@@ -48,21 +52,8 @@ interface Props {
   lastmod?: string
 }
 
-const { examGuideVersion, examGuideUrl, lastmod } = Astro.props
+const { examGuideVersion, examGuideUrl, lastmod, guideNoun = 'exam guide' } = Astro.props
 
-// Derive "Month Year" from the ledger date when supplied, else the build
-// timestamp. Parse the ISO date into local Y/M parts (day pinned to 1) so a
-// non-UTC build timezone can never shift the month at a month boundary.
-function toMonthYear(iso?: string): string {
-  if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
-    const [year, month] = iso.split('-').map(Number)
-    return new Date(year, month - 1, 1).toLocaleDateString('en-US', {
-      month: 'long',
-      year: 'numeric',
-    })
-  }
-  return new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-}
 const monthYear = toMonthYear(lastmod)
 
 // Parse the 'CODE (version)' label into its two parts. Group 1 is everything
@@ -82,11 +73,11 @@ const version = match ? match[2] : undefined
           target="_blank"
           rel="noopener"
           class="underline hover:text-text-primary rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-bg-dark"
-        >exam guide</a>
+        >{guideNoun}</a>
       ) : (
-        'exam guide'
+        guideNoun
       )}
-      {version ? ` (version ${version})` : ''}
+      {version ? ` (${/^\d/.test(version) ? 'version ' : ''}${version})` : ''}
       {`. Last verified ${monthYear}.`}
     </>
   ) : (

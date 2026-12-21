@@ -1,0 +1,82 @@
+[
+  {
+    "id": "nb-q001",
+    "question": "A shop rents a virtual machine on Nimbus. Who replaces a failed physical disk in the host?",
+    "options": {
+      "A": "The shop owner",
+      "B": "Nimbus",
+      "C": "The application developer",
+      "D": "The shop's internet provider"
+    },
+    "answer": "B",
+    "isMultiAnswer": false,
+    "explanation": "Nimbus owns and maintains the physical host. Its technicians replace failed disks.\nThe shop owner controls the rented machine and the application developer maintains the code. The shop's internet provider supplies connectivity.",
+    "learnUrl": "https://docs.nimbus.example/hosts",
+    "taskStatement": "1.1",
+    "services": []
+  },
+  {
+    "id": "nb-q002",
+    "question": "Which action gives a temporary auditor only the permissions needed to read a Nimbus bill?",
+    "options": {
+      "A": "Share the owner's password",
+      "B": "Grant full administrator access",
+      "C": "Grant temporary billing read access",
+      "D": "Allow changes to payment methods"
+    },
+    "answer": "C",
+    "isMultiAnswer": false,
+    "explanation": "Temporary billing read access lets the auditor inspect charges and expires when the audit ends.\nSharing the owner's password or granting full administrator access exposes unrelated resources. Changing payment methods goes beyond reading a bill.",
+    "learnUrl": "https://docs.nimbus.example/roles",
+    "taskStatement": "1.1",
+    "services": []
+  },
+  {
+    "id": "nb-q003",
+    "question": "A Nimbus service charges by the running minute. What determines the compute charge at a fixed rate?",
+    "options": {
+      "A": "Total running minutes",
+      "B": "Number of team members",
+      "C": "Number of saved reports",
+      "D": "Age of the account"
+    },
+    "answer": "A",
+    "isMultiAnswer": false,
+    "explanation": "Total running minutes multiplied by the fixed rate gives the compute charge. Stopping the service ends that period of usage.\nTeam membership and saved reports do not measure runtime. The age of the account includes idle periods.",
+    "learnUrl": "https://docs.nimbus.example/pricing",
+    "taskStatement": "1.1",
+    "services": []
+  },
+  {
+    "id": "nb-q004",
+    "question": "A Nimbus application adds workers during a rush and removes them as demand falls. Which capability does this illustrate?",
+    "options": {
+      "A": "Encryption",
+      "B": "Auditing",
+      "C": "Archiving",
+      "D": "Elasticity"
+    },
+    "answer": "D",
+    "isMultiAnswer": false,
+    "explanation": "Elasticity lets an application match capacity to demand in both directions. The extra workers handle the rush.\nEncryption protects data, auditing records activity and archiving retains older files. None adjusts worker capacity.",
+    "learnUrl": "https://docs.nimbus.example/elasticity",
+    "taskStatement": "1.1",
+    "services": []
+  },
+  {
+    "id": "nb-q005",
+    "question": "A company subscribes to a fully managed Nimbus mail service. Which task stays with the company?",
+    "options": {
+      "A": "Cooling the server room",
+      "B": "Removing former staff from the mail system",
+      "C": "Replacing faulty network switches",
+      "D": "Patching the mail server software"
+    },
+    "answer": "B",
+    "isMultiAnswer": false,
+    "explanation": "The company knows when employees leave and must revoke their mail access. Removing former staff prevents continued access to company messages.\nNimbus handles server room cooling and switch replacement in its facilities. It also patches the managed mail server software.",
+    "learnUrl": "https://docs.nimbus.example/mail",
+    "taskStatement": "1.1",
+    "services": []
+  }
+]

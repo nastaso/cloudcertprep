@@ -376,7 +376,7 @@ export function Login() {
                     <FileText className="w-5 h-5 text-brand" aria-hidden="true" />
                   </div>
                   <div>
-                    <h2 className="text-text-primary font-semibold mb-1">Full-length practice exams</h2>
+                    <h2 className="text-text-primary font-semibold mb-1">Timed mock exams</h2>
                     <p className="text-text-muted text-sm">Timed exams in the same format as the real thing</p>
                   </div>
                 </div>

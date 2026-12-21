@@ -4,6 +4,12 @@ interface PassFailBannerProps {
   passed: boolean
   scaledScore: number
   percent: number
+  /**
+   * Set for certs whose pass mark is only a practice benchmark (AZ-900):
+   * the badge reads ABOVE, AT or BELOW the number instead of
+   * PASSED/FAILED and the percent counts points instead of questions.
+   */
+  benchmark?: number
 }
 
 /**
@@ -21,15 +27,19 @@ interface PassFailBannerProps {
  * Domain Practice's instant per-question red/green flash is intentionally
  * untouched: that is a micro-interaction, this is a persistent summary.
  */
-export function PassFailBanner({ passed, scaledScore, percent }: PassFailBannerProps) {
+export function PassFailBanner({ passed, scaledScore, percent, benchmark }: PassFailBannerProps) {
   const animatedScore = useCountUp(scaledScore)
   const badgeClasses = passed
     ? 'bg-success/15 text-success'
     : 'bg-danger/15 text-danger'
-  const badgeLabel = passed ? 'PASSED' : 'FAILED'
-  const subtitle = passed
-    ? 'Congratulations! You passed the exam.'
-    : 'Keep practicing. You can do this!'
+  const badgeLabel = benchmark !== undefined
+    ? `${scaledScore > benchmark ? 'ABOVE' : scaledScore === benchmark ? 'AT' : 'BELOW'} ${benchmark}`
+    : passed ? 'PASSED' : 'FAILED'
+  const subtitle = benchmark !== undefined
+    ? `${benchmark} is a practice benchmark, not a pass prediction.`
+    : passed
+      ? 'Congratulations! You passed the exam.'
+      : 'Keep practicing. You can do this!'
 
   return (
     <div
@@ -54,9 +64,15 @@ export function PassFailBanner({ passed, scaledScore, percent }: PassFailBannerP
               /1000
             </span>
           </div>
-          <div className="text-sm text-text-muted mt-1">
-            {Math.round(percent)}% correct
-          </div>
+          {benchmark !== undefined ? (
+            <div className="text-sm text-text-muted mt-1">
+              <span>{`${Math.round(percent)}% of points`}</span>
+            </div>
+          ) : (
+            <div className="text-sm text-text-muted mt-1">
+              {Math.round(percent)}% correct
+            </div>
+          )}
         </div>
       </div>
     </div>

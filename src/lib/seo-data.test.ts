@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { getExam } from '../data/exams'
+import { CERTIFICATIONS, getPublicCerts } from '../data/certifications'
 import { describe, it, expect } from 'vitest'
 import { canonicalFor, SITE_URL } from './seo-data'
 import { buildGitHubIssueUrl, GITHUB_ISSUES_URL } from './constants'
@@ -48,4 +51,11 @@ describe('buildGitHubIssueUrl', () => {
     // Parsing the query back yields the original id, '+' decoded to a space.
     expect(new URL(url).searchParams.get('question_id')).toBe('clf q001')
   })
+})
+
+it('llms.txt has the 33 original FAQs and the eligible FAQs of every public exam', () => {
+  const faq = readFileSync('public/llms.txt', 'utf8').split('## FAQ\n')[1]
+  const extra = getPublicCerts().flatMap(cert => getExam(cert.code).faq ?? []).filter(entry => !entry.excludeFromLlms)
+  expect(faq.match(/^### /gm)).toHaveLength(33 + extra.length)
+  expect(faq.includes('AZ-900')).toBe(CERTIFICATIONS['az-900'].status === 'active')
 })

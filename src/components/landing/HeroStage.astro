@@ -75,9 +75,9 @@ const { h1, subline, ctaHref, ctaLabel, metrics } = Astro.props
         {/* Metrics strip. On mobile a clean 2-column grid (no separators, so
             middots never orphan at a wrapped line start); on sm+ a single
             hairline-separated mono line. */}
-        <ul class="mt-10 grid grid-cols-2 gap-x-6 gap-y-2 sm:flex sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1.5 list-none font-mono text-[13px] tracking-wide text-[#8B95A3] sm:[&>li+li]:before:content-['·'] sm:[&>li+li]:before:mr-3 sm:[&>li+li]:before:text-white/25">
+        <ul class="mt-10 grid grid-cols-2 gap-x-6 gap-y-2 sm:flex sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1.5 list-none font-mono text-[12px] tracking-wide text-[#8B95A3] sm:[&>li+li]:before:content-['·'] sm:[&>li+li]:before:mr-3 sm:[&>li+li]:before:text-white/25">
           {metrics.map(m => (
-            <li class="whitespace-nowrap">{m}</li>
+            <li>{m}</li>
           ))}
         </ul>
       </div>

@@ -43,11 +43,11 @@
 
 ### Is CloudCertPrep really free?
 
-Yes, 100% free with no hidden fees, premium tiers, paywalls, or ads. Every practice question, full-length mock exam, domain practice session, and progress tracker is completely free.
+Yes, 100% free with no hidden fees, premium tiers, paywalls, or ads. Every practice question, timed mock exam, domain practice session, and progress tracker is completely free.
 
 ### Do I need to create an account?
 
-No account is required to practice. Guest mode gives you full access to every practice question and mock exam. Creating a free account unlocks progress tracking, exam history, domain mastery analytics, and the spaced repetition algorithm in domain practice.
+No account is required to practice. Guest mode gives you full access to every practice question and mock exam. For AWS exams, creating a free account unlocks progress tracking, exam history, domain mastery analytics, and the spaced repetition algorithm in domain practice.
 
 ### Is CloudCertPrep open source?
 
@@ -55,7 +55,7 @@ Yes, CloudCertPrep is 100% open source under the MIT license. View the source, c
 
 ### How does the domain practice spaced repetition work?
 
-For signed-in users, domain practice uses an adaptive algorithm based on your answer history. Questions you get wrong are weighted higher and appear more often. Questions you get right are weighted lower and appear less. Once you build a correct streak on a question, it enters an exclusion window and is hidden until enough time passes. Roughly 20% of each session is reserved for unseen questions so you keep covering new material. Guest sessions use random selection only.
+For signed-in users, AWS domain practice uses an adaptive algorithm based on your answer history. Questions you get wrong are weighted higher and appear more often. Questions you get right are weighted lower and appear less. Once you build a correct streak on a question, it enters an exclusion window and is hidden until enough time passes. Roughly 20% of each session is reserved for unseen questions so you keep covering new material. Guest sessions use random selection only.
 
 ### What certifications does CloudCertPrep support?
 

@@ -1,0 +1,17 @@
+[
+  { "file": "src/pages/index.astro", "reason": "The home page describes AWS preparation." },
+  { "file": "src/components/landing/HeroStage.astro", "reason": "The home page demonstrates an AWS question." },
+  { "file": "src/components/landing/AboutCard.astro", "reason": "The default platform description covers AWS mocks." },
+  { "file": "src/pages/about.astro", "reason": "The indexed description and author biography name AWS." },
+  { "file": "src/pages/contribute.astro", "reason": "The indexed contribution guide names AWS." },
+  { "file": "src/pages/blog/index.astro", "reason": "The indexed blog title and description cover AWS guides." },
+  { "file": "src/pages/blog/rss.xml.ts", "reason": "The feed description covers AWS guides." },
+  { "file": "src/layouts/BlogLayout.astro", "reason": "The author biography names the certifications held." },
+  { "file": "src/layouts/BaseLayout.astro", "reason": "The no-script directory keeps its original AWS links." },
+  { "file": "src/components/Header.astro", "reason": "The default logo label describes the home provider." },
+  { "file": "src/pages/aws/index.astro", "reason": "The old provider URL redirects to the home page." },
+  { "file": "src/pages/privacy.astro", "reason": "The privacy policy names the hosting provider." },
+  { "file": "src/pages/_Login.tsx", "reason": "The login screen describes AWS practice." },
+  { "file": "src/pages/stats.astro", "reason": "The statistics page describes AWS pass rates." },
+  { "file": "src/pages/terms.astro", "reason": "The trademark notice names AWS." }
+]

@@ -5,7 +5,7 @@ import { Alert } from '../components/Alert'
 import { getSupabase } from '../lib/supabase'
 import { formatRelativeDate } from '../lib/formatting'
 import { formatTime } from '../lib/scoring'
-import { getSortedCerts, getCertTotalQuestions, getCertDomains, DEFAULT_CERT_ID } from '../data/certifications'
+import { getSortedCerts, getCertTotalQuestions, getCertDomains, DEFAULT_CERT_ID, savesAttempts } from '../data/certifications'
 import { Trophy, TrendingUp, Clock, Check, RotateCw } from 'lucide-react'
 import { logError } from '../lib/logger'
 
@@ -243,8 +243,10 @@ export function Stats({ hideInitialSkeleton = false, onLoaded }: StatsProps = {}
               the actives. This also matches the prerendered snapshot's cert
               order (stats.astro renders CERTIFICATIONS insertion order:
               CLF -> AIF), so the snapshot -> live swap never visibly reorders
-              the certs. */}
-          {[...getSortedCerts()].sort((a, b) =>
+              the certs. A live cert whose attempts are not saved (AZ-900 at
+              launch) has no community data, so it is left out, as on the
+              prerendered shell. */}
+          {getSortedCerts().filter(c => c.status === 'coming-soon' || savesAttempts(c)).sort((a, b) =>
             a.code === DEFAULT_CERT_ID ? -1 : b.code === DEFAULT_CERT_ID ? 1 : 0,
           ).map(cert => {
             const cs = certStats[cert.code]
@@ -292,7 +294,7 @@ export function Stats({ hideInitialSkeleton = false, onLoaded }: StatsProps = {}
                   </div>
                   <p className="text-text-muted text-sm">
                     Not enough attempts yet. Be the first to set the community benchmark.{' '}
-                    <a href={`/aws/${cert.code}/practice-exam`} className="text-text-primary hover:text-text-primary/70 underline">
+                    <a href={`/${cert.provider}/${cert.code}/practice-exam`} className="text-text-primary hover:text-text-primary/70 underline">
                       Start practicing →
                     </a>
                   </p>

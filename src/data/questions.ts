@@ -9,30 +9,13 @@ type DomainLoader = () => Promise<unknown>
 const questionCache = new Map<string, Question[]>()
 
 /**
- * Static import map for each certification's domain files.
- * Vite requires static strings for dynamic imports to chunk correctly.
- * To add a cert: add an entry here and in certifications.ts.
+ * Every bank file, found by its path: a new exam needs no line here. Each file
+ * stays its own chunk, downloaded only when it is asked for.
  */
-const CERT_LOADERS: Record<string, Record<number, DomainLoader>> = {
-  'clf-c02': {
-    1: () => import('./clf-c02/domain1.json'),
-    2: () => import('./clf-c02/domain2.json'),
-    3: () => import('./clf-c02/domain3.json'),
-    4: () => import('./clf-c02/domain4.json'),
-  },
-  'saa-c03': {
-    1: () => import('./saa-c03/domain1.json'),
-    2: () => import('./saa-c03/domain2.json'),
-    3: () => import('./saa-c03/domain3.json'),
-    4: () => import('./saa-c03/domain4.json'),
-  },
-  'aif-c01': {
-    1: () => import('./aif-c01/domain1.json'),
-    2: () => import('./aif-c01/domain2.json'),
-    3: () => import('./aif-c01/domain3.json'),
-    4: () => import('./aif-c01/domain4.json'),
-    5: () => import('./aif-c01/domain5.json'),
-  },
+const CERT_LOADERS: Record<string, Record<number, DomainLoader>> = {}
+for (const [path, loader] of Object.entries(import.meta.glob('./*/domain*.json'))) {
+  const [, certCode, domainId] = path.match(/^\.\/([^/]+)\/domain(\d+)\.json$/)!
+  ;(CERT_LOADERS[certCode] ??= {})[Number(domainId)] = loader
 }
 
 /**

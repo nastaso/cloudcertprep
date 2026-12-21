@@ -18,6 +18,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { getPublicCertPaths, readRegistryCerts } from './lib/registry.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '..')
@@ -38,6 +39,7 @@ const PATHS = [
   '/about',
   '/privacy',
   '/terms',
+  ...getPublicCertPaths(readRegistryCerts()),
 ]
 
 function analyze(url, status, html) {

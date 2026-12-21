@@ -64,6 +64,30 @@ jobs:
       - name: Indexing diagnostic (informational)
         run: node scripts/diagnose-indexing.mjs --base https://www.cloudcertprep.io || echo "indexing diagnostic reported issues (informational)"
 
+  made-up-exam:
+    name: Build a new exam from data
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: 'https://placeholder.supabase.co'
+      VITE_SUPABASE_ANON_KEY: 'placeholder-anon-key-build-only'
+      VITE_TURNSTILE_SITE_KEY: '1x00000000000000000000AA'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test a new exam
+        run: npm run test:made-up-exam
+
   e2e:
     name: Playwright e2e (logged-out + seeded)
     runs-on: ubuntu-latest

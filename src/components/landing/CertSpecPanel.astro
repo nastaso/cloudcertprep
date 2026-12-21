@@ -13,7 +13,7 @@
  * glow bed) so the brand stays one family while the content differs.
  */
 import type { Certification } from '../../data/certifications'
-import { getCertTotalQuestions } from '../../data/certifications'
+import { getCertTotalQuestions, getDomainWeightLabel, hasPublishedLength, providerOf } from '../../data/certifications'
 
 interface Props {
   cert: Certification
@@ -27,6 +27,12 @@ const { cert, accent, glowRgb } = Astro.props
 
 const examMinutes = Math.round(cert.examTimeSeconds / 60)
 const totalQuestions = getCertTotalQuestions(cert.code)
+const facts = [
+  hasPublishedLength(cert) ? `${cert.examQuestionCount} questions` : `${cert.examQuestionCount}-question mock`,
+  `${examMinutes} min`,
+  cert.scoreIsBenchmark ? `practice benchmark ${cert.passingScore}` : `pass ${cert.passingScore}/1000`,
+  `${totalQuestions.toLocaleString('en-US')}+ bank`,
+]
 ---
 
 <div class="relative hidden sm:block" aria-hidden="true">
@@ -44,7 +50,7 @@ const totalQuestions = getCertTotalQuestions(cert.code)
         <span class="font-mono text-[11px] uppercase tracking-[0.18em]" style={`color: ${accent};`}>{cert.shortName}</span>
         <span class="text-[12px] text-[#8B95A3]">Exam blueprint</span>
       </div>
-      <span class="font-mono text-[12px] text-[#C9D2DC]">{cert.domains.length} domains</span>
+      <span class="font-mono text-[12px] text-[#C9D2DC]">{cert.domains.length} {providerOf(cert).partName}s</span>
     </div>
 
     {/* Domain weight map */}
@@ -54,7 +60,7 @@ const totalQuestions = getCertTotalQuestions(cert.code)
           <div>
             <div class="flex items-baseline justify-between gap-4">
               <span class="text-[14px] font-medium leading-snug text-[#F4F6F8]">{d.name}</span>
-              <span class="font-mono text-[12px] text-[#C9D2DC] whitespace-nowrap">{Math.round(d.examProportion * 100)}%</span>
+              <span class="font-mono text-[12px] text-[#C9D2DC] whitespace-nowrap">{getDomainWeightLabel(d)}</span>
             </div>
             <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
               <div
@@ -72,10 +78,10 @@ const totalQuestions = getCertTotalQuestions(cert.code)
     {/* Exam facts footer */}
     <div class="border-t border-white/10 px-5 py-3">
       <ul class="flex flex-wrap items-center gap-x-3 gap-y-1 list-none font-mono text-[12px] text-[#8B95A3] [&>li+li]:before:content-['·'] [&>li+li]:before:mr-3 [&>li+li]:before:text-white/25">
-        <li class="whitespace-nowrap">{cert.examQuestionCount} questions</li>
-        <li class="whitespace-nowrap">{examMinutes} min</li>
-        <li class="whitespace-nowrap">pass {cert.passingScore}/1000</li>
-        <li class="whitespace-nowrap">{totalQuestions.toLocaleString('en-US')}+ bank</li>
+        <li class="whitespace-nowrap">{facts[0]}</li>
+        <li class="whitespace-nowrap">{facts[1]}</li>
+        <li class="whitespace-nowrap">{facts[2]}</li>
+        <li class="whitespace-nowrap">{facts[3]}</li>
       </ul>
     </div>
   </div>

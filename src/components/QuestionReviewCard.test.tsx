@@ -29,6 +29,14 @@ function optionRow(html: string, text: string): string {
 }
 
 describe('QuestionReviewCard option states', () => {
+  it('names the vendor of the exam on a learning link', () => {
+    const question = { ...q280, learnUrl: 'https://docs.aws.amazon.com/' }
+    const html = renderToStaticMarkup(
+      <QuestionReviewCard question={question} userAnswer="A,E" isCorrect={true} questionNumber={1} totalQuestions={65} certCode="clf-c02" />,
+    )
+    expect(html).toContain('Learn more at Amazon Web Services')
+  })
+
   it('marks a correct option the user did not pick as not picked (#204)', () => {
     const html = renderToStaticMarkup(
       <QuestionReviewCard question={q280} userAnswer="A,B" isCorrect={false} questionNumber={1} totalQuestions={65} />,

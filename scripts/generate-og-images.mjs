@@ -33,6 +33,7 @@ import { dirname, resolve } from 'node:path'
 import satori from 'satori'
 import { Resvg } from '@resvg/resvg-js'
 import sharp from 'sharp'
+import { readProviders } from './lib/exam-data.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const CERT_REGISTRY_PATH = resolve(__dirname, '../src/data/certifications.ts')
@@ -52,6 +53,7 @@ const STAMP_PATH = resolve(__dirname, '../.astro/og-build-stamp.json')
 const STAMP_INPUTS = [
   fileURLToPath(import.meta.url), // this script (templates/palette live here)
   CERT_REGISTRY_PATH,
+  resolve(__dirname, '../src/data/providers.json'),
   FONT_REGULAR,
   FONT_BOLD,
 ]
@@ -84,6 +86,7 @@ const LEVEL_ACCENT = {
   professional: '#C8793B',
   specialty: '#8B5CF6',
 }
+const providers = readProviders()
 const accentFor = level => LEVEL_ACCENT[level] ?? AWS_ORANGE
 
 const WIDTH = 1200
@@ -118,6 +121,8 @@ function parseCertRegistry() {
     const shortName = body.match(/shortName:\s*'([^']+)'/)?.[1]
     const level = body.match(/level:\s*'([a-z]+)'/)?.[1]
     if (!provider || !status || !name || !shortName) continue
+    // A local (hidden) cert is rendered too: its noindex pages still need their
+    // own og:image and tile art, and the files are new, so nothing shipped moves.
     // Match a domain object up to examProportion, tolerating trailing fields
     // (weight, taskRange, ...) that some certs carry after it. The previous
     // `examProportion:\s*[\d.]+\s*\}` required the object to END at
@@ -310,7 +315,7 @@ async function renderPng(spec, fonts) {
 // Pure brand art, no headline: ink stage, accent glow, oversized mono cert
 // code, hairline frame, three accent nodes. CertTile.astro renders the title
 // in HTML, so the art stays text-light and never duplicates the card body.
-function cardTemplate({ shortName, level, logoDataUri }) {
+function cardTemplate({ shortName, level, levelLabel, logoDataUri }) {
   const accent = accentFor(level)
   return {
     type: 'div',
@@ -366,7 +371,7 @@ function cardTemplate({ shortName, level, logoDataUri }) {
               fontSize: 26, fontWeight: 700, letterSpacing: 8,
               color: accent, textTransform: 'uppercase',
             },
-            children: (level ?? '').toUpperCase(),
+            children: (levelLabel ?? level ?? '').toUpperCase(),
           },
         },
         // Oversized mono cert code, the single confident element
@@ -534,7 +539,7 @@ async function main() {
   let cardsRendered = 0
   for (const cert of certs) {
     try {
-      const png = await renderCardPng({ shortName: cert.shortName, level: cert.level, logoDataUri }, fonts)
+      const png = await renderCardPng({ shortName: cert.shortName, level: cert.level, levelLabel: providers[cert.provider].levels?.[cert.level], logoDataUri }, fonts)
       const webp = await sharp(png).webp({ quality: 82 }).toBuffer()
       writeFileSync(resolve(OG_DIR, `card-${cert.code}.webp`), webp)
       // 1x variant for non-retina screens (the tiles display ~366px wide);

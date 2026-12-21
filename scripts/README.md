@@ -16,6 +16,7 @@ directly and aren't repo-authored scripts, so they're out of scope here.
 |---|---|---|
 | `validate` (also in `prebuild`) | `validate-questions.mjs` | Loads every `src/data/<cert>/domain*.json`, asserts schema (id/question/options/explanation), unique ids, per-type answer shape (single/multi/ordering/matching), non-empty explanations, and no em dashes. Exits 1 on any violation. |
 | `bank:lastmod` | `generate-bank-lastmod.mjs` | Recomputes each cert's question-bank content hash; only bumps `src/data/bank-lastmod.json`'s `lastmod` for a cert when its hash actually changed. This ledger is the single source of truth the sitemap `<lastmod>`, `Course.dateModified`, and the visible "Last updated" stamp all read from - none of them derive a date from the deploy clock. Also exports helpers `validate-questions.mjs` imports to warn (non-fatal) on ledger drift. |
+| `coverage` | `coverage.mjs` | Report, not a guard (always exits 0; 2 only when an input cannot be read). For every registered exam with a bank, plus an optional unregistered one (`--exam --bank --guide --services`), writes `reports/coverage/coverage.json` and `index.html` (gitignored): questions per domain against the guide weight, per task statement (gap and overweight flags, untagged questions), per vocabulary service (right answer vs wrong options only, never correct, never used), and the format mix. Imports `src/data/certifications.ts` with Node's type stripping. |
 
 ## SEO / asset generation (prebuild)
 

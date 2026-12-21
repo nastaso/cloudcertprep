@@ -6,7 +6,8 @@
  *
  * Two render modes:
  *
- *   1. Registry-driven (default). Reads FAQ_ENTRIES from seo-data.ts and
+ *   1. Registry-driven (default). Reads FAQ_ENTRIES from seo-data.ts (through
+ *      getFaqEntries, which follows the AZ-900 switch) and
  *      groups by category. Used by /, the cert landings, etc.
  *      Props: { certCode?, genericOnly? }
  *
@@ -16,13 +17,19 @@
  *
  * Satisfies: R6.20, R6.10 (FAQPage JSON-LD parity).
  */
-import { FAQ_ENTRIES, FAQ_CATEGORY_LABEL, FAQ_CATEGORY_ORDER } from '../lib/seo-data'
+import { FAQ_CATEGORY_LABEL, FAQ_CATEGORY_ORDER, type FAQCategory, type FAQEntry } from '../lib/seo-data'
+import { getFaqEntries } from '../lib/faq-entries'
 import { serializeJsonLd } from '../lib/jsonld'
 import { splitLinks } from '../lib/faqLinks'
 
 interface SimpleEntry {
   question: string
   answer: string
+  /** Optional linked phrases, in answer order. Each text is part of the plain
+   *  answer, so the JSON-LD and the visible text stay equal. */
+  links?: { text: string; href: string }[]
+  /** Entries with a category print in the same groups as the registry FAQ. */
+  category?: FAQCategory
 }
 
 interface Props {
@@ -50,6 +57,9 @@ const {
 } = Astro.props
 
 const useCustom = !!customEntries
+const flat = useCustom && !customEntries.some(e => e.category)
+// The generic platform answer names AZ-900 once it is public.
+const FAQ_ENTRIES = getFaqEntries()
 
 const registryEntries = useCustom
   ? []
@@ -59,22 +69,39 @@ const registryEntries = useCustom
       ? FAQ_ENTRIES.filter(e => !e.certCode || e.certCode === certCode)
       : FAQ_ENTRIES
 
-const grouped = useCustom
+const allEntries: (SimpleEntry & Pick<Partial<FAQEntry>, 'steps'>)[] = customEntries ?? registryEntries
+const grouped = flat
   ? []
   : FAQ_CATEGORY_ORDER.map(category => ({
       category,
-      entries: registryEntries.filter(e => e.category === category),
+      entries: allEntries.filter(e => e.category === category),
     })).filter(g => g.entries.length > 0)
 
 const faqJsonLd = serializeJsonLd({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: (useCustom ? customEntries! : registryEntries).map(entry => ({
+  mainEntity: allEntries.map(entry => ({
     '@type': 'Question',
     name: entry.question,
     acceptedAnswer: { '@type': 'Answer', text: entry.answer },
   })),
 })
+
+// Splits an answer at the first match of each link text, in order. A text that
+// is missing renders as plain answer text, so nothing is dropped.
+function linkParts(answer: string, links: { text: string; href: string }[]) {
+  const parts: { text: string; href?: string }[] = []
+  let rest = answer
+  for (const link of links) {
+    const at = rest.indexOf(link.text)
+    if (at < 0) continue
+    if (at > 0) parts.push({ text: rest.slice(0, at) })
+    parts.push(link)
+    rest = rest.slice(at + link.text.length)
+  }
+  if (rest) parts.push({ text: rest })
+  return parts
+}
 
 const chevron = '<polyline points="6 9 12 15 18 9"></polyline>'
 ---
@@ -96,7 +123,7 @@ const chevron = '<polyline points="6 9 12 15 18 9"></polyline>'
   </div>
 
   <div>
-  {useCustom ? (
+  {flat ? (
     <div class="border-t border-border-hairline">
       {customEntries!.map(entry => (
         <details class="group border-b border-border-hairline" name={headingId}>
@@ -107,7 +134,9 @@ const chevron = '<polyline points="6 9 12 15 18 9"></polyline>'
             </span>
           </summary>
           <div class="pb-6 md:pb-7 pr-12 text-base leading-[1.7] text-text-muted max-w-3xl">
-            <p>{entry.answer}</p>
+            <p>{entry.links?.length ? linkParts(entry.answer, entry.links).map(part => part.href
+              ? <a class="text-text-primary underline" href={part.href}>{part.text}</a>
+              : part.text) : entry.answer}</p>
           </div>
         </details>
       ))}
@@ -144,6 +173,10 @@ const chevron = '<polyline points="6 9 12 15 18 9"></polyline>'
                       </ol>
                       {entry.steps.outro && <p>{entry.steps.outro}</p>}
                     </>
+                  ) : entry.links?.length ? (
+                    <p>{linkParts(entry.answer, entry.links).map(part => part.href
+                      ? <a class="text-text-primary underline" href={part.href}>{part.text}</a>
+                      : part.text)}</p>
                   ) : (
                     <p>
                       {splitLinks(entry.answer).map(frag => frag.isLink

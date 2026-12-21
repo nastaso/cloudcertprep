@@ -1,0 +1,36 @@
+{
+  "aws": {
+    "label": "AWS",
+    "tagline": "AWS Certification Exam Prep",
+    "footerName": "AWS",
+    "vendorName": "Amazon Web Services",
+    "vendorUrl": "https://aws.amazon.com",
+    "partName": "domain",
+    "partInFull": "exam domain",
+    "guideNoun": "exam guide",
+    "guideName": "official AWS exam guide",
+    "docsName": "AWS documentation",
+    "disclaimer": "Not affiliated with Amazon Web Services or Amazon.com, Inc. AWS and related trademarks belong to Amazon.",
+    "home": true
+  },
+  "azure": {
+    "label": "Azure",
+    "tagline": "Cloud Certification Exam Prep",
+    "footerName": "Microsoft Azure",
+    "vendorName": "Microsoft",
+    "vendorUrl": "https://www.microsoft.com",
+    "partName": "skill area",
+    "partInFull": "skill area",
+    "guideNoun": "study guide",
+    "guideName": "Microsoft study guide",
+    "docsName": "Microsoft documentation",
+    "learnUrlHosts": ["learn.microsoft.com", "azure.microsoft.com"],
+    "disclaimer": "Not affiliated with or endorsed by Microsoft.",
+    "levels": { "foundational": "Fundamentals", "associate": "Associate", "professional": "Expert" },
+    "dottedNames": ["Microsoft.Storage", "Az.Storage"]
+  },
+  "gcp": {
+    "label": "Google Cloud",
+    "tagline": "Google Cloud Certification Exam Prep"
+  }
+}

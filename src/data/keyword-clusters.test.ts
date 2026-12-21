@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   fixKeywordInitialisms,
+  getKeywordCluster,
   getSampleKeywordTerms,
   titleCaseKeyword,
 } from './keyword-clusters'
@@ -29,6 +30,10 @@ describe('fixKeywordInitialisms', () => {
       'AIF-C01 and CLF-C02 practice questions',
     )
   })
+
+  it('keeps the spelling of a company name', () => {
+    expect(fixKeywordInitialisms('azure cloud concepts')).toBe('Azure cloud concepts')
+  })
 })
 
 describe('getSampleKeywordTerms', () => {
@@ -46,5 +51,24 @@ describe('getSampleKeywordTerms', () => {
       'models',
       'applications',
     ])
+  })
+})
+
+describe('AZ-900 keyword clusters', () => {
+  it('uses the three primaries of the keyword map', () => {
+    expect(getKeywordCluster('az-900', 1).primary).toBe('azure cloud concepts practice questions')
+    expect(getKeywordCluster('az-900', 2).primary).toBe('azure architecture and services practice questions')
+    expect(getKeywordCluster('az-900', 3).primary).toBe('azure management and governance practice questions')
+  })
+
+  it('keeps the AWS and AIF primaries as they were', () => {
+    expect(getKeywordCluster('clf-c02', 1).primary).toBe('cloud concepts practice questions')
+    expect(getKeywordCluster('aif-c01', 3).primary).toBe('foundation models practice questions')
+  })
+
+  it('strips azure, az and 900 from the topical sample tokens', () => {
+    expect(getSampleKeywordTerms('az-900', 1)).toEqual(['cloud', 'concepts'])
+    expect(getSampleKeywordTerms('az-900', 2)).toEqual(['architecture', 'services'])
+    expect(getSampleKeywordTerms('az-900', 3)).toEqual(['management', 'governance'])
   })
 })

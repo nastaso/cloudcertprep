@@ -9,30 +9,12 @@
  * Prerendered HTML only — the reveal interaction comes from SampleQuestionCard's
  * own bundled script; this component adds no island.
  *
- * Guard: renders nothing when no question bank is registered for the cert
- * (e.g. coming-soon certs), so the page never crashes on a missing bank. (R23.2)
+ * Shown for an exam whose exam.json names no samples of its own. (R23.2)
  */
 import SampleQuestionCard from './SampleQuestionCard.astro'
-import { getCertDomainSlug, type Certification } from '../data/certifications'
+import { getCertDomainSlug, providerOf, type Certification } from '../data/certifications'
+import { loadExamSamples } from '../lib/exam-page'
 import { GITHUB_REPO_URL } from '../lib/constants'
-
-// Static imports of the domain-1 banks for every active cert. Keyed lookup so
-// the showcase resolves the right bank from the cert prop at build time.
-import clfDomain1 from '../data/clf-c02/domain1.json'
-import aifDomain1 from '../data/aif-c01/domain1.json'
-
-interface ShowcaseQuestion {
-  id: string
-  question: string
-  options: Record<string, string>
-  answer: string | string[]
-  explanation: string
-}
-
-const DOMAIN1_BANKS: Record<string, ShowcaseQuestion[]> = {
-  'clf-c02': clfDomain1 as ShowcaseQuestion[],
-  'aif-c01': aifDomain1 as ShowcaseQuestion[],
-}
 
 interface Props {
   cert: Certification
@@ -40,8 +22,7 @@ interface Props {
 
 const { cert } = Astro.props
 
-const bank = DOMAIN1_BANKS[cert.code] ?? []
-const sample = bank[0]
+const [sample] = await loadExamSamples(cert)
 
 // Source-file permalink for the domain-1 bank this question lives in.
 const domainSlug = sample ? getCertDomainSlug(cert, 1) : ''
@@ -65,7 +46,10 @@ const sourceUrl = `${GITHUB_REPO_URL}/blob/main/src/data/${cert.code}/domain1.js
       explanation={sample.explanation}
       index={1}
       certCode={cert.code}
+      pagePath={`/${cert.provider}/${cert.code}/${domainSlug}`}
       domainSlug={domainSlug}
+      learnUrl={sample.learnUrl}
+      docsName={providerOf(cert).docsName}
       questionId={sample.id}
       reveal
     />

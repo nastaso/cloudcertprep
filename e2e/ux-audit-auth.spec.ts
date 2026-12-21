@@ -1,12 +1,16 @@
 import { test, expect, type Page } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import { readFileSync } from 'node:fs'
+import { getSortedCerts, savesAttempts } from '../src/data/certifications'
 
 // Matches playwright.config.ts's own PORT/BASE_URL derivation: with PW_PORT unset
 // this is byte-identical to the old hardcoded localhost:4321, but under the
 // documented isolated-port recipe (PW_PORT=4399 ...) it follows the server this
 // spec's own baseURL actually points at, instead of racing/hanging against a
 // human's real session on 4321.
+// One Dashboard link per live cert that saves attempts: 2 in both switch states
+// (AZ-900 records no progress, so it gets no Dashboard link).
+const DASHBOARD_CERTS = getSortedCerts().filter(c => c.status === 'active' && savesAttempts(c)).length
 const BASE_URL = `http://localhost:${Number(process.env.PW_PORT) || 4321}`
 
 // This spec creates and deletes REAL users via the service-role admin client, so
@@ -192,7 +196,7 @@ test('P1-7: in-exam Sign out routes through the leave modal, then completes', as
   await expect(page.getByRole('button', { name: 'Sign in' }).first()).toBeVisible({ timeout: 15000 })
 })
 
-test('Practice menu (signed in): includes a Dashboard link per active cert', async ({ page }) => {
+test('Practice menu (signed in): includes a Dashboard link per active cert that saves attempts', async ({ page }) => {
   const email = mk('dashmenu')
   await admin.auth.admin.createUser({ email, password: PW, email_confirm: true })
   await page.goto('/login')
@@ -207,6 +211,6 @@ test('Practice menu (signed in): includes a Dashboard link per active cert', asy
     if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click()
     await expect(page.locator('#site-header a[href="/aws/clf-c02"]')).toBeVisible({ timeout: 1000 })
   }).toPass({ timeout: 15000 })
-  // one Dashboard link per active cert (the logged-out menu has none)
-  await expect(page.locator('#site-header').getByRole('link', { name: 'Dashboard' })).toHaveCount(2)
+  // one Dashboard link per active cert that saves attempts (the logged-out menu has none)
+  await expect(page.locator('#site-header').getByRole('link', { name: 'Dashboard' })).toHaveCount(DASHBOARD_CERTS)
 })

@@ -10,10 +10,11 @@
 import { GITHUB_REPO_URL } from '../../lib/constants'
 
 interface Props {
-  heading?: string
+  /** Four points of an exam that the text below would not be true for (`platformPoints`). */
+  points?: { title: string; text: string }[]
 }
 
-const { heading = 'Built to mirror the real exam' } = Astro.props
+const { points } = Astro.props
 
 // lucide icon path data (24x24, stroke-based)
 const icons = {
@@ -23,7 +24,7 @@ const icons = {
   barChart: '<line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line>',
 }
 
-const features = [
+const features = points?.map((p, i) => ({ icon: Object.values(icons)[i % 4], title: p.title, body: p.text })) ?? [
   {
     icon: icons.target,
     title: 'Realistic exam simulation',
@@ -49,7 +50,7 @@ const features = [
 
 <section>
   <p class="kicker" aria-hidden="true">The platform</p>
-  <h2 class="font-display text-[1.75rem] md:text-[2.25rem] font-semibold tracking-[-0.02em] text-text-primary mb-10">{heading}</h2>
+  <h2 class="font-display text-[1.75rem] md:text-[2.25rem] font-semibold tracking-[-0.02em] text-text-primary mb-10">Built to mirror the real exam</h2>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
     {features.map((f) => (
       <div class="border-t border-border-hairline pt-5">

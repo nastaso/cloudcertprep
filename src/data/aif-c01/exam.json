@@ -1,0 +1,21 @@
+{
+  "code": "aif-c01",
+  "secondaryKeyword": "AIF-C01 practice exam",
+  "samples": {
+    "domains": {
+      "1": ["aif-q004", "aif-q006", "aif-q007", "aif-q014", "aif-q457"],
+      "2": ["aif-q022", "aif-q035", "aif-q055", "aif-q460", "aif-q083"],
+      "3": ["aif-q271", "aif-q283", "aif-q008", "aif-q019", "aif-q024"],
+      "4": ["aif-q047", "aif-q052", "aif-q100", "aif-q187", "aif-q389"],
+      "5": ["aif-q126", "aif-q133", "aif-q026", "aif-q028", "aif-q030"]
+    }
+  },
+  "domains": {
+    "3": {
+      "keyword": "foundation models practice questions"
+    },
+    "5": {
+      "keyword": "ai security and governance practice questions"
+    }
+  }
+}

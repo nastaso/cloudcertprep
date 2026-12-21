@@ -1,80 +1,59 @@
 import { describe, it, expect } from 'vitest'
-import { FEATURED_SAMPLE_IDS, getFeaturedSampleIds } from './featured-samples'
+import { getFeaturedSampleIds } from './featured-samples'
 import { CERTIFICATIONS } from './certifications'
+import { getExam } from './exams'
+import { loadDomainQuestions } from './questions'
+import { loadDomainSamples, loadExamSamples } from '../lib/exam-page'
 
-import clfDomain1 from './clf-c02/domain1.json'
-import clfDomain2 from './clf-c02/domain2.json'
-import clfDomain3 from './clf-c02/domain3.json'
-import clfDomain4 from './clf-c02/domain4.json'
-import aifDomain1 from './aif-c01/domain1.json'
-import aifDomain2 from './aif-c01/domain2.json'
-import aifDomain3 from './aif-c01/domain3.json'
-import aifDomain4 from './aif-c01/domain4.json'
-import aifDomain5 from './aif-c01/domain5.json'
+const exams = Object.values(CERTIFICATIONS).filter(c => c.status !== 'coming-soon')
 
-interface BankQuestion {
-  id: string
-  answer: string | string[]
-  isMultiAnswer?: boolean
-  type?: 'single' | 'multi' | 'ordering' | 'matching'
-}
-
-const BANKS: Record<string, Record<number, BankQuestion[]>> = {
-  'clf-c02': {
-    1: clfDomain1 as BankQuestion[],
-    2: clfDomain2 as BankQuestion[],
-    3: clfDomain3 as BankQuestion[],
-    4: clfDomain4 as BankQuestion[],
-  },
-  'aif-c01': {
-    1: aifDomain1 as BankQuestion[],
-    2: aifDomain2 as BankQuestion[],
-    3: aifDomain3 as BankQuestion[],
-    4: aifDomain4 as BankQuestion[],
-    5: aifDomain5 as BankQuestion[],
-  },
-}
-
-describe('FEATURED_SAMPLE_IDS', () => {
-  for (const [certCode, domains] of Object.entries(FEATURED_SAMPLE_IDS)) {
-    for (const [domainIdStr, ids] of Object.entries(domains)) {
-      const domainId = Number(domainIdStr)
-
-      describe(`${certCode} domain ${domainId}`, () => {
-        const bank = BANKS[certCode]?.[domainId] ?? []
-        const byId = new Map(bank.map(q => [q.id, q]))
-
-        it('pins exactly five sample ids', () => {
-          expect(ids).toHaveLength(5)
-        })
-
-        it('has no duplicate ids', () => {
-          expect(new Set(ids).size).toBe(ids.length)
-        })
-
-        it('every featured id resolves to a renderable (non-multi) sample in this domain bank', () => {
-          for (const id of ids) {
-            const q = byId.get(id)
-            expect(q, `${certCode} d${domainId}: featured id ${id} not found in bank`).toBeDefined()
-            // Samples may be single-select, ordering, or matching. Multi-answer
-            // "Select N" questions are never shown as samples (the SampleQuestionCard
-            // has no multi-select reveal flow on the Domain_Landing).
-            const multi = q!.type === 'multi' || (q!.type === undefined && (Array.isArray(q!.answer) || q!.isMultiAnswer === true))
-            expect(multi, `${certCode} d${domainId}: featured id ${id} is multi-answer`).toBe(false)
-          }
-        })
+describe('curated domain samples', () => {
+  for (const cert of exams) {
+    for (const { id } of cert.domains) {
+      it(`${cert.code} domain ${id}: five distinct questions the sample card can draw`, async () => {
+        const ids = getFeaturedSampleIds(cert.code, id)
+        expect(new Set(ids).size).toBe(5)
+        // The page shows exactly the picks: none is missing, moved or a type the card cannot draw.
+        expect((await loadDomainSamples(cert, id)).map(q => q.id)).toEqual(ids)
+        const bank = await loadDomainQuestions(cert.code, id)
+        for (const pick of ids) expect(bank.find(q => q.id === pick)?.isMultiAnswer, `${pick} is a "Select N" question`).toBeFalsy()
       })
     }
   }
 
-  it('covers every active AWS cert domain', () => {
-    for (const cert of Object.values(CERTIFICATIONS)) {
-      if (cert.status !== 'active' || cert.provider !== 'aws') continue
-      for (const domain of cert.domains) {
-        expect(
-          getFeaturedSampleIds(cert.code, domain.id).length,
-          `${cert.code} domain ${domain.id} has no featured samples`,
-        ).toBe(5)
+  it('fills missing picks by topic, so the section is never short', async () => {
+    const samples = await loadDomainSamples(CERTIFICATIONS['clf-c02'], 1, ['q013', 'gone'])
+    expect(samples).toHaveLength(5)
+    expect(samples[0].id).toBe('q013')
+    expect(new Set(samples).size).toBe(5)
+  })
+})
+
+describe('exam page samples', () => {
+  it('shows one question when exam.json names none', async () => {
+    const [sample, ...rest] = await loadExamSamples(CERTIFICATIONS['clf-c02'])
+    expect(rest).toEqual([])
+    expect(sample.id).toBe((await loadDomainQuestions('clf-c02', 1))[0].id)
+  })
+
+  it('stops the build on a pick that is not in the bank', async () => {
+    await expect(loadExamSamples(CERTIFICATIONS['az-900'], { code: 'az-900', samples: { exam: { 1: ['az-q000'] } } }))
+      .rejects.toThrow('az-q000')
+  })
+
+  it('prints ten AZ-900 samples by weight, none of them on a skill-area page', async () => {
+    const samples = await loadExamSamples(CERTIFICATIONS['az-900'])
+    expect(samples.map(q => q.domainId)).toEqual([1, 1, 1, 2, 2, 2, 2, 3, 3, 3])
+    const area = Object.values(getExam('az-900').samples!.domains!).flat()
+    expect(new Set([...samples.map(q => q.id), ...area]).size).toBe(25)
+  })
+})
+
+describe('AZ-900 bank', () => {
+  it('links every explanation to Microsoft documentation', async () => {
+    for (const { id } of CERTIFICATIONS['az-900'].domains) {
+      for (const q of await loadDomainQuestions('az-900', id)) {
+        expect(['https://learn.microsoft.com', 'https://azure.microsoft.com'], q.id).toContain(new URL(q.learnUrl!).origin)
       }
     }
   })

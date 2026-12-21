@@ -1,6 +1,6 @@
 ---
 /**
- * /aws/:cert/practice-exam — interactive page body island (MockExam). Noindexed.
+ * /:provider/:cert/practice-exam: interactive page body island (MockExam). Noindexed.
  *
  * Static Astro chrome (header/footer) comes from BaseLayout; AppIsland renders
  * only the exam body. The in-exam timer is an in-page sticky bar inside
@@ -9,19 +9,25 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro'
 import AppIsland from '../../../components/AppIsland.tsx'
 import Breadcrumb from '../../../components/Breadcrumb.astro'
-import { getActiveCertStaticPaths, type Certification } from '../../../data/certifications'
+import { getExamStaticPaths, providerOf, type Certification } from '../../../data/certifications'
 import { canonicalFor } from '../../../lib/seo-data'
 
-export const getStaticPaths = getActiveCertStaticPaths
+export const getStaticPaths = () => getExamStaticPaths()
 
 interface Props {
   cert: Certification
 }
 
 const { cert } = Astro.props
+const certPath = `/${cert.provider}/${cert.code}`
+const { tagline } = providerOf(cert)
 const title = `${cert.shortName} Practice Exam · CloudCertPrep`
-const description = `Take a free ${cert.name} practice exam. ${cert.examQuestionCount} questions in ${Math.round(cert.examTimeSeconds / 60)} minutes, matching the real exam format.`
-const canonical = canonicalFor(`/aws/${cert.code}/practice-exam`)
+const minutes = Math.round(cert.examTimeSeconds / 60)
+// With a benchmark score there is no "real exam format" and no pass claim.
+const description = cert.scoreIsBenchmark
+  ? `Take a free ${cert.name} practice exam with a ${minutes}-minute timer. Points are shown on a 100 to 1000 scale with ${cert.passingScore} as a practice benchmark, not a pass prediction.`
+  : `Take a free ${cert.name} practice exam. ${cert.examQuestionCount} questions in ${minutes} minutes, matching the real exam format.`
+const canonical = canonicalFor(`${certPath}/practice-exam`)
 
 // Orientation breadcrumb (UX only: the page is noindex, so no SEO weight).
 // During an active timed exam its links are intercepted by the exam island's
@@ -29,12 +35,12 @@ const canonical = canonicalFor(`/aws/${cert.code}/practice-exam`)
 // is not an accidental-exit trap.
 const breadcrumbItems = [
   { label: 'Home', to: '/' },
-  { label: cert.shortName, to: `/aws/${cert.code}` },
+  { label: cert.shortName, to: certPath },
   { label: 'Practice exam' },
 ]
 ---
 
-<BaseLayout title={title} description={description} canonical={canonical} robots="noindex" headerSticky={false} noscriptDirectory={true}>
+<BaseLayout tagline={tagline} title={title} description={description} canonical={canonical} robots="noindex" headerSticky={false} noscriptDirectory={true}>
   {/* Orientation breadcrumb on the start/results screens; hidden DURING an
       active timed exam (the exam island sets body[data-exam-active]) since the
       route is noindex and you should not navigate away mid-exam (bug 12). */}

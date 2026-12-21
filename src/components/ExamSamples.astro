@@ -1,0 +1,59 @@
+---
+/**
+ * The sample questions of an exam page, picked in `samples.exam` of its
+ * exam.json: the first is open, the others fold behind their own question.
+ * Every word (answer line, explanation, documentation link) is in the HTML;
+ * the card shows them after an answer.
+ */
+import SampleQuestionCard from './SampleQuestionCard.astro'
+import { getCertTotalQuestions, providerOf, type Certification } from '../data/certifications'
+import { fill, type ExamData } from '../data/exams'
+import { GITHUB_REPO_URL } from '../lib/constants'
+import { loadExamSamples } from '../lib/exam-page'
+
+interface Props {
+  cert: Certification
+  exam: ExamData
+}
+
+const { cert, exam } = Astro.props
+const note = exam.samples?.note
+const questions = await loadExamSamples(cert, exam)
+---
+
+<section id="samples" aria-labelledby="samples-heading" class="scroll-mt-20">
+  <p class="kicker" aria-hidden="true">Samples</p>
+  <h2 id="samples-heading" class="font-display text-[1.75rem] md:text-[2.25rem] font-semibold tracking-[-0.02em] text-text-primary mb-2">{cert.shortName} sample questions</h2>
+  {note && <p class="text-lead mb-6 max-w-2xl">{fill(note, { total: getCertTotalQuestions(cert.code) })}</p>}
+  <div class="space-y-4">
+    {questions.map((q, i) => (
+      <SampleQuestionCard
+        question={q.question}
+        options={q.options}
+        answer={q.answer}
+        explanation={q.explanation}
+        index={i + 1}
+        type={q.type === 'yesno' ? undefined : q.type}
+        correctOrder={q.correctOrder}
+        targets={q.targets}
+        correctMatches={q.correctMatches}
+        certCode={cert.code}
+        pagePath={`/${cert.provider}/${cert.code}`}
+        questionId={q.id}
+        learnUrl={q.learnUrl}
+        docsName={providerOf(cert).docsName}
+        answerLine
+        folded={i > 0}
+      />
+    ))}
+  </div>
+  <p class="mt-3 text-sm text-text-muted">
+    Read the source of these questions on{' '}
+    <a
+      href={`${GITHUB_REPO_URL}/tree/main/src/data/${cert.code}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="text-text-primary hover:text-text-primary/70 underline font-medium"
+    >GitHub</a>. The entire question bank is open source and MIT licensed.
+  </p>
+</section>

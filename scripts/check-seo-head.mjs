@@ -60,18 +60,31 @@
  * SEO output moved. If you touch the platform graph (rare - e.g. a Person.sameAs
  * addition), you must also re-bless check-person-graph's SNAPSHOT.
  *
+ * Exams outside the main baseline use seo-head-baseline.<code>.json
+ * while public. A plain --update writes the main baseline only.
+ * To add new exam pages without changing existing entries, run
+ *
+ *     node scripts/check-seo-head.mjs --update --add-only
+ *
  * Runs in the postbuild chain, after astro build. Exits non-zero on any drift,
  * any new/removed indexable page, or a missing baseline.
  */
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve, relative, sep } from 'node:path'
+import { CERT_REGISTRY_PATH, readRegistryCerts } from './lib/registry.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const DIST = resolve(__dirname, '../dist')
-const BASELINE = resolve(__dirname, 'seo-head-baseline.json')
+// The paths can be pointed elsewhere by env for the tests of this guard
+// (a small fake dist and fake baselines); a real build never sets them.
+const DIST = process.env.SEO_HEAD_DIST ? resolve(process.env.SEO_HEAD_DIST) : resolve(__dirname, '../dist')
+const BASELINE = process.env.SEO_HEAD_BASELINE
+  ? resolve(process.env.SEO_HEAD_BASELINE)
+  : resolve(__dirname, 'seo-head-baseline.json')
+const REGISTRY = process.env.SEO_HEAD_REGISTRY || CERT_REGISTRY_PATH
 const UPDATE =
   process.argv.includes('--update') || process.env.UPDATE_SEO_HEAD_BASELINE === '1'
+const ADD_ONLY = process.argv.includes('--add-only')
 
 // Platform JSON-LD nodes locked by check-person-graph; excluded from this guard.
 const PLATFORM_IDS = new Set([
@@ -263,67 +276,125 @@ for (const file of files) {
 }
 
 const currentKeys = Object.keys(current).sort()
-const currentSorted = Object.fromEntries(currentKeys.map((k) => [k, current[k]]))
 
-// --- Update mode: rewrite the baseline and exit ---
-if (UPDATE) {
-  writeFileSync(BASELINE, JSON.stringify(currentSorted, null, 2) + '\n')
-  console.log(
-    `\n✅ SEO <head> baseline updated: ${currentKeys.length} indexable page(s) written to\n   ${relative(resolve(__dirname, '..'), BASELINE)}`,
-  )
-  process.exit(0)
+function readBaseline(path) {
+  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null
 }
 
-// --- Compare against the committed baseline ---
-if (!existsSync(BASELINE)) {
-  fail(
-    `No baseline at ${BASELINE}.\n   Generate it once with:  node scripts/check-seo-head.mjs --update`,
-  )
-}
-const baseline = JSON.parse(readFileSync(BASELINE, 'utf8'))
-const baselineKeys = Object.keys(baseline).sort()
-
-const problems = []
-
-// Page set changes.
-for (const route of currentKeys) {
-  if (!(route in baseline)) problems.push(`NEW indexable page not in baseline: ${route}`)
-}
-for (const route of baselineKeys) {
-  if (!(route in current)) problems.push(`indexable page MISSING from build: ${route}`)
-}
-
-// Field-level drift for pages present in both.
+// Compare a baseline against the build. Returns the problems found.
 function diffField(route, field, expected, actual) {
   const e = JSON.stringify(expected)
   const a = JSON.stringify(actual)
-  if (e !== a) {
-    problems.push(`${route} > ${field} DRIFTED\n      expected: ${e}\n      actual:   ${a}`)
-  }
+  return e !== a ? [`${route} > ${field} DRIFTED\n      expected: ${e}\n      actual:   ${a}`] : []
 }
-for (const route of currentKeys) {
-  if (!(route in baseline)) continue
-  const cur = current[route]
-  const base = baseline[route]
-  diffField(route, 'title', base.title, cur.title)
-  diffField(route, 'canonical', base.canonical, cur.canonical)
+function diffPage(route, base, cur) {
+  const out = [
+    ...diffField(route, 'title', base.title, cur.title),
+    ...diffField(route, 'canonical', base.canonical, cur.canonical),
+  ]
   // Per-meta-key diff so the failure names the exact tag that moved.
   const metaKeys = new Set([...Object.keys(base.meta || {}), ...Object.keys(cur.meta || {})])
   for (const k of [...metaKeys].sort()) {
-    diffField(route, `meta[${k}]`, (base.meta || {})[k] ?? null, (cur.meta || {})[k] ?? null)
+    out.push(...diffField(route, `meta[${k}]`, (base.meta || {})[k] ?? null, (cur.meta || {})[k] ?? null))
   }
-  diffField(route, 'jsonld', base.jsonld, cur.jsonld)
+  out.push(...diffField(route, 'jsonld', base.jsonld, cur.jsonld))
+  return out
+}
+
+const main = readBaseline(BASELINE)
+if (!main && (!UPDATE || ADD_ONLY)) {
+  fail(`No baseline at ${BASELINE}. Generate it with node scripts/check-seo-head.mjs --update`)
+}
+
+const certs = readRegistryCerts(REGISTRY)
+function examFor(route) {
+  return certs.find(c => {
+    const root = `${c.provider}/${c.code}`
+    return route === `${root}.html` || route.startsWith(root + '/')
+  })
+}
+
+function examFile(cert) {
+  return resolve(dirname(BASELINE), `seo-head-baseline.${cert.code}.json`)
+}
+
+function inMain(cert) {
+  if (!cert) return true
+  // When creating the first baseline, preserve any separate exam files.
+  return main ? `${cert.provider}/${cert.code}.html` in main : !existsSync(examFile(cert))
+}
+
+const problems = []
+for (const route of currentKeys) {
+  const cert = examFor(route)
+  if (cert && cert.status !== 'active') {
+    problems.push(`${route} is indexable while the switch is off (${cert.code} status is not active)`)
+  }
+}
+
+if (UPDATE && !ADD_ONLY) {
+  if (problems.length) fail(problems.join('\n'))
+  const mainKeys = currentKeys.filter(route => inMain(examFor(route)))
+  const mainSorted = Object.fromEntries(mainKeys.map(k => [k, current[k]]))
+  writeFileSync(BASELINE, JSON.stringify(mainSorted, null, 2) + '\n')
+  console.log(`\n✅ SEO <head> baseline updated: ${mainKeys.length} indexable page(s) written to ${BASELINE}`)
+  process.exit(0)
+}
+
+const baseline = { ...main }
+const extras = new Map()
+for (const cert of certs) {
+  if (cert.status !== 'active') continue
+  const entries = readBaseline(examFile(cert)) ?? {}
+  for (const [route, entry] of Object.entries(entries)) {
+    if (route in baseline) problems.push(`${route} is in both baseline files`)
+    else if (examFor(route) !== cert || inMain(cert)) problems.push(`${route} does not belong in ${examFile(cert)}`)
+    else baseline[route] = entry
+  }
+  if (!inMain(cert)) extras.set(cert, entries)
+}
+
+const changed = new Set()
+for (const route of currentKeys) {
+  if (route in baseline) {
+    problems.push(...diffPage(route, baseline[route], current[route]))
+    continue
+  }
+  const cert = examFor(route)
+  if (UPDATE && ADD_ONLY && extras.has(cert)) {
+    extras.get(cert)[route] = current[route]
+    changed.add(cert)
+  } else {
+    problems.push(`NEW indexable page not in baseline: ${route}`)
+  }
+}
+for (const route of Object.keys(baseline).sort()) {
+  if (!(route in current)) problems.push(`indexable page MISSING from build: ${route}`)
+}
+
+if (UPDATE && ADD_ONLY) {
+  // Check all files before writing any additions.
+  if (problems.length) fail(`--add-only REFUSED, nothing written:\n   - ${problems.join('\n   - ')}`)
+  for (const cert of changed) {
+    const entries = extras.get(cert)
+    const sorted = Object.fromEntries(Object.keys(entries).sort().map(k => [k, entries[k]]))
+    writeFileSync(examFile(cert), JSON.stringify(sorted, null, 2) + '\n')
+    console.log(`✅ --add-only: added new pages to ${examFile(cert)}`)
+  }
+  if (!changed.size) console.log('--add-only: no new exam pages. Nothing written.')
+  process.exit(0)
 }
 
 if (problems.length > 0) {
   fail(
     `SEO <head> snapshot DRIFTED: ${problems.length} change(s) vs baseline:\n   - ${problems.join('\n   - ')}\n\n` +
       `If this SEO change is INTENTIONAL, re-bless the baseline in the same commit:\n` +
-      `   npm run build && node scripts/check-seo-head.mjs --update && git add scripts/seo-head-baseline.json`,
+      `   npm run build && node scripts/check-seo-head.mjs --update && git add scripts/seo-head-baseline.json\n` +
+      `New public exam pages only: node scripts/check-seo-head.mjs --update --add-only`,
   )
 }
 
 console.log(
   `\n✅ SEO <head> snapshot PASSED: title / description / canonical / robots / og / twitter / ` +
-    `per-page JSON-LD byte-identical to baseline across all ${currentKeys.length} indexable page(s).`,
+    `per-page JSON-LD byte-identical to baseline across all ${currentKeys.length} indexable page(s)`,
 )

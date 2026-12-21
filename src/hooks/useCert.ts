@@ -74,9 +74,11 @@ export function useCert(): Certification {
   const urlCert = getCertByPath(provider, certCode)
   const cert = urlCert ?? CERTIFICATIONS[storedCode] ?? CERTIFICATIONS[DEFAULT_CERT_ID]
 
-  // Persist the URL cert so cert-less routes inherit it on next render.
+  // Persist the URL cert so cert-less routes inherit it on next render. A local
+  // cert (AZ-900) is never persisted: it is listed nowhere, so later pages and
+  // the header must keep defaulting to the last listed cert.
   useEffect(() => {
-    if (urlCert && urlCert.code !== storedCode) {
+    if (urlCert && urlCert.status !== 'local' && urlCert.code !== storedCode) {
       setActiveCert(urlCert.code)
     }
   }, [urlCert, storedCode])
