@@ -157,7 +157,7 @@ test('exam and domain headings follow examSections for CLF, AIF and AZ-900', asy
     domains: /^Practice .+ by (exam domain|skill area)$/,
     platform: /^Built to mirror the real exam$/,
     realism: /^How our practice exams match the real exam$/,
-    samples: /^(Every question includes a detailed explanation|AZ-900 sample questions|Sample .+ questions)$/,
+    samples: /^(Every question includes a detailed explanation|.+ sample questions|Sample .+ questions)$/,
     blog: /^Latest (from the blog|blog posts)$/,
     faq: /^Frequently asked questions$/,
     others: /^Other (practice exams|.+ domains|AZ-900 skill areas)$/,

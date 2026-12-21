@@ -23,7 +23,6 @@ import ComingSoonBanner from '../../components/ComingSoonBanner.astro'
 import AboutCard from '../../components/landing/AboutCard.astro'
 import ExamRealismTable from '../../components/ExamRealismTable.astro'
 import ExamSamples from '../../components/ExamSamples.astro'
-import ExplanationShowcase from '../../components/ExplanationShowcase.astro'
 import Faq from '../../components/Faq.astro'
 import LastUpdatedStamp from '../../components/LastUpdatedStamp.astro'
 import CertDashboardIsland from '../../components/CertDashboardIsland.tsx'
@@ -352,7 +351,7 @@ const faqEntries = exam.faq?.map(({ question, answer, category, links }) => ({
             <section id="domains" data-reveal class="scroll-mt-20">
               <p class="kicker" aria-hidden="true">Practice by {partName}</p>
               <h2 class="font-display text-[1.75rem] md:text-[2.25rem] font-semibold tracking-[-0.02em] text-text-primary mb-2">
-                Practice {cert.shortName} by {provider.partInFull}
+                Practice <span class="whitespace-nowrap">{cert.shortName}</span> by {provider.partInFull}
               </h2>
               <p class="text-lead mb-8">
                 Focused question sets for every {provider.partInFull}, with instant feedback on each answer.
@@ -389,7 +388,7 @@ const faqEntries = exam.faq?.map(({ question, answer, category, links }) => ({
           {shows('realism') && <ExamRealismTable cert={cert} />}
 
           {/* The samples of exam.json, or one explained question. (R23.2) */}
-          {shows('samples') && (exam.samples?.exam ? <ExamSamples cert={cert} exam={exam} /> : <ExplanationShowcase cert={cert} />)}
+          {shows('samples') && <ExamSamples cert={cert} exam={exam} />}
 
           {/* Latest from the blog (audit W13) */}
           {shows('blog') && (
