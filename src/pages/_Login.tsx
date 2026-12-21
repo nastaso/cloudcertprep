@@ -388,8 +388,8 @@ export function Login() {
                     <Target className="w-5 h-5 text-brand" aria-hidden="true" />
                   </div>
                   <div>
-                    <h2 className="text-text-primary font-semibold mb-1">Domain practice</h2>
-                    <p className="text-text-muted text-sm">Practice one domain at a time with instant feedback</p>
+                    <h2 className="text-text-primary font-semibold mb-1">Topic practice</h2>
+                    <p className="text-text-muted text-sm">Practice one topic at a time with instant feedback</p>
                   </div>
                 </div>
 
@@ -399,7 +399,7 @@ export function Login() {
                   </div>
                   <div>
                     <h2 className="text-text-primary font-semibold mb-1">Progress tracking</h2>
-                    <p className="text-text-muted text-sm">Monitor your scores across all domains and review past attempts</p>
+                    <p className="text-text-muted text-sm">Monitor your scores across all topics and review past attempts</p>
                   </div>
                 </div>
 
