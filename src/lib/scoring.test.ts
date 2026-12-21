@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  benchmarkLabel,
   calculateScaledScore,
   isPassed,
   getDomainScore,
@@ -477,6 +478,10 @@ describe('questionPoints', () => {
     expect(isPassed(calculateScaledScore(5, 7), CERTIFICATIONS['az-900'].passingScore)).toBe(true)
     expect(calculateScaledScore(0, 7)).toBe(100)
     expect(isPassed(calculateScaledScore(4, 7), CERTIFICATIONS['az-900'].passingScore)).toBe(false)
+  })
+
+  it('names a benchmark result above, at or below, never passed or failed', () => {
+    expect([743, 700, 699].map(score => benchmarkLabel(score, 700))).toEqual(['Above 700', 'At 700', 'Below 700'])
   })
 
   it('summed over an AWS exam, gives exactly the old correct count and scaled score', () => {

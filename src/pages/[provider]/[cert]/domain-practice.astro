@@ -7,7 +7,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro'
 import AppIsland from '../../../components/AppIsland.tsx'
 import Breadcrumb from '../../../components/Breadcrumb.astro'
-import { getExamStaticPaths, partTitle, providerOf, savesAttempts, type Certification } from '../../../data/certifications'
+import { getExamStaticPaths, partTitle, providerOf, type Certification } from '../../../data/certifications'
 import { canonicalFor } from '../../../lib/seo-data'
 
 export const getStaticPaths = () => getExamStaticPaths()
@@ -21,8 +21,7 @@ const certPath = `/${cert.provider}/${cert.code}`
 const { partName, tagline } = providerOf(cert)
 const partWords = partName.replace(/\b\w/g, c => c.toUpperCase())
 const title = `${cert.shortName} ${partWords} Practice · CloudCertPrep`
-// An exam that saves nothing has no spaced repetition.
-const description = `Practice ${cert.name} questions by ${partName} with instant feedback and ${savesAttempts(cert) ? 'adaptive spaced repetition' : 'explanations'}.`
+const description = `Practice ${cert.name} questions by ${partName} with instant feedback and adaptive spaced repetition.`
 const canonical = canonicalFor(`${certPath}/domain-practice`)
 
 // Orientation breadcrumb (UX only: the page is noindex, so no SEO weight).

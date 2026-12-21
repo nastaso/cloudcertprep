@@ -39,25 +39,15 @@ describe('isCertPublic (the one switch)', () => {
   })
 })
 
-describe('savesAttempts (saving no longer follows the switch)', () => {
-  it('an active cert with saveAttempts false saves nothing', () => {
-    expect(savesAttempts({ ...az, status: 'active', saveAttempts: false })).toBe(false)
-  })
-
-  it('an active cert without the flag saves as today', () => {
-    expect(savesAttempts({ ...az, status: 'active', saveAttempts: undefined })).toBe(true)
+describe('savesAttempts', () => {
+  it('every live cert saves', () => {
+    expect(savesAttempts({ ...az, status: 'active' })).toBe(true)
     expect(savesAttempts(CERTIFICATIONS['clf-c02'])).toBe(true)
     expect(savesAttempts(CERTIFICATIONS['aif-c01'])).toBe(true)
   })
 
   it('a local cert never saves', () => {
-    expect(savesAttempts({ ...az, status: 'local', saveAttempts: undefined })).toBe(false)
-  })
-
-  it('AZ-900 saves nothing in both switch states', () => {
-    expect(az.saveAttempts).toBe(false)
-    expect(savesAttempts(fixture('local')['az-900'])).toBe(false)
-    expect(savesAttempts(fixture('active')['az-900'])).toBe(false)
+    expect(savesAttempts({ ...az, status: 'local' })).toBe(false)
   })
 
   it('the mock and domain practice decide saving and sign-in nudges through savesAttempts only', () => {

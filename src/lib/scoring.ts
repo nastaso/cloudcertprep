@@ -348,6 +348,11 @@ export function questionPoints(
   return { earned: correct ? 1 : 0, possible: 1 }
 }
 
+/** Result of an exam whose pass mark is only a practice benchmark (`scoreIsBenchmark`): "Above 700". */
+export function benchmarkLabel(scaledScore: number, benchmark: number): string {
+  return `${scaledScore > benchmark ? 'Above' : scaledScore === benchmark ? 'At' : 'Below'} ${benchmark}`
+}
+
 /**
  * Format total minutes into compact "Xh Ym" display
  */

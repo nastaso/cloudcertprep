@@ -9,11 +9,11 @@ import { logError } from '../lib/logger'
 import { LoadingSpinner } from '../components/LoadingSpinner'
 import { Skeleton } from '../components/Skeleton'
 import type { Question, ExamAttempt } from '../types'
-import { formatTime } from '../lib/scoring'
+import { benchmarkLabel, formatTime, questionPoints } from '../lib/scoring'
 import { formatRelativeDate } from '../lib/formatting'
 import { loadAllQuestions } from '../data/questions'
 import { REMOVED_QUESTIONS } from '../data/removed'
-import { CERTIFICATIONS, getCertDomains } from '../data/certifications'
+import { CERTIFICATIONS, getCertDomains, partTitle, providerOf } from '../data/certifications'
 import { Modal } from '../components/Modal'
 import { QuestionReviewCard } from '../components/QuestionReviewCard'
 import { TrendingUp, Check, X, Trash2, AlertTriangle, ChevronDown, ChevronRight, RotateCw } from 'lucide-react'
@@ -30,7 +30,7 @@ interface AttemptQuestionRow {
   domain_id: number
 }
 
-type ReviewFilter = 'all' | 'incorrect' | 'flagged'
+type ReviewFilter = 'all' | 'incorrect' | 'partly' | 'flagged'
 type ResultFilter = 'all' | 'passed' | 'failed'
 /** Special value for the cert filter representing "all certifications". */
 const CERT_FILTER_ALL = '__all__'
@@ -61,8 +61,20 @@ function AttemptReviewPanel({
   onDomainFilterChange: (d: number | null) => void
   onQuestionIndexChange: (i: number) => void
 }) {
+  const cert = CERTIFICATIONS[certCode]
+  // Per-part scoring certs: some points but not all is "partly right", as on
+  // the question card. The rows store only "fully right", so count the points here.
+  const partlyIds = new Set(cert?.partialCredit
+    ? aqList.filter(aq => {
+        const q = !aq.is_correct && aq.user_answer ? questionBank.find(q => q.id === aq.question_id) : undefined
+        return q && questionPoints(q, aq.user_answer!.split(','), cert).earned > 0
+      }).map(aq => aq.question_id)
+    : [])
+  const isPartly = (aq: AttemptQuestionRow) => partlyIds.has(aq.question_id)
+  const isIncorrect = (aq: AttemptQuestionRow) => !aq.is_correct && !isPartly(aq)
   const filtered = aqList.filter(aq => {
-    if (reviewFilter === 'incorrect' && aq.is_correct) return false
+    if (reviewFilter === 'incorrect' && !isIncorrect(aq)) return false
+    if (reviewFilter === 'partly' && !isPartly(aq)) return false
     if (reviewFilter === 'flagged' && !aq.was_flagged) return false
     if (reviewDomainFilter !== null && aq.domain_id !== reviewDomainFilter) return false
     return true
@@ -74,9 +86,10 @@ function AttemptReviewPanel({
     <div className="space-y-3">
       {/* Review Filters */}
       <div className="flex flex-wrap gap-2">
-        {(['all', 'incorrect', 'flagged'] as const).map(f => {
+        {(cert?.partialCredit ? ['all', 'incorrect', 'partly', 'flagged'] as const : ['all', 'incorrect', 'flagged'] as const).map(f => {
           const count = f === 'all' ? aqList.length
-            : f === 'incorrect' ? aqList.filter(q => !q.is_correct).length
+            : f === 'incorrect' ? aqList.filter(isIncorrect).length
+            : f === 'partly' ? partlyIds.size
             : aqList.filter(q => q.was_flagged).length
           const isDisabled = f !== 'all' && count === 0
           return (
@@ -89,7 +102,7 @@ function AttemptReviewPanel({
                 isDisabled ? 'opacity-50 cursor-not-allowed' : ''
               }`}
             >
-              {f === 'all' ? 'All' : f === 'incorrect' ? 'Incorrect' : 'Flagged'} ({count})
+              {f === 'all' ? 'All' : f === 'incorrect' ? 'Incorrect' : f === 'partly' ? 'Partly right' : 'Flagged'} ({count})
             </button>
           )
         })}
@@ -102,7 +115,7 @@ function AttemptReviewPanel({
           aria-pressed={reviewDomainFilter === null}
           className={filterChipClass({ active: reviewDomainFilter === null, surface: 'dark', size: 'sm' })}
         >
-          All Domains
+          {`All ${cert ? partTitle(cert) : 'Domain'}s`}
         </button>
         {Object.entries(domains).map(([id, name]) => {
           const domainId = Number(id)
@@ -125,7 +138,7 @@ function AttemptReviewPanel({
           const isInFiltered = filtered.some(f => f.question_id === aq.question_id)
           const isCurrent = currentAq?.question_id === aq.question_id
           const answered = aq.user_answer != null && aq.user_answer !== ''
-          const stateLabel = !answered ? 'not answered' : aq.is_correct ? 'correct' : 'incorrect'
+          const stateLabel = !answered ? 'not answered' : aq.is_correct ? 'correct' : isPartly(aq) ? 'partly right' : 'incorrect'
           const flagLabel = aq.was_flagged ? ', flagged' : ''
           const ariaLabel = `Question ${idx + 1}: ${stateLabel}${flagLabel}`
           return (
@@ -140,6 +153,7 @@ function AttemptReviewPanel({
               aria-current={isCurrent ? 'true' : undefined}
               className={reviewCellClass({
                 correct: aq.is_correct,
+                partial: isPartly(aq),
                 answered,
                 current: isCurrent,
                 flagged: aq.was_flagged,
@@ -153,6 +167,9 @@ function AttemptReviewPanel({
       </div>
       <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-text-muted">
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-success/15 border border-success/30"></span> Correct</span>
+        {cert?.partialCredit && (
+          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-warning/15 border border-warning/40"></span> Partly right</span>
+        )}
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-danger/10 border border-danger/25"></span> Incorrect</span>
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-text-muted/10 border border-text-muted/30"></span> Not answered</span>
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-bg-dark ring-2 ring-warning"></span> Flagged</span>
@@ -468,7 +485,16 @@ export function History() {
   const endIndex = itemsPerPage === PAGE_SIZE_ALL ? filteredAttempts.length : startIndex + itemsPerPage
   const paginatedAttempts = filteredAttempts.slice(startIndex, endIndex)
 
-  const passedAttempts = attempts.filter(a => a.passed).length
+  // The chips speak for the exams in view: a practice benchmark is never
+  // called passed or failed.
+  const scopedAttempts = certFilter === CERT_FILTER_ALL ? attempts : attempts.filter(a => a.cert_code === certFilter)
+  const passedAttempts = scopedAttempts.filter(a => a.passed).length
+  const benchmarkCount = scopedAttempts.filter(a => CERTIFICATIONS[a.cert_code]?.scoreIsBenchmark).length
+  const [passedLabel, failedLabel] = benchmarkCount === 0
+    ? ['Passed', 'Failed']
+    : benchmarkCount === scopedAttempts.length
+      ? ['Benchmark reached', 'Below benchmark']
+      : ['Passed or benchmark reached', 'Failed or below benchmark']
 
   const scopedCertConfig = certFilter !== CERT_FILTER_ALL ? CERTIFICATIONS[certFilter] : null
   const resetScopeLabel = scopedCertConfig ? scopedCertConfig.shortName : 'all certifications'
@@ -549,27 +575,27 @@ export function History() {
               stay visible above the error band and retry button. */}
           {!loadError && user && (
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => setFilter('all')}
                   aria-pressed={filter === 'all'}
                   className={filterChipClass({ active: filter === 'all' })}
                 >
-                  All ({attempts.length})
+                  All ({scopedAttempts.length})
                 </button>
                 <button
                   onClick={() => setFilter('passed')}
                   aria-pressed={filter === 'passed'}
                   className={filterChipClass({ active: filter === 'passed' })}
                 >
-                  Passed ({passedAttempts})
+                  {`${passedLabel} (${passedAttempts})`}
                 </button>
                 <button
                   onClick={() => setFilter('failed')}
                   aria-pressed={filter === 'failed'}
                   className={filterChipClass({ active: filter === 'failed' })}
                 >
-                  Failed ({attempts.length - passedAttempts})
+                  {`${failedLabel} (${scopedAttempts.length - passedAttempts})`}
                 </button>
               </div>
 
@@ -672,7 +698,9 @@ export function History() {
                                   wrapped line start on mobile. */}
                               <div className="flex items-center gap-2">
                                 <h2 className="text-sm md:text-base font-semibold text-text-primary">
-                                  {attempt.passed ? 'Passed' : 'Failed'}
+                                  {attemptCert?.scoreIsBenchmark
+                                    ? benchmarkLabel(attempt.scaled_score, attemptCert.passingScore)
+                                    : attempt.passed ? 'Passed' : 'Failed'}
                                 </h2>
                                 {attemptCert && (
                                   <span className="px-2 py-0.5 rounded-full font-mono text-[10px] md:text-[11px] font-semibold bg-bg-dark border border-border-hairline text-text-muted uppercase tracking-wide">
@@ -684,7 +712,10 @@ export function History() {
                                 {formatRelativeDate(attempt.attempted_at)} · {formatTime(attempt.time_taken_seconds)}
                               </p>
                               <p className="text-text-muted text-xs md:text-sm mt-0.5">
-                                {attempt.correct_answers}/{attempt.total_questions} correct ({Math.round(attempt.score_percent)}%)
+                                {/* With per-part scoring the percent counts points, so it never sits behind a question count. */}
+                                {attemptCert?.partialCredit
+                                  ? `${attempt.correct_answers}/${attempt.total_questions} fully right · ${Math.round(attempt.score_percent)}% of points`
+                                  : `${attempt.correct_answers}/${attempt.total_questions} correct (${Math.round(attempt.score_percent)}%)`}
                               </p>
                             </div>
                           </div>
@@ -695,7 +726,7 @@ export function History() {
                         </div>
 
                         <div>
-                          <p className="text-xs md:text-sm font-semibold text-text-primary mb-2">Domain breakdown</p>
+                          <p className="text-xs md:text-sm font-semibold text-text-primary mb-2">{`${attemptCert ? partTitle(attemptCert) : 'Domain'} breakdown`}</p>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                             {Object.entries(attemptDomains).map(([id, name]) => {
                               const domainId = Number(id)
@@ -826,7 +857,7 @@ export function History() {
               <p className="text-text-primary text-sm font-medium mb-1">This action cannot be undone</p>
               <p className="text-text-muted text-sm">
                 {scopedCertConfig
-                  ? `This will permanently delete all your ${scopedCertConfig.shortName} exam history, question responses, and domain mastery progress. Other certifications are not affected. Switch the cert filter at the top of the page to scope the reset differently.`
+                  ? `This will permanently delete all your ${scopedCertConfig.shortName} exam history, question responses, and ${providerOf(scopedCertConfig).partName} mastery progress. Other certifications are not affected. Switch the cert filter at the top of the page to scope the reset differently.`
                   : 'This will permanently delete your exam history, question responses, and domain mastery progress across every certification. To reset only one cert, switch the cert filter at the top of the page first.'}
               </p>
             </div>

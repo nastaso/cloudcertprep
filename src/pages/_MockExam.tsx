@@ -160,6 +160,7 @@ export function MockExam() {
   const cert = useCert()
   const { partName } = providerOf(cert)
   const part = partTitle(cert)
+  const perPart = `per-${partName.replace(' ', '-')}`
   const [screen, setScreen] = useState<ExamScreen>('start')
   const [questions, setQuestions] = useState<Question[]>([])
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -570,11 +571,9 @@ export function MockExam() {
     // saved time and a backward jump can't discard a completed attempt. (item 3)
     const { timeTaken, isTooShort } = computeExamTiming(startTime, Date.now(), cert.examTimeSeconds)
     const isGuest = !user
-    // A cert that does not save attempts (`savesAttempts`: a `local` cert, or
-    // a live one with `saveAttempts: false`, AZ-900 at launch) never
+    // A cert that does not save attempts (`savesAttempts`: a hidden one) never
     // writes to the database: no attempt rows and no guest snapshot for useAuth
-    // to flush at sign-in. Its points-based score and the History page do not
-    // fit together yet, and a real-account test comes before saving is on.
+    // to flush at sign-in.
     const localOnly = !savesAttempts(cert)
 
     const results = questions.map((q, idx) => {
@@ -882,7 +881,7 @@ export function MockExam() {
                 onSignIn={() => goToLogin(navigate, location)}
                 location="mock_exam_start"
                 title="Save your score and progress"
-                body={`Guest mode is fully functional, but your score, time, and per-${partName} breakdown will not be saved to your history.`}
+                body={`Guest mode is fully functional, but your score, time, and ${perPart} breakdown will not be saved to your history.`}
                 ctaLabel="Sign in to save this attempt"
                 noTopMargin
               />
@@ -915,7 +914,7 @@ export function MockExam() {
               pre-signup share is pure top-of-funnel, but the quiet pill styling
               keeps it secondary to UnlockCTA. Score data never rides in the
               shared URL. (Growth Build 1, phase 1) */}
-          {/* No "I passed" share for a benchmark-only score (AZ-900, local). */}
+          {/* No "I passed" share for a benchmark-only score (AZ-900). */}
           {results!.passed && !cert.scoreIsBenchmark && (
             <div className="flex justify-end">
               <ShareResultButton
@@ -1039,7 +1038,7 @@ export function MockExam() {
               title={results!.passed ? 'Sign in to save this win' : `Sign in to target your weak ${partName}s`}
               body={
                 results!.passed
-                  ? `Create a free account to save this attempt, track your score over time, and keep your per-${partName} breakdown.`
+                  ? `Create a free account to save this attempt, track your score over time, and keep your ${perPart} breakdown.`
                   : `Create a free account to save this attempt and get adaptive practice focused on the ${partName}s you scored lowest in.`
               }
               ctaLabel="Sign in to save this attempt"

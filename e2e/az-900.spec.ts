@@ -13,7 +13,7 @@ import {
 } from './az900Fixture'
 
 /**
- * AZ-900 (local, logged out): the three new formats answered by keyboard, and
+ * AZ-900 (logged out): the three new formats answered by keyboard, and
  * the exam behaviour (incomplete-answer warning, review flag,
  * explanations hidden until the end, points per question, the 700 practice
  * benchmark, auto submit at time out). The bank is the fixed fixture of
@@ -173,9 +173,9 @@ test('an AZ-900 exam warns on incomplete answers, keeps the review flag, hides e
   await expect(page.getByText('5 of 7', { exact: true })).toBeVisible()
   await expect(page.getByText('PASSED', { exact: true })).toHaveCount(0)
   await expect(page.getByText(/^743\s*\/1000$/)).toBeVisible()
-  // Local only: nothing is saved, and the page says so instead of offering a sign in.
-  await expect(page.getByText('AZ-900 results are not saved to an account yet.')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Sign in to save this attempt' })).toHaveCount(0)
+  // A guest is offered to save the attempt, as on every exam.
+  await expect(page.getByText(/results are not saved/)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Sign in to save this attempt' })).toBeVisible()
 
   // Review: points per question, the explanation and the Learn link appear now.
   await page.getByRole('button', { name: 'Review questions' }).click()
@@ -241,17 +241,17 @@ test('the AZ-900 exam submits itself when the 45 minutes run out', async ({ page
   await expect(page.getByText('BELOW 700', { exact: true })).toBeVisible()
   await expect(page.getByText('45m', { exact: true })).toBeVisible()
 
-  // A 45 minute guest run is long enough to be saved on an AWS exam; a local
-  // cert stores no guest snapshot for the sign-in to send to the database.
-  expect(await page.evaluate(() => localStorage.getItem('cloudcertprep_pending_attempt'))).toBeNull()
-  await expect(page.getByRole('button', { name: 'Sign in to save this attempt' })).toHaveCount(0)
-  await expect(page.getByText('AZ-900 results are not saved to an account yet.')).toBeVisible()
+  // The guest snapshot waits for a sign-in. Its score counts points.
+  const pending = await page.evaluate(() => JSON.parse(localStorage.getItem('cloudcertprep_pending_attempt')!))
+  expect(pending.certCode).toBe('az-900')
+  expect(pending.attempt).toMatchObject({ passed: false, total_questions: 3, correct_answers: 1, scaled_score: Math.round(100 + (earned / 7) * 900) })
+  expect(pending.attempt.score_percent).toBeCloseTo((earned / 7) * 100)
+  await expect(page.getByRole('button', { name: 'Sign in to save this attempt' })).toBeVisible()
 })
 
 test('a part-answered question shows in the navigator, the toolbar Submit warns, and the summary links back to it', async ({ page }) => {
   await page.goto(AZ900_EXAM_URL)
-  // The start screen offers no sign in to save either (local cert).
-  await expect(page.getByText('Save your score and progress')).toHaveCount(0)
+  await expect(page.getByText('Save your score and progress')).toBeVisible()
   await startAz900Exam(page)
   // Benchmark wording in the page description, no pass mark; tab title counts the questions served.
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /700 as a practice benchmark, not a pass prediction/)
@@ -290,14 +290,13 @@ test('a part-answered question shows in the navigator, the toolbar Submit warns,
 
 test('AZ-900 practice tells a screen reader "Partly right" and the points, as the screen shows', async ({ page }) => {
   await page.goto(AZ900_PRACTICE_URL)
-  await expect(page.getByText('Unlock spaced repetition and saved mastery')).toHaveCount(0)
   const domain1 = page.getByRole('button', { name: /^Practice Cloud Concepts: / })
   await expect(domain1).toBeVisible({ timeout: 15000 })
-  await expect(page).toHaveTitle('AZ-900 Skill Area Practice · CloudCertPrep')
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Practice Microsoft Azure Fundamentals questions by skill area. Get feedback and an explanation after each answer.')
+  await expect(page.getByText('Unlock spaced repetition and saved mastery')).toBeVisible()
+  await expect(page).toHaveTitle('AZ-900 Skill Area Practice with Spaced Repetition · CloudCertPrep')
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^Practice Microsoft Azure Fundamentals \(AZ-900\) questions by skill area\./)
   await domain1.click()
-  await expect(page.getByText('Choose how many questions to answer. You get feedback after each question. AZ-900 results are not saved yet.')).toBeVisible()
-  await expect(page.locator('main')).not.toContainText(/spaced repetition|smart practice|sign in to save/i)
+  await expect(page.locator('main')).toContainText('Guest mode: your results will not be saved. Sign in to save per-skill-area mastery')
   await page.getByRole('button', { name: 'Start practice', exact: true }).click()
 
   // Two of three statements right: Yes, No, No against the key Yes, No, Yes.
@@ -315,12 +314,10 @@ test('AZ-900 practice tells a screen reader "Partly right" and the points, as th
 
   await page.getByRole('button', { name: 'End session' }).click()
   const confirm = page.getByRole('dialog', { name: 'End this session?' })
-  await expect(confirm).toContainText('You can review your answers when you finish. AZ-900 results are not saved yet.')
-  await expect(confirm).not.toContainText(/will be saved|sign in to save/i)
+  await expect(confirm).toContainText('Your results will be shown (sign in to save progress).')
   await confirm.getByRole('button', { name: 'Keep practicing' }).click()
 
   await page.getByRole('button', { name: /Finish session|Next question/ }).click()
-  await expect(page.getByText('AZ-900 results are not saved to an account yet.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Question 1: partly right' })).toBeVisible()
-  await expect(page.getByText("Don't lose this progress")).toHaveCount(0)
+  await expect(page.getByText("Don't lose this progress")).toBeVisible()
 })

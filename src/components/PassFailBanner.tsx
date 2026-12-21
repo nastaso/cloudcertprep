@@ -1,4 +1,5 @@
 import { useCountUp } from '../hooks/useCountUp'
+import { benchmarkLabel } from '../lib/scoring'
 
 interface PassFailBannerProps {
   passed: boolean
@@ -33,7 +34,7 @@ export function PassFailBanner({ passed, scaledScore, percent, benchmark }: Pass
     ? 'bg-success/15 text-success'
     : 'bg-danger/15 text-danger'
   const badgeLabel = benchmark !== undefined
-    ? `${scaledScore > benchmark ? 'ABOVE' : scaledScore === benchmark ? 'AT' : 'BELOW'} ${benchmark}`
+    ? benchmarkLabel(scaledScore, benchmark).toUpperCase()
     : passed ? 'PASSED' : 'FAILED'
   const subtitle = benchmark !== undefined
     ? `${benchmark} is a practice benchmark, not a pass prediction.`

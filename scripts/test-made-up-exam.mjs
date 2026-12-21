@@ -130,8 +130,7 @@ async function checkPages() {
       check(`${route} question cards`, cards.length === (route === path ? 2 : 5))
       check(`${route} FAQPage`, schema('FAQPage')?.mainEntity.some(q => q.name.includes('NB-100')))
     }
-    const saving = text(main).match(/\b(spaced repetition|mastery|sign in)\b/i)
-    check(`${route} has no saving prompts${saving ? ' (' + saving[0] + ')' : ''}`, !saving)
+    check(`${route} never says that results are not saved`, !/not saved/i.test(text(main)))
     if (route === path) {
       check('Exam links to both modules', modules.every(url => links.includes(url)))
       check('Course JSON-LD', schema('Course')?.url === site + path)

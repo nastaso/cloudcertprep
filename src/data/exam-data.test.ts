@@ -23,9 +23,6 @@ for (const [path, exam] of Object.entries(files)) {
       for (const [, name] of JSON.stringify(exam).matchAll(/\{([^{}"]+)\}/g)) {
         expect(['count', 'label', 'total', 'area', 'range']).toContain(name)
       }
-      if (cert.saveAttempts === false) {
-        expect(JSON.stringify(exam)).not.toMatch(/spaced repetition|adaptive|mastery|progress tracking/i)
-      }
     })
 
     it('keeps labels within bank counts and samples in their own domains', async () => {

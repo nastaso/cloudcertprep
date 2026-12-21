@@ -74,7 +74,6 @@ const exam = getExam(cert.code)
 const area = exam.domains?.[domain.id]
 const provider = providerOf(cert)
 const { partName, guideName } = provider
-const saves = savesAttempts(cert)
 const weightLabel = getDomainWeightLabel(domain)
 // "Full" is a claim about the real exam, so it needs a published format.
 const mockLabel = hasPublishedLength(cert) ? 'Take a full mock exam' : 'Take a mock exam'
@@ -194,7 +193,7 @@ const faqEntries = exam.domainFaq?.map(({ question, answer }) => {
   },
   {
     question: `How do I practice ${cert.shortName} ${domain.name} questions?`,
-    answer: `Start a free ${partName} practice session for ${domain.name} on CloudCertPrep. No account is needed to practice as a guest.${saves ? ' If you sign in, spaced repetition shows you the questions you got wrong, or have not seen yet, more often.' : ''}`,
+    answer: `Start a free ${partName} practice session for ${domain.name} on CloudCertPrep. No account is needed to practice as a guest. If you sign in, spaced repetition shows you the questions you got wrong, or have not seen yet, more often.`,
   },
   {
     question: `How hard is the ${domain.name} ${partName} on the ${cert.shortName} exam?`,
@@ -304,12 +303,13 @@ const levelAccentUi = LEVEL_ACCENT_UI_HEX[cert.level]
           Measured: the stacked mobile column is ~261px and the desktop row is
           ~161px (the previous 125/93 under-reserved and the content jumped). The
           margin lives here, not on the Shell, so the gap to the content is exact. */}
-      {saves && <div class="cc-auth-in mb-10 md:mb-14 min-h-[264px] md:min-h-[164px]">
+      {savesAttempts(cert) && <div class="cc-auth-in mb-10 md:mb-14 min-h-[264px] md:min-h-[164px]">
         <DomainProgressStrip
           certCode={cert.code}
           certShortName={cert.shortName}
           domainId={domain.id}
           domainName={domain.name}
+          partName={partName}
           questionCount={totalDomainQuestions}
           domainPracticeHref={domainPracticeHref}
           certPath={certPath}
@@ -325,13 +325,13 @@ const levelAccentUi = LEVEL_ACCENT_UI_HEX[cert.level]
             The <strong class="text-text-primary">{domain.name}</strong> {partName} of the {cert.name} ({cert.shortName}) exam covers {domain.blurb ?? `the ${domain.name.toLowerCase()} area of the exam`}.{domain.weightRange ? ` It makes up ${domain.weightRange} of the exam in the ${guideName}.` : domain.weight && domain.taskRange ? ` It makes up ${domain.weight}% of your exam score (task statements ${domain.taskRange} in the ${guideName}).` : ''}{hasPublishedLength(cert) ? ` These ${primaryInSentence} match the real exam: the same scenario style and the same difficulty. Every question comes with a full explanation of why the right answer is right and why each wrong option is wrong.` : ' Every question comes with an explanation of the answer.'}
           </p>
           <p>
-            Practice free, with no signup. Every question is original and open source, so you can check it against the {guideName} and documentation. You never have to trust a hidden answer key. There are {totalDomainQuestions}+ questions in this {partName} alone, and {totalCertQuestions.toLocaleString('en-US')}+ across the whole {cert.shortName} bank.{secondaryList ? ` If you searched for ${secondaryList}, these questions cover the same ground.` : ''} {saves && <span class="cc-auth-out">Create a free account to unlock spaced repetition: questions you get wrong come back more often, so your weakest topics get the most practice.</span>}
+            Practice free, with no signup. Every question is original and open source, so you can check it against the {guideName} and documentation. You never have to trust a hidden answer key. There are {totalDomainQuestions}+ questions in this {partName} alone, and {totalCertQuestions.toLocaleString('en-US')}+ across the whole {cert.shortName} bank.{secondaryList ? ` If you searched for ${secondaryList}, these questions cover the same ground.` : ''} <span class="cc-auth-out">Create a free account to unlock spaced repetition: questions you get wrong come back more often, so your weakest topics get the most practice.</span>
           </p>
           <h2 class="text-xl md:text-2xl font-semibold tracking-[-0.01em] text-text-primary pt-2">
             How to use these {primaryInSentence}
           </h2>
           <p>
-            Work through the sample questions below and read each explanation in full, even when you answer correctly. The explanations are where the real learning happens. When this {partName} feels easy, take a {hasPublishedLength(cert) ? 'full-length ' : ''}timed mock exam to build pacing and stamina.{saves ? ' Your domain mastery score will show this area climb as you practice.' : ''}
+            Work through the sample questions below and read each explanation in full, even when you answer correctly. The explanations are where the real learning happens. When this {partName} feels easy, take a {hasPublishedLength(cert) ? 'full-length ' : ''}timed mock exam to build pacing and stamina. Your {partName} mastery score will show this area climb as you practice.
           </p>
           {exam.hubLinks && (
             <p>

@@ -18,7 +18,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import Card from '../components/Card.astro'
 import StatsIsland from '../components/StatsIsland.tsx'
 import snapshot from '../lib/generated/stats-snapshot.json'
-import { CERTIFICATIONS, savesAttempts } from '../data/certifications'
+import { CERTIFICATIONS } from '../data/certifications'
 import { SITE_URL } from '../lib/seo-data'
 import { serializeJsonLd } from '../lib/jsonld'
 
@@ -31,16 +31,15 @@ const overall = snapshot.overall
 // present; otherwise a zeroed placeholder. Property 6 preserved — the figures
 // that DO render still come from the snapshot.
 const snapshotByCode = new Map(snapshot.certs.map((c) => [c.certCode, c]))
-// A live cert whose attempts are not saved (AZ-900 at launch) has no
-// community data to show, so it gets no row.
 const certRows = Object.values(CERTIFICATIONS)
-  .filter((cert) => cert.status === 'active' && savesAttempts(cert))
+  .filter((cert) => cert.status === 'active')
   .map((cert) => {
     const data = snapshotByCode.get(cert.code)
     return {
       certCode: cert.code,
       provider: cert.provider,
       name: cert.name,
+      rateLabel: cert.scoreIsBenchmark ? `Reached the ${cert.passingScore} practice benchmark` : 'Pass rate',
       passRatePercent: data?.passRatePercent ?? 0,
       averageScaledScore: data?.averageScaledScore ?? 0,
       attemptsCompleted: data?.attemptsCompleted ?? 0,
@@ -147,7 +146,7 @@ const datasetJsonLd = serializeJsonLd({
                 </p>
               ) : (
                 <ul class="text-text-muted text-sm space-y-1 list-none p-0">
-                  <li>Pass rate: <span class="text-text-primary font-medium">{c.passRatePercent}%</span></li>
+                  <li>{c.rateLabel}: <span class="text-text-primary font-medium">{c.passRatePercent}%</span></li>
                   <li>Average scaled score: <span class="text-text-primary font-medium">{c.averageScaledScore}/1000</span></li>
                   <li>Attempts completed: <span class="text-text-primary font-medium">{c.attemptsCompleted.toLocaleString('en-US')}</span></li>
                 </ul>

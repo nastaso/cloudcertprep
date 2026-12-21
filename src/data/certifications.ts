@@ -208,15 +208,6 @@ export interface Certification {
    * mock draws per domain only, as the AWS exams always have.
    */
   formatTargets?: { single: number; multi: number; yesno: number; dropdown: number; matching: number }
-  /**
-   * Whether attempts of this cert are saved to a signed-in account (attempt
-   * rows, practice answers, the guest snapshot flushed at sign-in) and whether
-   * the sign-in nudges show. Unset means yes, as for the AWS exams. `false`
-   * keeps saving off even while the cert is live: AZ-900 at launch, until
-   * its formats and points have been checked against the live schema. Read it
-   * through `savesAttempts`; `status` decides listing only.
-   */
-  saveAttempts?: boolean
 }
 
 export const CERTIFICATIONS: Record<string, Certification> = {
@@ -587,7 +578,6 @@ export const CERTIFICATIONS: Record<string, Certification> = {
       { id: 3, name: 'Management and Governance', questionCount: 132, examProportion: 0.3333, weightRange: '30 to 35%', taskRange: '3.1-3.4', blurb: 'cost management, governance and compliance, tools for managing and deploying Azure resources, and monitoring' },
     ],
     status: 'active',
-    saveAttempts: false,
     partialCredit: true,
     incompleteWarning: true,
     scoreIsBenchmark: true,
@@ -855,11 +845,10 @@ export function isCertPublic(
 
 /**
  * Whether attempts of a cert are saved to an account, and so whether the
- * sign-in nudges show. A `local` cert never saves; a live cert saves unless it
- * sets `saveAttempts: false` (AZ-900 at launch).
+ * sign-in nudges show. Every exam does, except a hidden (`local`) one.
  */
-export function savesAttempts(cert: Pick<Certification, 'status' | 'saveAttempts'>): boolean {
-  return cert.status !== 'local' && cert.saveAttempts !== false
+export function savesAttempts(cert: Pick<Certification, 'status'>): boolean {
+  return cert.status !== 'local'
 }
 
 /**

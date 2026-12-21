@@ -60,7 +60,8 @@ export function DomainPractice() {
   const { user, loading: authLoading } = useAuth()
   const cert = useCert()
   const canSave = savesAttempts(cert)
-  const { partName, vendorName } = providerOf(cert)
+  const { partName, partInFull, vendorName } = providerOf(cert)
+  const perPart = `per-${partName.replace(' ', '-')}`
   const partWords = partName.replace(/\b\w/g, c => c.toUpperCase())
   const heading = `${cert.shortName} ${partWords} Practice`
   // `selectedDomain` is DERIVED from the URL (?domain=N), not state, so deep
@@ -154,7 +155,7 @@ export function DomainPractice() {
   useSEO({
     title: pageTitle,
     description: canSave
-      ? `Practice ${cert.name} (${cert.shortName}) questions by exam ${partName}. Instant feedback, explanations, adaptive spaced repetition. ${partTitle(cert)}s: ${domainNames}.`
+      ? `Practice ${cert.name} (${cert.shortName}) questions by ${partInFull}. Instant feedback, explanations, adaptive spaced repetition. ${partTitle(cert)}s: ${domainNames}.`
       : `Practice ${cert.name} questions by ${partName}. Get feedback and an explanation after each answer.`,
     // NOTE: this route ships robots=noindex (set on the Astro shell), so it
     // must NOT emit a canonical — noindex+canonical is contradictory and a
@@ -405,9 +406,8 @@ export function DomainPractice() {
     // misses. For a full run-through questionResults already covers every
     // question, so this is identical to the previous behaviour there. Only save
     // for a logged-in user with at least one answered question. (M3 [B])
-    // A cert that does not save attempts (`savesAttempts`: AZ-900 while hidden
-    // and at launch) never writes to the database (see _MockExam
-    // handleSubmitExam).
+    // A cert that does not save attempts (`savesAttempts`: a hidden one) never
+    // writes to the database (see _MockExam handleSubmitExam).
     if (user && questionResults.length > 0 && canSave) {
       try {
         const supabase = await getSupabase()
@@ -548,7 +548,7 @@ export function DomainPractice() {
                 onSignIn={() => goToLogin(navigate, location)}
                 location="domain_practice_wall"
                 title="Unlock spaced repetition and saved mastery"
-                body={`Practice free as a guest, no account needed. Sign in to save per-${partName} mastery and unlock spaced repetition, which repeats the questions you get wrong.`}
+                body={`Practice free as a guest, no account needed. Sign in to save ${perPart} mastery and unlock spaced repetition, which repeats the questions you get wrong.`}
                 ctaLabel="Sign in to save progress"
                 noTopMargin
               />
@@ -607,7 +607,7 @@ export function DomainPractice() {
                 </p>
               ) : (
                 <p className="text-sm text-text-muted">
-                  <span className="text-text-primary font-semibold">Guest mode:</span>{` your results will not be saved. Sign in to save per-${partName} mastery and unlock spaced repetition, which repeats the questions you get wrong.`}
+                  <span className="text-text-primary font-semibold">Guest mode:</span>{` your results will not be saved. Sign in to save ${perPart} mastery and unlock spaced repetition, which repeats the questions you get wrong.`}
                 </p>
               )}
             </div>
@@ -729,7 +729,7 @@ export function DomainPractice() {
                 onSignIn={() => goToLogin(navigate, location)}
                 location="practice_results"
                 title="Don't lose this progress"
-                body={`This session's results were not saved. Create a free account to track per-${partName} mastery and get spaced repetition focused on what you got wrong.`}
+                body={`This session's results were not saved. Create a free account to track ${perPart} mastery and get spaced repetition focused on what you got wrong.`}
                 ctaLabel="Sign in to save progress"
               />
             )}

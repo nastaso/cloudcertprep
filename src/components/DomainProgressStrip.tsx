@@ -31,6 +31,8 @@ export interface DomainProgressStripProps {
   certShortName: string
   domainId: number
   domainName: string
+  /** What the vendor calls this part of the exam: "domain", "skill area". */
+  partName: string
   /** Total questions in this domain's bank (the mastery/coverage denominator). */
   questionCount: number
   /** Deep-link into domain practice for THIS domain (?domain=<id>). */
@@ -68,7 +70,7 @@ function StripSkeleton() {
 }
 
 function Strip(props: DomainProgressStripProps) {
-  const { certCode, certShortName, domainId, domainName, questionCount, domainPracticeHref, certPath, accentHex } = props
+  const { certCode, certShortName, domainId, domainName, partName, questionCount, domainPracticeHref, certPath, accentHex } = props
   const { user, loading: authLoading } = useAuth()
   // Pre-paint hint: BaseLayout adds `cc-authed` before first paint when a
   // session token exists. Read it synchronously so a returning user gets a
@@ -160,7 +162,7 @@ function Strip(props: DomainProgressStripProps) {
           <p className="mt-2.5 font-mono text-[12px] text-text-muted">
             {started
               ? `${attempted} of ${questionCount} practiced · ${correct} correct`
-              : `Not started yet · ${questionCount} questions in this domain`}
+              : `Not started yet · ${questionCount} questions in this ${partName}`}
           </p>
         </div>
 
@@ -169,7 +171,7 @@ function Strip(props: DomainProgressStripProps) {
               'Start practicing' CTA to the same destination just above, so two
               orange primaries within ~150px is one too many. */}
           <a href={domainPracticeHref} className={`group ${buttonClass({ variant: 'secondary', size: 'md' })}`}>
-            {started ? 'Keep practicing' : 'Practice this domain'}
+            {started ? 'Keep practicing' : `Practice this ${partName}`}
             <ArrowRight
               className="ml-1.5 h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
               aria-hidden="true"

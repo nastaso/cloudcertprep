@@ -201,10 +201,8 @@ const secondaryKeyword = isActive ? exam.secondaryKeyword : undefined
 
 // Guest hero lede. When a secondary keyword exists, lead with it (mirroring the
 // Domain_Landing's "Looking for {primaryKeyword}?" opener); otherwise keep the
-// generic platform line. An exam that saves nothing makes no mastery promise.
-const platformLine = isComingSoon || savesAttempts(cert)
-  ? `Practice realistic ${providerLabel} exam questions with adaptive domain mastery, randomized exams, and unlimited free attempts.`
-  : `Practice realistic ${providerLabel} exam questions with randomized exams and unlimited free attempts.`
+// generic platform line.
+const platformLine = `Practice realistic ${providerLabel} exam questions with adaptive ${partName} mastery, randomized exams, and unlimited free attempts.`
 const heroLede = exam.head?.lede
   ? fill(exam.head.lede, textValues)
   : secondaryKeyword ? `Looking for a free ${secondaryKeyword}? ${platformLine}` : platformLine
@@ -385,7 +383,7 @@ const faqEntries = exam.faq?.map(({ question, answer, category, links }) => ({
           )}
 
           {/* Platform pillars (shared with home) */}
-          {shows('platform') && <div data-reveal><AboutCard points={platformPoints(cert)} /></div>}
+          {shows('platform') && <div data-reveal><AboutCard points={platformPoints(cert)} provider={cert.provider} /></div>}
 
           {/* The published exam format beside our mock. (R23.1) */}
           {shows('realism') && <ExamRealismTable cert={cert} />}

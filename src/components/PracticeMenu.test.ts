@@ -8,9 +8,10 @@ const az = { ...CERTIFICATIONS['az-900'], status: 'active' as const }
 const clf = CERTIFICATIONS['clf-c02']
 
 describe('Practice menu items', () => {
-  it('gives the Dashboard link only to a cert that saves attempts', () => {
+  it('gives the Dashboard link to every exam but a hidden one, when signed in', () => {
     expect(itemsFor(clf, true).map(i => i.label)).toEqual(['Dashboard', 'Practice exam', 'Domain practice'])
-    expect(itemsFor(az, true).map(i => i.label)).toEqual(['Practice exam', 'Skill area practice'])
+    expect(itemsFor(az, true).map(i => i.label)).toEqual(['Dashboard', 'Practice exam', 'Skill area practice'])
+    expect(itemsFor({ ...az, status: 'local' }, true).map(i => i.label)).toEqual(['Practice exam', 'Skill area practice'])
     expect(itemsFor(az, false).map(i => i.label)).toEqual(['Practice exam', 'Skill area practice'])
   })
 

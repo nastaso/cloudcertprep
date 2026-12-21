@@ -1,16 +1,15 @@
 import { test, expect, type Page } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import { readFileSync } from 'node:fs'
-import { getSortedCerts, savesAttempts } from '../src/data/certifications'
+import { getSortedCerts } from '../src/data/certifications'
 
 // Matches playwright.config.ts's own PORT/BASE_URL derivation: with PW_PORT unset
 // this is byte-identical to the old hardcoded localhost:4321, but under the
 // documented isolated-port recipe (PW_PORT=4399 ...) it follows the server this
 // spec's own baseURL actually points at, instead of racing/hanging against a
 // human's real session on 4321.
-// One Dashboard link per live cert that saves attempts: 2 in both switch states
-// (AZ-900 records no progress, so it gets no Dashboard link).
-const DASHBOARD_CERTS = getSortedCerts().filter(c => c.status === 'active' && savesAttempts(c)).length
+// One Dashboard link per live cert.
+const DASHBOARD_CERTS = getSortedCerts().filter(c => c.status === 'active').length
 const BASE_URL = `http://localhost:${Number(process.env.PW_PORT) || 4321}`
 
 // This spec creates and deletes REAL users via the service-role admin client, so

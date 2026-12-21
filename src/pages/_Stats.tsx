@@ -5,7 +5,7 @@ import { Alert } from '../components/Alert'
 import { getSupabase } from '../lib/supabase'
 import { formatRelativeDate } from '../lib/formatting'
 import { formatTime } from '../lib/scoring'
-import { getSortedCerts, getCertTotalQuestions, getCertDomains, DEFAULT_CERT_ID, savesAttempts } from '../data/certifications'
+import { getSortedCerts, getCertTotalQuestions, getCertDomains, DEFAULT_CERT_ID, partTitle } from '../data/certifications'
 import { Trophy, TrendingUp, Clock, Check, RotateCw } from 'lucide-react'
 import { logError } from '../lib/logger'
 
@@ -243,10 +243,8 @@ export function Stats({ hideInitialSkeleton = false, onLoaded }: StatsProps = {}
               the actives. This also matches the prerendered snapshot's cert
               order (stats.astro renders CERTIFICATIONS insertion order:
               CLF -> AIF), so the snapshot -> live swap never visibly reorders
-              the certs. A live cert whose attempts are not saved (AZ-900 at
-              launch) has no community data, so it is left out, as on the
-              prerendered shell. */}
-          {getSortedCerts().filter(c => c.status === 'coming-soon' || savesAttempts(c)).sort((a, b) =>
+              the certs. */}
+          {getSortedCerts().sort((a, b) =>
             a.code === DEFAULT_CERT_ID ? -1 : b.code === DEFAULT_CERT_ID ? 1 : 0,
           ).map(cert => {
             const cs = certStats[cert.code]
@@ -302,6 +300,12 @@ export function Stats({ hideInitialSkeleton = false, onLoaded }: StatsProps = {}
               )
             }
 
+            // A practice benchmark is never called a pass.
+            const mark = cert.passingScore
+            const labels = cert.scoreIsBenchmark
+              ? { passes: `Scored ${mark} or more`, rate: `Share at ${mark} or more`, score: `Avg score (${mark} or more)`, time: `Avg time (${mark} or more)`, fastest: `Fastest at ${mark} or more`, recent: `Recent scores of ${mark} or more` }
+              : { passes: 'Total passes', rate: 'Pass rate', score: 'Avg score (passed)', time: 'Avg time (passed)', fastest: 'Fastest pass', recent: 'Recent passes' }
+
             return (
               <Card key={cert.code} padding="md">
                 <div className="flex items-center justify-between mb-4">
@@ -322,39 +326,39 @@ export function Stats({ hideInitialSkeleton = false, onLoaded }: StatsProps = {}
                   </div>
                   <div>
                     <p className="font-mono text-2xl md:text-3xl font-semibold tabular-nums text-text-primary">{cs.total_passes.toLocaleString('en-US')}</p>
-                    <p className="text-text-muted text-xs md:text-sm mt-1">Total passes</p>
+                    <p className="text-text-muted text-xs md:text-sm mt-1">{labels.passes}</p>
                   </div>
                   <div>
                     <p className="font-mono text-2xl md:text-3xl font-semibold tabular-nums text-text-primary">
                       {cs.total_attempts > 0 ? Math.round((cs.total_passes / cs.total_attempts) * 100) : 0}%
                     </p>
-                    <p className="text-text-muted text-xs md:text-sm mt-1">Pass rate</p>
+                    <p className="text-text-muted text-xs md:text-sm mt-1">{labels.rate}</p>
                   </div>
                   <div>
                     <p className="font-mono text-2xl md:text-3xl font-semibold tabular-nums text-text-primary">{Math.round(cs.avg_score)}</p>
-                    <p className="text-text-muted text-xs md:text-sm mt-1">Avg score (passed)</p>
+                    <p className="text-text-muted text-xs md:text-sm mt-1">{labels.score}</p>
                   </div>
                   <div>
                     <p className="font-mono text-2xl md:text-3xl font-semibold tabular-nums text-text-primary">{Math.round(cs.avg_time_minutes)} min</p>
-                    <p className="text-text-muted text-xs md:text-sm mt-1">Avg time (passed)</p>
+                    <p className="text-text-muted text-xs md:text-sm mt-1">{labels.time}</p>
                   </div>
                   <div>
                     <p className="font-mono text-2xl md:text-3xl font-semibold tabular-nums text-text-primary">
                       {cs.fastest_pass_seconds ? formatTime(cs.fastest_pass_seconds) : 'N/A'}
                     </p>
-                    <p className="text-text-muted text-xs md:text-sm mt-1">Fastest pass</p>
+                    <p className="text-text-muted text-xs md:text-sm mt-1">{labels.fastest}</p>
                   </div>
                 </div>
 
                 {/* Domain Difficulty Ranking */}
                 {cs.domain_stats && cs.domain_stats.length > 0 && (
                   <div className="mb-6">
-                    <h3 className="text-sm md:text-base font-semibold text-text-primary mb-3">Domain difficulty (hardest first)</h3>
+                    <h3 className="text-sm md:text-base font-semibold text-text-primary mb-3">{`${partTitle(cert)} difficulty (hardest first)`}</h3>
                     <div className="space-y-3">
                       {(() => {
                         const certDomainNames = getCertDomains(cs.cert_code)
                         return cs.domain_stats.map((ds, index) => {
-                          const domainName = certDomainNames[ds.domain_id] ?? `Domain ${ds.domain_id}`
+                          const domainName = certDomainNames[ds.domain_id] ?? `${partTitle(cert)} ${ds.domain_id}`
                           return (
                         <div key={ds.domain_id}>
                           <div className="flex items-center justify-between mb-1">
@@ -383,7 +387,7 @@ export function Stats({ hideInitialSkeleton = false, onLoaded }: StatsProps = {}
                   <div>
                     <h3 className="text-sm md:text-base font-semibold text-text-primary mb-3 flex items-center gap-2">
                       <Trophy className="w-4 h-4 text-success" />
-                      Recent passes
+                      {labels.recent}
                     </h3>
                     <div className="space-y-2">
                       {cs.recent_passes.map((pass, i) => (

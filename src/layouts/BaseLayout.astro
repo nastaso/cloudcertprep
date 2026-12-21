@@ -8,7 +8,7 @@ import AccountLinkNoticeIsland from '../components/AccountLinkNoticeIsland.tsx'
 import SchemaOrgJsonLd from '../components/SchemaOrgJsonLd.astro'
 import { BASE_GRAPH_NODES } from '../lib/base-graph'
 import { SITE_URL } from '../lib/seo-data'
-import { getCertByPath, getPublicCerts, HOME_PROVIDER, providerOf, PROVIDERS, savesAttempts } from '../data/certifications'
+import { getCertByPath, getPublicCerts, HOME_PROVIDER, providerOf, PROVIDERS } from '../data/certifications'
 import { fill, getExam } from '../data/exams'
 import { getCountLabel } from '../lib/exam-page'
 import { extraProviders } from '../components/footer-links'
@@ -438,7 +438,7 @@ const robotsContent = effectiveRobots.includes('noindex')
 
         {pageCert ? (
           <section>
-            <p>{`Enable JavaScript to take the ${pageCert.shortName} mock exam or practice by ${providerOf(pageCert).partName}.${savesAttempts(pageCert) ? '' : ` ${pageCert.shortName} results are not saved yet.`}`}</p>
+            <p>{`Enable JavaScript to take the ${pageCert.shortName} mock exam or practice by ${providerOf(pageCert).partName}.`}</p>
             <p>Read the <a href={`/${pageCert.provider}/${pageCert.code}#samples`}>{`${pageCert.shortName} sample questions`}</a> on the exam page. Answers and explanations open with JavaScript.</p>
           </section>
         ) : (<><section>

@@ -11,8 +11,7 @@ vi.mock('../hooks/useCert', () => ({ useCert: cert }))
 vi.mock('../hooks/useSEO', () => ({ useSEO: seo }))
 vi.mock('../lib/supabase', () => ({ getSupabase: vi.fn() }))
 
-function renderPractice(code: string, signedIn: boolean, search = '') {
-  const exam = CERTIFICATIONS[code]
+function renderPractice(code: string, signedIn: boolean, search = '', exam = CERTIFICATIONS[code]) {
   cert.mockReturnValue(exam)
   auth.mockReturnValue({ user: signedIn ? { id: 'learner' } : null, loading: false })
   return renderToStaticMarkup(
@@ -23,14 +22,15 @@ function renderPractice(code: string, signedIn: boolean, search = '') {
 }
 
 describe.each([false, true])('practice copy with signedIn=%s', signedIn => {
-  it('shows the AZ-900 skill-area counts and explains the limits before practice', () => {
-    const selection = renderPractice('az-900', signedIn)
+  it('shows the AZ-900 skill-area counts and, while the exam is hidden, that nothing is saved', () => {
+    const hidden = { ...CERTIFICATIONS['az-900'], status: 'local' as const }
+    const selection = renderPractice('az-900', signedIn, '', hidden)
     expect(selection).toContain('AZ-900 Skill Area Practice')
     expect(selection).toContain('Practice questions from a specific skill area')
     for (const domain of CERTIFICATIONS['az-900'].domains) {
       expect(selection).toContain(`Practice ${domain.name}: ${domain.questionCount} questions"`)
     }
-    const config = renderPractice('az-900', signedIn, '?domain=1')
+    const config = renderPractice('az-900', signedIn, '?domain=1', hidden)
     expect(config).toContain('You get feedback after each question. AZ-900 results are not saved yet.')
     expect(selection + config).not.toMatch(/mastery|smart practice|spaced repetition|sign in to save/i)
     expect(seo).toHaveBeenLastCalledWith({
@@ -55,10 +55,9 @@ describe.each([false, true])('practice copy with signedIn=%s', signedIn => {
   })
 })
 
-it('keeps the provider wording when saving is enabled', () => {
-  cert.mockReturnValue({ ...CERTIFICATIONS['az-900'], status: 'active', saveAttempts: true })
-  auth.mockReturnValue({ user: null, loading: false })
-  renderToStaticMarkup(<MemoryRouter><DomainPractice /></MemoryRouter>)
+it('says skill area in the saving lines of AZ-900', () => {
+  expect(renderPractice('az-900', false)).toContain('Sign in to save per-skill-area mastery')
+  expect(renderPractice('az-900', true, '?domain=1')).toContain('Smart Practice:')
   expect(seo).toHaveBeenLastCalledWith(expect.objectContaining({
     title: 'AZ-900 Skill Area Practice with Spaced Repetition · CloudCertPrep',
   }))

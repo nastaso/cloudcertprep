@@ -8,7 +8,6 @@ import {
   getCertTotalQuestions,
   HOME_PROVIDER,
   providerOf,
-  savesAttempts,
   type CertDomain,
   type Certification,
 } from '../data/certifications'
@@ -74,15 +73,13 @@ export function examSections(
 }
 
 /**
- * The four points of the platform block. The block's own text speaks of the
- * home company's exams and of saved progress; every other exam gets the same
- * four themes, written from its numbers. `undefined` means the block's own text.
+ * The first two points of the platform block. The block's own text speaks of
+ * the home company's exams; every other exam gets the same two themes, written
+ * from its numbers. `undefined` means the block's own text.
  */
 export function platformPoints(cert: Certification): { title: string; text: string }[] | undefined {
-  if (cert.provider === HOME_PROVIDER && savesAttempts(cert)) return undefined
+  if (cert.provider === HOME_PROVIDER) return undefined
   const { partName, guideName, vendorName, docsName } = providerOf(cert)
-  const types = cert.examFormat?.practiceQuestionTypes ?? cert.examFormat?.questionTypes ?? ['multiple choice']
-  const formats = new Intl.ListFormat('en-US').format(types)
   return [
     {
       title: 'Realistic exam simulation',
@@ -93,14 +90,6 @@ export function platformPoints(cert: Certification): { title: string; text: stri
     {
       title: 'Every answer explained',
       text: `Each question is written for the current ${guideName} and comes with an explanation of the answer${docsName ? ` and a link to ${docsName}, so you can check it at the source` : ''}.`,
-    },
-    {
-      title: `${vendorName} question formats`,
-      text: `The mock exam uses ${formats} questions.${cert.examFormat?.questionTypes ? '' : ` ${vendorName} does not say before the exam which question types you will get.`}`,
-    },
-    {
-      title: `Score by ${partName}`,
-      text: `At the end you get a score for each ${partName}. Find the one that needs work, then practice it on its own as often as you like. No account needed.`,
     },
   ]
 }
