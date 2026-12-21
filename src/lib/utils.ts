@@ -235,7 +235,7 @@ export function toggleMultiAnswer(
 /**
  * What a screen reader says after an answer: "Incorrect. Correct answer: C, Amazon S3."
  * `points` is given only on certs with per-part scoring (AZ-900): the line then
- * says the points, and "Partly right" when some parts earned a point, as the
+ * says the points, and "Partly correct" when some parts earned a point, as the
  * screen does. Without `points` (every AWS cert) the text is as before.
  */
 export function answerAnnouncement(
@@ -245,7 +245,7 @@ export function answerAnnouncement(
 ): string {
   const pointsText = points ? ` ${points.earned} of ${points.possible} ${points.possible === 1 ? 'point' : 'points'}.` : ''
   if (isCorrect) return `Correct.${pointsText}`
-  const verdict = points && points.earned > 0 ? 'Partly right.' : 'Incorrect.'
+  const verdict = points && points.earned > 0 ? 'Partly correct.' : 'Incorrect.'
   const keys = [question.answer].flat().filter(Boolean) as OptionKey[]
   if (keys.length === 0) return `${verdict}${pointsText}` // ordering, matching and yesno show the solution in place
   // A dropdown shows option text only (its letters are never on screen).

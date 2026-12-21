@@ -402,9 +402,9 @@ describe('answerAnnouncement', () => {
 describe('answerAnnouncement with points (per-part scoring certs)', () => {
   const yesno = { type: 'yesno', options: { A: '', B: '', C: '', D: '' }, answer: '' } as unknown as Question
   const multi = { options: { A: 'Azure Files', B: 'Azure Blob Storage', C: 'Azure Queue Storage' }, answer: ['A', 'B'], isMultiAnswer: true } as unknown as Question
-  it('says Partly right and the points when some parts earned a point, as the screen does', () => {
-    expect(answerAnnouncement(yesno, false, { earned: 2, possible: 3 })).toBe('Partly right. 2 of 3 points.')
-    expect(answerAnnouncement(multi, false, { earned: 1, possible: 2 })).toBe('Partly right. 1 of 2 points. Correct answer: A, Azure Files; B, Azure Blob Storage.')
+  it('says Partly correct and the points when some parts earned a point, as the screen does', () => {
+    expect(answerAnnouncement(yesno, false, { earned: 2, possible: 3 })).toBe('Partly correct. 2 of 3 points.')
+    expect(answerAnnouncement(multi, false, { earned: 1, possible: 2 })).toBe('Partly correct. 1 of 2 points. Correct answer: A, Azure Files; B, Azure Blob Storage.')
   })
   it('says Incorrect with 0 points, and Correct with the full points', () => {
     expect(answerAnnouncement(yesno, false, { earned: 0, possible: 3 })).toBe('Incorrect. 0 of 3 points.')

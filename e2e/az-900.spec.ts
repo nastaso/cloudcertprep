@@ -179,13 +179,13 @@ test('an AZ-900 exam warns on incomplete answers, keeps the review flag, hides e
   // Review: points per question, the explanation and the Learn link appear now.
   await page.getByRole('button', { name: 'Review questions' }).click()
   await expect(page.getByRole('button', { name: 'Flagged (1)' })).toBeVisible()
-  // The part-answered yes/no is partly right in the grid and the filters, as on its card.
+  // The part-answered yes/no is partly correct in the grid and the filters, as on its card.
   const yesnoNumber = order.indexOf('yesno') + 1
-  await expect(page.getByRole('button', { name: `Question ${yesnoNumber}: partly right` })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Partly right (1)' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: `Question ${yesnoNumber}: partly correct` })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Partly correct (1)' })).toBeEnabled()
   await expect(page.getByRole('button', { name: 'Incorrect (0)' })).toBeDisabled()
   const expected: Record<Kind, { points: string; badge: string; explanation: string; learnUrl: string }> = {
-    yesno: { points: '1 of 3 points', badge: 'PARTLY RIGHT', explanation: YESNO.explanation, learnUrl: YESNO.learnUrl },
+    yesno: { points: '1 of 3 points', badge: 'PARTLY CORRECT', explanation: YESNO.explanation, learnUrl: YESNO.learnUrl },
     dropdown: { points: '1 of 1 point', badge: 'CORRECT', explanation: DROPDOWN.explanation, learnUrl: DROPDOWN.learnUrl },
     matching: { points: '3 of 3 points', badge: 'CORRECT', explanation: MATCHING.explanation, learnUrl: MATCHING.learnUrl },
   }
@@ -286,7 +286,7 @@ test('a part-answered question shows in the navigator, the toolbar Submit warns,
   await expect(page.getByText('1/3 answered', { exact: true })).toBeVisible()
 })
 
-test('AZ-900 practice tells a screen reader "Partly right" and the points, as the screen shows', async ({ page }) => {
+test('AZ-900 practice tells a screen reader "Partly correct" and the points, as the screen shows', async ({ page }) => {
   await page.goto(AZ900_PRACTICE_URL)
   const domain1 = page.getByRole('button', { name: /^Practice Cloud Concepts: / })
   await expect(domain1).toBeVisible({ timeout: 15000 })
@@ -304,10 +304,10 @@ test('AZ-900 practice tells a screen reader "Partly right" and the points, as th
   }
   await page.getByRole('button', { name: 'Submit answer' }).click()
 
-  await expect(page.getByText('Partly right', { exact: true })).toBeVisible()
+  await expect(page.getByText('Partly correct', { exact: true })).toBeVisible()
   await expect(page.getByText('2 of 3 points', { exact: true })).toBeVisible()
   // The spoken line (role=status, half a second late) matches the screen.
-  await expect(page.getByRole('status').filter({ hasText: /^Partly right\. 2 of 3 points\.$/ })).toHaveCount(1)
+  await expect(page.getByRole('status').filter({ hasText: /^Partly correct\. 2 of 3 points\.$/ })).toHaveCount(1)
   await expect(page.getByRole('status').filter({ hasText: /^Incorrect/ })).toHaveCount(0)
 
   await page.getByRole('button', { name: 'End session' }).click()
@@ -316,6 +316,6 @@ test('AZ-900 practice tells a screen reader "Partly right" and the points, as th
   await confirm.getByRole('button', { name: 'Keep practicing' }).click()
 
   await page.getByRole('button', { name: /Finish session|Next question/ }).click()
-  await expect(page.getByRole('button', { name: 'Question 1: partly right' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Question 1: partly correct' })).toBeVisible()
   await expect(page.getByText("Don't lose this progress")).toBeVisible()
 })

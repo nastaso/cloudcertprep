@@ -931,7 +931,7 @@ export function MockExam() {
           <Card padding="lg" className="space-y-6">
             <Alert tone="info" className="mb-6">
               <p className="text-sm text-text-muted">
-                <span className="font-semibold text-text-primary">{sameScale ? `${getProviderLabel(cert.provider)} ` : ''}Scaled Scoring:</span> Scores range from 100-1000, where 100 is the minimum (0% correct) and 1000 is the maximum (100% correct). You need {cert.passingScore}+ to pass.{cert.partialCredit && ' Each correct part earns a point.'}{!sameScale && ` ${providerOf(cert).vendorName} does not publish how points become a score, so this is a practice result.`}
+                <span className="font-semibold text-text-primary">{sameScale ? `${getProviderLabel(cert.provider)} ` : ''}Scaled Scoring:</span> Scores range from 100 (nothing correct) to 1000 (everything correct). You need {cert.passingScore}+ to pass.{cert.partialCredit && ' Each correct part earns a point.'}{!sameScale && ` ${providerOf(cert).vendorName} does not publish how points become a score, so this is a practice result.`}
               </p>
             </Alert>
 
@@ -952,8 +952,8 @@ export function MockExam() {
                 const score = results!.domainScores[String(domain.id)] ?? 0
                 const domainQuestions = results!.questionResults.filter(r => r.domainId === domain.id)
                 const correct = domainQuestions.filter(r => r.isCorrect).length
-                // Partial-credit certs show points per domain (a rehydrated
-                // snapshot has no per-question points, so it keeps "correct").
+                // Partial-credit certs show points per domain, because the percent
+                // counts points. A rehydrated snapshot has none: then no count.
                 const domainPoints = cert.partialCredit && domainQuestions.every(r => r.points)
                   ? domainQuestions.reduce((acc, r) => ({ earned: acc.earned + r.points!.earned, possible: acc.possible + r.points!.possible }), { earned: 0, possible: 0 })
                   : null
@@ -964,8 +964,8 @@ export function MockExam() {
                       <p className="text-text-primary font-medium">{domain.name}</p>
                       {domainPoints ? (
                         <p className="font-mono text-[12px] text-text-muted"><span>{`${domainPoints.earned}/${domainPoints.possible} points`}</span></p>
-                      ) : (
-                      <p className="font-mono text-[12px] text-text-muted">{correct}/{domainQuestions.length} correct</p>
+                      ) : !cert.partialCredit && (
+                        <p className="font-mono text-[12px] text-text-muted">{correct}/{domainQuestions.length} correct</p>
                       )}
                     </div>
                     <span className={`font-mono text-xl font-semibold tabular-nums ${score < 60 ? 'text-danger' : score < 80 ? 'text-warning' : 'text-success'}`}>
@@ -1541,7 +1541,7 @@ export function MockExam() {
   // Review screen
   if (screen === 'review' && results) {
     // Per-part scoring certs (AZ-900): a question with some points but not all
-    // is "partly right", in its own colour and filter, matching its card.
+    // is "partly correct", in its own colour and filter, matching its card.
     const isPartlyRight = (r: { isCorrect: boolean; points?: QuestionPoints }) =>
       !!cert.partialCredit && !r.isCorrect && !!r.points && r.points.earned > 0
     const filteredQuestions = results.questionResults.filter(result => {
@@ -1635,7 +1635,7 @@ export function MockExam() {
                           partlyCount === 0 ? 'opacity-50 cursor-not-allowed' : ''
                         }`}
                       >
-                        <span>{`Partly right (${partlyCount})`}</span>
+                        <span>{`Partly correct (${partlyCount})`}</span>
                       </button>
                     )}
                     <button
@@ -1668,7 +1668,7 @@ export function MockExam() {
                       aria-pressed={reviewDomainFilter === null}
                       className={filterChipClass({ active: reviewDomainFilter === null, surface: 'dark' })}
                     >
-                      {`All ${part}s`}
+                      {`All ${part.toLowerCase()}s`}
                     </button>
                     {cert.domains.map(domain => (
                       <button
@@ -1697,7 +1697,7 @@ export function MockExam() {
                         ? result.userAnswer.length > 0
                         : result.userAnswer !== '' && result.userAnswer != null
                       const partly = isPartlyRight(result)
-                      const stateLabel = !answered ? 'not answered' : result.isCorrect ? 'correct' : partly ? 'partly right' : 'incorrect'
+                      const stateLabel = !answered ? 'not answered' : result.isCorrect ? 'correct' : partly ? 'partly correct' : 'incorrect'
                       const flagLabel = result.wasFlagged ? ', flagged' : ''
                       const ariaLabel = `Question ${idx + 1}: ${stateLabel}${flagLabel}`
 
@@ -1733,7 +1733,7 @@ export function MockExam() {
                     </span>
                     {cert.partialCredit && (
                       <span className="flex items-center gap-1.5">
-                        <span className="w-3 h-3 rounded bg-warning/15 border border-warning/40"></span> Partly right
+                        <span className="w-3 h-3 rounded bg-warning/15 border border-warning/40"></span> Partly correct
                       </span>
                     )}
                     <span className="flex items-center gap-1.5">

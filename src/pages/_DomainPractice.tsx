@@ -673,9 +673,9 @@ export function DomainPractice() {
               <h2 className="text-xs md:text-sm font-semibold text-text-muted mb-2 text-center">Questions:</h2>
               <div className="grid grid-cols-[repeat(auto-fit,minmax(32px,32px))] md:grid-cols-[repeat(auto-fit,minmax(36px,36px))] gap-0.5 md:gap-1 justify-center">
                 {questionResults.map((result, idx) => {
-                  // Per-part scoring certs (AZ-900): some points but not all = partly right.
+                  // Per-part scoring certs (AZ-900): some points but not all = partly correct.
                   const partly = !!cert.partialCredit && !result.isCorrect && questionPoints(result.question, result.userAnswer, cert).earned > 0
-                  const stateLabel = result.isCorrect ? 'correct' : partly ? 'partly right' : 'incorrect'
+                  const stateLabel = result.isCorrect ? 'correct' : partly ? 'partly correct' : 'incorrect'
                   const ariaLabel = `Question ${idx + 1}: ${stateLabel}`
                   return (
                     <button
@@ -997,7 +997,7 @@ export function DomainPractice() {
               <Alert tone={isCorrect ? 'success' : partlyRight ? 'warning' : 'danger'} className="mt-4 p-4 animate-enter">
                 <div className={`font-semibold mb-2 flex items-center gap-2 text-sm md:text-base ${isCorrect ? 'text-success' : partlyRight ? 'text-warning' : 'text-danger'}`}>
                   {isCorrect ? <Check className="w-4 h-4 md:w-5 md:h-5" /> : partlyRight ? <Minus className="w-4 h-4 md:w-5 md:h-5" /> : <X className="w-4 h-4 md:w-5 md:h-5" />}
-                  <p>{isCorrect ? 'Correct!' : partlyRight ? 'Partly right' : 'Incorrect'}</p>
+                  <p>{isCorrect ? 'Correct!' : partlyRight ? 'Partly correct' : 'Incorrect'}</p>
                   {feedbackPoints && (
                     <span className="ml-auto font-mono text-xs md:text-sm font-medium text-text-muted tabular-nums whitespace-nowrap">
                       <span>{`${feedbackPoints.earned} of ${feedbackPoints.possible} ${feedbackPoints.possible === 1 ? 'point' : 'points'}`}</span>

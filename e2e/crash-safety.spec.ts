@@ -280,9 +280,9 @@ test('AZ-900 domain practice feedback (yes/no result, points, Learn link) surviv
   await emulateGoogleTranslate(page)
   await page.getByRole('button', { name: 'Submit answer' }).click()
 
-  // Row 2 and row 3 wrong: 1 of 3 points, partly right, the key per row.
+  // Row 2 and row 3 wrong: 1 of 3 points, partly correct, the key per row.
   await expect(page.getByText('1 of 3 points', { exact: true })).toBeVisible()
-  await expect(page.getByText('Partly right', { exact: true })).toBeVisible()
+  await expect(page.getByText('Partly correct', { exact: true })).toBeVisible()
   await expect(page.getByText('Correct: No', { exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Learn more at Microsoft' })).toHaveAttribute('href', YESNO.learnUrl)
 

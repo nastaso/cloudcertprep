@@ -109,7 +109,8 @@ test('the result page of a mock exam has the same banner and figures for every e
     // The score counts up; wait for its end.
     await expect(banner).toContainText(/100\s*\/1000/)
     const figures = page.getByText('Pass mark', { exact: true }).locator('xpath=../..')
-    await expect(page.getByText(`You need ${cert.passingScore}+ to pass.`)).toBeVisible()
+    // No percent here: half right answers can score above 100 with 0% correct.
+    await expect(page.getByText(`Scores range from 100 (nothing correct) to 1000 (everything correct). You need ${cert.passingScore}+ to pass.`)).toBeVisible()
     results.push(`${await banner.innerText()} ${await figures.innerText()}`)
   }
   expect(results[0]).toContain('FAILED')

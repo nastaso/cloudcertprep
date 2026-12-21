@@ -87,7 +87,7 @@ test('failed details load shows alert, and reopening the exam tries again', asyn
   expect(detailsGets).toBe(2)
 })
 
-test('a saved AZ-900 exam names skill areas and shows partly right only in its details', async ({ page }) => {
+test('a saved AZ-900 exam names skill areas and shows partly correct only in its details', async ({ page }) => {
   await routeAz900Bank(page)
   const az = {
     ...SEEDED_ATTEMPT, cert_code: 'az-900', scaled_score: 614, score_percent: 57.14, passed: false,
@@ -113,9 +113,9 @@ test('a saved AZ-900 exam names skill areas and shows partly right only in its d
   await expect(page.locator('main')).not.toContainText(/partly|points|domain/i)
 
   await page.getByRole('button', { name: 'View details' }).click()
-  await expect(page.getByRole('button', { name: 'All Skill areas' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Partly right (1)' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'All skill areas' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Partly correct (1)' })).toBeEnabled()
   await expect(page.getByRole('button', { name: 'Incorrect (1)' })).toBeEnabled()
-  await expect(page.getByRole('button', { name: 'Question 1: partly right' })).toBeVisible()
-  await expect(page.getByText('PARTLY RIGHT', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Question 1: partly correct' })).toBeVisible()
+  await expect(page.getByText('PARTLY CORRECT', { exact: true })).toBeVisible()
 })

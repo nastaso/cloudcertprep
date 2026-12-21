@@ -122,12 +122,12 @@ describe('Reusable matching values (reuseTargets)', () => {
 })
 
 describe('QuestionReviewCard on AZ-900 (partial credit)', () => {
-  it('shows points, a PARTLY RIGHT badge, the statements and the Learn more link', () => {
+  it('shows points, a PARTLY CORRECT badge, the statements and the Learn more link', () => {
     const html = renderToStaticMarkup(
       <QuestionReviewCard question={yesno} userAnswer="1:Y,2:Y,3:Y" isCorrect={false} questionNumber={1} totalQuestions={36} certCode="az-900" />,
     )
     expect(html).toContain('2 of 3 points')
-    expect(html).toContain('PARTLY RIGHT')
+    expect(html).toContain('PARTLY CORRECT')
     expect(html).toContain('Statement two.')
     expect(html).toContain('href="https://learn.microsoft.com/en-us/azure/"')
     expect(html).toContain('Learn more at Microsoft')
