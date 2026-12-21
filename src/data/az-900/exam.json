@@ -1,0 +1,274 @@
+{
+  "code": "az-900",
+  "head": {
+    "title": "Free Microsoft Azure AZ-900 Practice Test · {label} Qs",
+    "description": "Free AZ-900 practice test for Microsoft Azure Fundamentals: {label} explained questions, sample questions and a 36-question timed mock. No signup, no ads.",
+    "h1End": "Practice Test",
+    "lede": "Looking for a free AZ-900 practice test? Practice Microsoft Azure Fundamentals questions with full explanations, a timed 45-minute practice exam, and unlimited free attempts.",
+    "course": "CloudCertPrep offers free practice by skill area and a 36-question timed mock with a 45-minute limit for Microsoft Azure Fundamentals (AZ-900)."
+  },
+  "labels": {
+    "total": "450+",
+    "domains": {
+      "1": "95+",
+      "2": "225+",
+      "3": "130+"
+    }
+  },
+  "samples": {
+    "note": "These come from our {total} open-source questions based on Microsoft Learn. Each question includes an explanation and a link to Microsoft documentation.",
+    "exam": {
+      "1": ["az-q393", "az-q083", "az-q050"],
+      "2": ["az-q213", "az-q064", "az-q106", "az-q057"],
+      "3": ["az-q191", "az-q109", "az-q112"]
+    },
+    "domains": {
+      "1": ["az-q199", "az-q001", "az-q432", "az-q005", "az-q359"],
+      "2": ["az-q397", "az-q403", "az-q173", "az-q446", "az-q410"],
+      "3": ["az-q226", "az-q382", "az-q461", "az-q425", "az-q234"]
+    }
+  },
+  "domains": {
+    "1": {
+      "officialName": "Describe cloud concepts",
+      "keyword": "azure cloud concepts practice questions"
+    },
+    "2": {
+      "officialName": "Describe Azure architecture and services",
+      "keyword": "azure architecture and services practice questions"
+    },
+    "3": {
+      "officialName": "Describe Azure management and governance",
+      "keyword": "azure management and governance practice questions"
+    }
+  },
+  "domainFaq": [
+    {
+      "question": "How many AZ-900 {area} practice questions are there?",
+      "answer": "This skill area has {count} practice questions. Each comes with an explanation."
+    },
+    {
+      "question": "How do I practice AZ-900 {area} questions?",
+      "answer": "Choose Start practicing to work on this skill area. Read the feedback after each answer. You can try again as often as you like."
+    },
+    {
+      "question": "How hard is the {area} part of AZ-900?",
+      "answer": "It depends on which topics you know. Try the five samples first. The Microsoft AZ-900 study guide lists a weight of {range} for this area (skills measured as of July 20, 2026)."
+    },
+    {
+      "question": "Are these AZ-900 {area} practice questions free?",
+      "answer": "Yes. You can use the whole bank for free, with no ads and no need to sign up."
+    },
+    {
+      "question": "Where do the AZ-900 {area} questions come from?",
+      "answer": "The questions are based on Microsoft Learn. They cover the skills Microsoft lists for AZ-900 as of July 20, 2026. You can read them on GitHub and report a mistake."
+    }
+  ],
+  "hubLinks": [
+    {
+      "text": "AZ-900 practice test",
+      "anchor": ""
+    },
+    {
+      "text": "AZ-900 sample questions",
+      "anchor": "#samples"
+    }
+  ],
+  "sources": {
+    "exam": "https://learn.microsoft.com/en-us/credentials/certifications/azure-fundamentals",
+    "time": "https://learn.microsoft.com/en-us/credentials/support/exam-duration-exam-experience",
+    "score": "https://learn.microsoft.com/en-us/credentials/certifications/exam-scoring-reports",
+    "guide": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
+    "retake": "https://learn.microsoft.com/en-us/credentials/support/retake-policy",
+    "renew": "https://learn.microsoft.com/en-us/credentials/certifications/renew-your-microsoft-certification",
+    "online": "https://learn.microsoft.com/en-us/credentials/certifications/online-exams",
+    "expect": "https://learn.microsoft.com/en-us/shows/exam-readiness-zone/what-to-expect-on-your-microsoft-fundamentals-exam"
+  },
+  "faq": [
+    {
+      "category": "general",
+      "question": "What is AZ-900?",
+      "answer": "AZ-900 is the exam for the Microsoft Certified: Azure Fundamentals certification. Microsoft describes it as a way to demonstrate “foundational knowledge of cloud concepts, core Azure services, plus Azure management and governance features and tools” (Azure Fundamentals exam page, 20 Jul 2026). The exam lasts 45 minutes, and you need 700 to pass.",
+      "links": [
+        {
+          "text": "Azure Fundamentals exam page",
+          "source": "exam"
+        }
+      ]
+    },
+    {
+      "category": "general",
+      "question": "Is there a free AZ-900 practice test?",
+      "answer": "Yes. CloudCertPrep has a free AZ-900 practice test: take the mock or practice one skill area at a time. Microsoft also offers a Practice Assessment. Its questions “are not the same as what you will see on the exam” (Exam duration and exam experience, 31 Mar 2026). There is no PDF download. You can practice online or read the full question bank on GitHub.",
+      "links": [
+        {
+          "text": "Exam duration and exam experience",
+          "source": "time"
+        }
+      ]
+    },
+    {
+      "category": "general",
+      "question": "Does CloudCertPrep provide AZ-900 exam dumps?",
+      "answer": "No. Exam dumps are copies of real exam questions shared without permission. CloudCertPrep has none. Every AZ-900 question here is original and written from Microsoft Learn and the AZ-900 study guide, with an explanation for each answer. The whole bank is free to use, and every question is public on GitHub, so anyone can read it and report a mistake."
+    },
+    {
+      "category": "format",
+      "question": "How many questions are on the AZ-900 exam?",
+      "answer": "Microsoft does not publish a fixed number for AZ-900. It says most Fundamentals exams have 35 to 50 questions, and that the number can vary between attempts (What to expect on your Microsoft Fundamentals exam, checked 21 Dec 2026). Our mock has 36 questions.",
+      "links": [
+        {
+          "text": "What to expect on your Microsoft Fundamentals exam",
+          "source": "expect"
+        }
+      ]
+    },
+    {
+      "category": "format",
+      "question": "How long is the AZ-900 exam?",
+      "answer": "The AZ-900 exam is 45 minutes long, with 65 minutes of seat time. See the Fundamentals exams row in Microsoft’s Exam duration and exam experience (31 Mar 2026).",
+      "links": [
+        {
+          "text": "Exam duration and exam experience",
+          "source": "time"
+        }
+      ]
+    },
+    {
+      "category": "format",
+      "question": "Is the AZ-900 exam open book?",
+      "answer": "No. You cannot open Microsoft Learn during the AZ-900 exam. Microsoft allows it on associate and expert exams, but says “access to Learn is NOT available on Fundamentals exams” (Exam duration and exam experience, 31 Mar 2026).",
+      "links": [
+        {
+          "text": "Exam duration and exam experience",
+          "source": "time"
+        }
+      ]
+    },
+    {
+      "category": "format",
+      "question": "What is the AZ-900 passing score?",
+      "answer": "The AZ-900 passing score is 700 on a scale of 1 to 1,000. It is a scaled score, so it may not equal 70 percent of the points. No points are deducted for wrong answers. See Microsoft’s Exam scoring and score reports (27 May 2025).",
+      "links": [
+        {
+          "text": "Exam scoring and score reports",
+          "source": "score"
+        }
+      ]
+    },
+    {
+      "category": "format",
+      "question": "Is the AZ-900 exam hard?",
+      "answer": "AZ-900 can be hard if you know the names of Azure services but have yet to use them. Try the samples and explain why each wrong choice would fail. That will show you where to spend more time.",
+      "excludeFromLlms": true
+    },
+    {
+      "category": "format",
+      "question": "Is AZ-900 for beginners?",
+      "answer": "Yes. AZ-900 is a beginner exam. Microsoft’s Azure Fundamentals exam page (20 Jul 2026) lists the level as Beginner and calls the certification “a common starting point in a journey towards a career in Azure.” Microsoft also says you should have skills and experience in an area of IT, such as infrastructure management, database management or software development.",
+      "links": [
+        {
+          "text": "Azure Fundamentals exam page",
+          "source": "exam"
+        }
+      ]
+    },
+    {
+      "category": "format",
+      "question": "How much does the AZ-900 exam cost?",
+      "answer": "The price of AZ-900 depends on the country or region where you take it. Check the exam page for your price (Azure Fundamentals exam page, 20 Jul 2026).",
+      "links": [
+        {
+          "text": "Azure Fundamentals exam page",
+          "source": "exam"
+        }
+      ]
+    },
+    {
+      "category": "format",
+      "question": "How do I schedule the AZ-900 exam, and can I take it at home?",
+      "answer": "You schedule AZ-900 from the Azure Fundamentals exam page on Microsoft Learn. Under Schedule through Pearson Vue, select Schedule exam. You may be asked to sign in to a Learn profile; Microsoft recommends a personal Microsoft account. In most countries you can pick a test center or an online proctored exam at home or in an office. An online exam needs a system test first. Price depends on the country or region where you take the exam.",
+      "links": [
+        {
+          "text": "Azure Fundamentals exam page",
+          "source": "exam"
+        },
+        {
+          "text": "online proctored exam",
+          "source": "online"
+        }
+      ]
+    },
+    {
+      "category": "format",
+      "question": "What topics are on the AZ-900 exam?",
+      "answer": "AZ-900 has three skill areas: cloud concepts (25 to 30%), Azure architecture and services (35 to 40%) and Azure management and governance (30 to 35%). Microsoft lists them in the AZ-900 study guide (skills measured as of July 20, 2026).",
+      "links": [
+        {
+          "text": "AZ-900 study guide",
+          "source": "guide"
+        }
+      ]
+    },
+    {
+      "category": "format",
+      "question": "Can I retake the AZ-900 exam if I fail?",
+      "answer": "Yes, you can retake AZ-900. You can retake it 24 hours after the first attempt (Azure Fundamentals exam page, 20 Jul 2026). A 14-day waiting period is imposed between all subsequent attempts (up to 5). You may not take a given exam more than five (5) times within a 12-month period from the first attempt (Microsoft exam retake policy, 27 Jul 2026).",
+      "links": [
+        {
+          "text": "Azure Fundamentals exam page",
+          "source": "exam"
+        },
+        {
+          "text": "Microsoft exam retake policy",
+          "source": "retake"
+        }
+      ]
+    },
+    {
+      "category": "format",
+      "question": "Does the AZ-900 certification expire?",
+      "answer": "No. Microsoft Fundamentals certifications such as AZ-900 do not expire. See Renew your Microsoft Certification (checked 18 Dec 2026).",
+      "links": [
+        {
+          "text": "Renew your Microsoft Certification",
+          "source": "renew"
+        }
+      ]
+    },
+    {
+      "category": "format",
+      "question": "Are these AZ-900 sample questions like the real exam?",
+      "answer": "The AZ-900 sample questions cover the skills in Microsoft’s AZ-900 study guide (July 2026). We base our original questions on Microsoft Learn. Our mock includes single and multiple answers, yes/no sets, dropdowns and matching tasks. The mix on your exam may differ.",
+      "links": [
+        {
+          "text": "AZ-900 study guide",
+          "source": "guide"
+        }
+      ]
+    },
+    {
+      "category": "format",
+      "question": "Do the AZ-900 practice questions cover the current study guide?",
+      "answer": "Yes. The questions cover the skills Microsoft lists for AZ-900 as of July 20, 2026. See the AZ-900 study guide.",
+      "links": [
+        {
+          "text": "AZ-900 study guide",
+          "source": "guide"
+        }
+      ]
+    },
+    {
+      "category": "format",
+      "question": "Does every question have an explanation?",
+      "answer": "Yes. Each AZ-900 question has an explanation and a link to Microsoft documentation."
+    },
+    {
+      "category": "format",
+      "question": "How are AZ-900 practice exams scored here?",
+      "answer": "Our AZ-900 mock gives you 45 minutes for 36 questions. You earn one point for each correct part. We show your score on a scale of 100 to 1000. We use 700 as a practice benchmark. It does not predict whether you will pass."
+    }
+  ],
+  "supportSentence": "CloudCertPrep also supports Microsoft Azure Fundamentals (AZ-900).",
+  "directory": "foundational Azure cert. {label} practice questions across 3 skill areas."
+}

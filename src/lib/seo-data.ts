@@ -4,7 +4,8 @@
 // `useSEO` hook.
 
 import { APP_NAME } from './constants'
-import { QUESTION_COUNTS, TOTAL_ACTIVE_QUESTIONS } from './generated/question-counts'
+import { getActiveTotalQuestions } from '../data/certifications'
+import { QUESTION_COUNTS } from './generated/question-counts'
 
 export const SITE_URL = 'https://www.cloudcertprep.io'
 
@@ -21,12 +22,13 @@ export function canonicalFor(path: string): string {
 }
 
 /**
- * Platform-wide active question total, rounded DOWN to the nearest 10 and
- * suffixed with "+". Derived from the generated counts so marketing copy never
- * drifts from the real bank size (the previous hardcoded "1,450+" had already
- * fallen behind the live total).
+ * AWS active question total, rounded DOWN to the nearest 10 and suffixed with
+ * "+". Derived from the registry so marketing copy never drifts from the real
+ * bank size (the previous hardcoded "1,450+" had already fallen behind the live
+ * total). It counts AWS exams only: the default description names the two AWS
+ * exams, so a second public provider must not change the number.
  */
-const TOTAL_QUESTIONS_LABEL = `${(Math.floor(TOTAL_ACTIVE_QUESTIONS / 10) * 10).toLocaleString('en-US')}+`
+const TOTAL_QUESTIONS_LABEL = `${(Math.floor(getActiveTotalQuestions('aws') / 10) * 10).toLocaleString('en-US')}+`
 
 export interface SEOData {
   title: string
@@ -112,13 +114,13 @@ export const FAQ_ENTRIES: FAQEntry[] = [
   {
     question: 'Is CloudCertPrep really free?',
     answer:
-      'Yes, 100% free with no hidden fees, premium tiers, paywalls, or ads. Every practice question, full-length mock exam, domain practice session, and progress tracker is completely free.',
+      'Yes, 100% free with no hidden fees, premium tiers, paywalls, or ads. Every practice question, timed mock exam, domain practice session, and progress tracker is completely free.',
     category: 'general',
   },
   {
     question: 'Do I need to create an account?',
     answer:
-      'No account is required to practice. Guest mode gives you full access to every practice question and mock exam. Creating a free account unlocks progress tracking, exam history, domain mastery analytics, and the spaced repetition algorithm in domain practice.',
+      'No account is required to practice. Guest mode gives you full access to every practice question and mock exam. For AWS exams, creating a free account unlocks progress tracking, exam history, domain mastery analytics, and the spaced repetition algorithm in domain practice.',
     category: 'general',
   },
   {
@@ -130,7 +132,7 @@ export const FAQ_ENTRIES: FAQEntry[] = [
   {
     question: 'How does the domain practice spaced repetition work?',
     answer:
-      'For signed-in users, domain practice uses an adaptive algorithm based on your answer history. Questions you get wrong are weighted higher and appear more often. Questions you get right are weighted lower and appear less. Once you build a correct streak on a question, it enters an exclusion window and is hidden until enough time passes. Roughly 20% of each session is reserved for unseen questions so you keep covering new material. Guest sessions use random selection only.',
+      'For signed-in users, AWS domain practice uses an adaptive algorithm based on your answer history. Questions you get wrong are weighted higher and appear more often. Questions you get right are weighted lower and appear less. Once you build a correct streak on a question, it enters an exclusion window and is hidden until enough time passes. Roughly 20% of each session is reserved for unseen questions so you keep covering new material. Guest sessions use random selection only.',
     category: 'strategy',
   },
   {

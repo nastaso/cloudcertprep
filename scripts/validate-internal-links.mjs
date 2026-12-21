@@ -116,6 +116,7 @@ const certs = parseCertRegistry()
 const validRoutes = staticRoutesFromPages()
 
 for (const cert of certs) {
+  if (cert.status === 'local') continue
   // Landing renders for both active and coming-soon certs.
   validRoutes.add(`/${cert.provider}/${cert.code}`)
   if (cert.status === 'active') {

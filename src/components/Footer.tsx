@@ -2,6 +2,8 @@ import { useTheme } from '../hooks/useTheme'
 import { Sun, Moon } from 'lucide-react'
 import { KOFI_URL } from '../lib/constants'
 import { trackEvent } from '../lib/analytics'
+import { extraProviders, footerPracticeLinks } from './footer-links'
+import { HOME_PROVIDER, PROVIDERS } from '../data/certifications'
 
 // Inline links inside muted prose stay underlined (WCAG 1.4.1 / Lighthouse
 // link-in-text-block). Nav-column links are distinguishable as a list, so
@@ -9,13 +11,14 @@ import { trackEvent } from '../lib/analytics'
 const inlineLink = 'text-text-primary underline underline-offset-2 hover:text-text-primary/70 transition-colors'
 const navLink = 'text-text-muted hover:text-text-primary transition-colors duration-200'
 
-/**
- * Footer (DSv4.1) — organized columns over a quiet hairline, generous
- * padding, legal small-print on its own row. Premium pattern: the footer is
- * a calm index, not a cramped strip.
- */
-export function Footer() {
+export function Footer({ provider }: { provider?: string }) {
   const { theme, toggleTheme } = useTheme()
+  const extras = extraProviders(provider)
+  const home = PROVIDERS[HOME_PROVIDER]
+  const companies = new Intl.ListFormat('en-US').format([home.footerName, ...extras.map(p => p.footerName)])
+  const owners = new Intl.ListFormat('en-US', { type: 'disjunction' }).format([home.label, ...extras.map(p => p.vendorName)])
+  // The footer uses the short company name in the home notice.
+  const notice = `${home.disclaimer.replace(home.vendorName, home.footerName)} This independent study tool does not guarantee success on official ${owners} certification exams.`
 
   return (
     <footer className="border-t border-border-hairline mt-auto">
@@ -29,7 +32,9 @@ export function Footer() {
               Cloud<span className="font-bold">CertPrep</span>
             </p>
             <p className="mt-2 text-sm leading-relaxed text-text-muted max-w-[28ch]">
-              Free, open-source AWS certification practice exams.
+              {extras.length > 0
+                ? `Free, open-source practice exams for ${companies} certifications.`
+                : `Free, open-source ${home.footerName} certification practice exams.`}
             </p>
             <button
               onClick={toggleTheme}
@@ -46,8 +51,9 @@ export function Footer() {
           <nav aria-label="Practice">
             <h2 className="text-sm font-semibold text-text-primary mb-3">Practice</h2>
             <ul className="space-y-2 text-sm">
-              <li><a href="/aws/clf-c02" className={navLink}>Cloud Practitioner</a></li>
-              <li><a href="/aws/aif-c01" className={navLink}>AI Practitioner</a></li>
+              {footerPracticeLinks().map(link => (
+                <li key={link.href}><a href={link.href} className={navLink}>{link.label}</a></li>
+              ))}
               <li><a href="/history" className={navLink}>Exam history</a></li>
             </ul>
           </nav>
@@ -87,9 +93,14 @@ export function Footer() {
             © {new Date().getFullYear()}{' '}
             <a href="https://santonastaso.me" target="_blank" rel="noopener noreferrer" className={inlineLink}>Alex Santonastaso</a> · MIT licensed.
           </p>
-          <p className="max-w-xl">
-            Not affiliated with AWS or Amazon.com, Inc. AWS and related trademarks belong to Amazon. This independent study tool does not guarantee success on official AWS certification exams.
-          </p>
+          {extras.length > 0 ? (
+            <div className="max-w-xl space-y-2">
+              <p>{notice}</p>
+              {extras.map(p => <p key={p.code}>{p.disclaimer}</p>)}
+            </div>
+          ) : (
+            <p className="max-w-xl">{notice}</p>
+          )}
         </div>
       </div>
     </footer>

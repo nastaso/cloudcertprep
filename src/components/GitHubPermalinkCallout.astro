@@ -9,9 +9,11 @@
 interface Props {
   certCode: string
   domainId: number
+  /** What the vendor calls its exam parts (`partName` in providers.json). */
+  partName: string
 }
 
-const { certCode, domainId } = Astro.props
+const { certCode, domainId, partName } = Astro.props
 
 const permalink = `https://github.com/nastaso/cloudcertprep/blob/main/src/data/${certCode}/domain${domainId}.json`
 
@@ -32,7 +34,7 @@ const githubIcon = '<path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.
     set:html={githubIcon}
   />
   <p class="leading-relaxed">
-    Every question in this domain is{' '}
+    Every question in this {partName} is{' '}
     <a
       href={permalink}
       target="_blank"

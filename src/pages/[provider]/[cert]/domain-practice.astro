@@ -1,37 +1,40 @@
 ---
 /**
- * /aws/:cert/domain-practice — interactive page body island (DomainPractice).
+ * /:provider/:cert/domain-practice: interactive page body island (DomainPractice).
  * Noindexed. Static Astro chrome comes from BaseLayout; AppIsland renders only
  * the body.
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro'
 import AppIsland from '../../../components/AppIsland.tsx'
 import Breadcrumb from '../../../components/Breadcrumb.astro'
-import { getActiveCertStaticPaths, type Certification } from '../../../data/certifications'
+import { getExamStaticPaths, partTitle, providerOf, type Certification } from '../../../data/certifications'
 import { canonicalFor } from '../../../lib/seo-data'
 
-export const getStaticPaths = getActiveCertStaticPaths
+export const getStaticPaths = () => getExamStaticPaths()
 
 interface Props {
   cert: Certification
 }
 
 const { cert } = Astro.props
-const title = `${cert.shortName} Domain Practice · CloudCertPrep`
-const description = `Practice ${cert.name} questions by domain with instant feedback and adaptive spaced repetition.`
-const canonical = canonicalFor(`/aws/${cert.code}/domain-practice`)
+const certPath = `/${cert.provider}/${cert.code}`
+const { partName, tagline } = providerOf(cert)
+const partWords = partName.replace(/\b\w/g, c => c.toUpperCase())
+const title = `${cert.shortName} ${partWords} Practice · CloudCertPrep`
+const description = `Practice ${cert.name} questions by ${partName} with instant feedback and adaptive spaced repetition.`
+const canonical = canonicalFor(`${certPath}/domain-practice`)
 
 // Orientation breadcrumb (UX only: the page is noindex, so no SEO weight).
 // During an active practice session its links are intercepted by the island's
 // leave-guard and routed through the "Leave practice?" modal.
 const breadcrumbItems = [
   { label: 'Home', to: '/' },
-  { label: cert.shortName, to: `/aws/${cert.code}` },
-  { label: 'Domain practice' },
+  { label: cert.shortName, to: certPath },
+  { label: `${partTitle(cert)} practice` },
 ]
 ---
 
-<BaseLayout title={title} description={description} canonical={canonical} robots="noindex" noscriptDirectory={true}>
+<BaseLayout tagline={tagline} title={title} description={description} canonical={canonical} robots="noindex" noscriptDirectory={true}>
   <div class="w-full max-w-4xl mx-auto px-4 md:px-8 pt-4 md:pt-6">
     <Breadcrumb items={breadcrumbItems} />
   </div>

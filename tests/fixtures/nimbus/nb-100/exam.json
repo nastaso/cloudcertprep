@@ -1,0 +1,43 @@
+{
+  "code": "nb-100",
+  "head": {
+    "title": "Free NB-100 Practice Test · {label} Qs",
+    "h1End": "Practice Test"
+  },
+  "labels": {
+    "total": "10+",
+    "domains": {
+      "1": "5+",
+      "2": "5+"
+    }
+  },
+  "domains": {
+    "1": {
+      "officialName": "Describe the Nimbus platform"
+    },
+    "2": {
+      "officialName": "Describe compute and storage"
+    }
+  },
+  "samples": {
+    "exam": {
+      "1": ["nb-q001"],
+      "2": ["nb-q006"]
+    },
+    "domains": {
+      "1": ["nb-q001", "nb-q002", "nb-q003", "nb-q004", "nb-q005"],
+      "2": ["nb-q006", "nb-q007", "nb-q008", "nb-q009", "nb-q010"]
+    }
+  },
+  "sources": {
+    "exam": "https://nimbus.example/nb-100"
+  },
+  "faq": [
+    {
+      "category": "format",
+      "question": "How long is the NB-100 exam?",
+      "answer": "50 minutes."
+    }
+  ],
+  "supportSentence": "CloudCertPrep also supports Nimbus Basics (NB-100)."
+}

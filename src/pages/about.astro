@@ -95,7 +95,7 @@ const howToJsonLd = serializeJsonLd({
     {
       '@type': 'HowToStep',
       name: 'Take timed mock exams',
-      text: 'Rehearse full-length, timed mock exams that mirror the real question count and time limit to build pacing and stamina before exam day.',
+      text: 'Rehearse timed mock exams under the real exam time limit to build pacing and stamina before exam day.',
     },
   ],
 })
@@ -111,14 +111,14 @@ const methodologyHowToJsonLd = serializeJsonLd({
   '@id': `${SITE_URL}/about#question-methodology`,
   name: 'How CloudCertPrep writes and reviews practice questions',
   description:
-    'The editorial methodology behind every CloudCertPrep practice question: written against the official AWS exam-guide task statements, never sourced from braindumps; explained with a correct-answer rationale plus a per-distractor rationale; and reviewed through public GitHub pull requests under an MIT license.',
+    'The editorial methodology behind every CloudCertPrep practice question: written against the official exam-guide task statements, never sourced from braindumps; explained with a correct-answer rationale plus a per-distractor rationale; and reviewed through public GitHub pull requests under an MIT license.',
   author: { '@id': `${SITE_URL}/#author` },
   publisher: { '@id': `${SITE_URL}/#organization` },
   step: [
     {
       '@type': 'HowToStep',
       name: 'Write questions aligned to exam-guide task statements',
-      text: 'Each question is authored against a specific task statement in the official AWS exam guide so coverage and difficulty track the scored exam. Questions are original, written from the published exam guide and AWS documentation, and are never sourced from braindumps or exam dumps.',
+      text: 'Each question is authored against a specific task statement in the official exam guide so coverage and difficulty track the scored exam. Questions are original, written from the published exam guide and official documentation, and are never sourced from braindumps or exam dumps.',
     },
     {
       '@type': 'HowToStep',
@@ -185,11 +185,11 @@ const link = 'text-text-primary hover:text-text-primary/70 underline'
         <section class="space-y-3 border-t border-border-hairline pt-8 md:pt-10">
           <h2 class={sectionHeading}>How the question banks are built</h2>
           <p class={bodyText}>
-            Every question is aligned to the official AWS exam guide and its task statements, so topic coverage and difficulty mirror what you will face on exam day, and each ships with a detailed explanation of why the correct answer is right and why every distractor is wrong. The whole bank is validated by an automated schema checker and is publicly auditable on GitHub. This is the editorial standard every question is held to before it ships.
+            Every question is aligned to the official exam guide and its task statements, so topic coverage and difficulty mirror what you will face on exam day, and each ships with a detailed explanation of why the correct answer is right and why every distractor is wrong. The whole bank is validated by an automated schema checker and is publicly auditable on GitHub. This is the editorial standard every question is held to before it ships.
           </p>
           <h3 class="text-lg md:text-xl font-semibold tracking-[-0.01em] text-text-primary pt-2">How questions are written</h3>
           <p class={bodyText}>
-            Each question is authored against a specific task statement in the official AWS exam guide, so coverage and difficulty track the scored exam rather than drifting into trivia. New questions arrive as community contributions through a GitHub pull request, where anyone can propose, discuss, and refine them in the open. Questions are never sourced from braindumps or exam dumps. Reproducing real exam content breaches the AWS certification agreement and teaches recall instead of understanding, so we write original questions from the published exam guide and documentation.
+            Each question is authored against a specific task statement in the official exam guide, so coverage and difficulty track the scored exam rather than drifting into trivia. New questions arrive as community contributions through a GitHub pull request, where anyone can propose, discuss, and refine them in the open. Questions are never sourced from braindumps or exam dumps. Reproducing real exam content breaches the AWS certification agreement and teaches recall instead of understanding, so we write original questions from the published exam guide and documentation.
           </p>
           <h3 class="text-lg md:text-xl font-semibold tracking-[-0.01em] text-text-primary pt-2">How explanations are structured</h3>
           <p class={bodyText}>
@@ -198,7 +198,7 @@ const link = 'text-text-primary hover:text-text-primary/70 underline'
           <h3 class="text-lg md:text-xl font-semibold tracking-[-0.01em] text-text-primary pt-2">How the banks are reviewed</h3>
           <p class={bodyText}>
             Changes are reviewed through GitHub pull requests before merging, so every edit has a visible author and review trail. The entire bank is publicly auditable: each question links to its source file by{' '}
-            <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" class={link}>permalink on GitHub</a>, so you can verify any claim against the AWS documentation yourself. Everything is{' '}
+            <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" class={link}>permalink on GitHub</a>, so you can verify any claim against the official documentation yourself. Everything is{' '}
             <a href={`${GITHUB_REPO_URL}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer" class={link}>MIT licensed</a>, free to read, reuse, and improve.
           </p>
         </section>

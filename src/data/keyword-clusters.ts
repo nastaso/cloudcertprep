@@ -14,7 +14,8 @@
  * nothing private and derives every keyword from the certification registry.
  */
 
-import { CERTIFICATIONS } from './certifications'
+import { CERTIFICATIONS, PROVIDERS } from './certifications'
+import { getExam } from './exams'
 
 export interface KeywordCluster {
   /** The single primary keyword to target in title, meta, H1, intro, an H2. */
@@ -29,21 +30,10 @@ export interface KeywordCluster {
 }
 
 /**
- * Shorter, keyword-aligned primary overrides for domains whose full name pushes
- * the derived <title> past the ~60-char SERP budget. Each keeps the topical
- * term plus the "practice questions" keyword while trimming filler, so the
- * title/H1/meta stay keyword-rich but render fully in search results. Keyed by
- * `"<certCode>-<domainId>"`. (Informed by the maintainer keyword findings: AIF
- * domain 3 leans on "foundation models", domain 5 on AI governance/security.)
- */
-const PRIMARY_OVERRIDES: Record<string, string> = {
-  'aif-c01-3': 'foundation models practice questions',
-  'aif-c01-5': 'ai security and governance practice questions',
-}
-
-/**
  * Resolve the keyword cluster for a `(certCode, domainId)` pair. The primary
- * keyword is derived from the domain name (or a length-tuned override); secondary
+ * keyword is derived from the domain name, or read from `domains.<id>.keyword` in
+ * exam.json when the full name pushes the <title> past the ~60-char SERP budget
+ * or two exams share a domain name; secondary
  * and body lists are empty by default. (The maintainer's tuned strategy is
  * applied out-of-band; see the module header.)
  */
@@ -51,11 +41,14 @@ export function getKeywordCluster(certCode: string, domainId: number): KeywordCl
   const domainName = CERTIFICATIONS[certCode]?.domains.find(d => d.id === domainId)?.name
   const base = domainName ? domainName.toLowerCase() : 'aws certification'
   return {
-    primary: PRIMARY_OVERRIDES[`${certCode}-${domainId}`] ?? `${base} practice questions`,
+    primary: getExam(certCode).domains?.[domainId]?.keyword ?? `${base} practice questions`,
     secondary: [],
     body: [],
   }
 }
+
+/** Company codes and the parts of every exam code: "aws", "clf", "c02", "az", "900". */
+const CODE_TOKENS = [...Object.keys(PROVIDERS), ...Object.keys(CERTIFICATIONS).flatMap(code => code.split('-'))]
 
 /**
  * Generic exam-prep filler stripped when deriving topical match-tokens from a
@@ -63,9 +56,9 @@ export function getKeywordCluster(certCode: string, domainId: number): KeywordCl
  * topical signal, so they are excluded from the sample-question keyword match.
  */
 const GENERIC_KEYWORD_TOKENS = new Set([
-  'aws', 'practice', 'questions', 'question', 'exam', 'exams', 'sample', 'samples',
+  ...CODE_TOKENS, 'practice', 'questions', 'question', 'exam', 'exams', 'sample', 'samples',
   'test', 'tests', 'certified', 'practitioner', 'certification', 'free', 'cheat',
-  'sheet', 'clf', 'c02', 'aif', 'c01', 'saa', 'c03', 'and', 'or', 'the', 'of', 'for', 'to', 'a',
+  'sheet', 'and', 'or', 'the', 'of', 'for', 'to', 'a',
   'in', 'with', 'vs', 'your', 'study',
 ])
 
@@ -99,7 +92,7 @@ export function getSampleKeywordTerms(certCode: string, domainId: number): strin
  * template to render a primary keyword inside the H1/title without manual
  * per-entry casing.
  */
-const UPPERCASE_TOKENS = new Set(['aws', 'ai', 'ml', 'aif', 'clf', 'c01', 'c02', 'saa', 'c03', 'nacl', 'vpc', 'iam', 'kms'])
+const UPPERCASE_TOKENS = new Set(['aws', ...Object.keys(CERTIFICATIONS).flatMap(code => code.split('-')), 'ai', 'ml', 'nacl', 'vpc', 'iam', 'kms'])
 
 /**
  * Lowercase function words that should NOT be capitalised mid-title (standard
@@ -135,6 +128,9 @@ export function titleCaseKeyword(keyword: string): string {
     .join(' ')
 }
 
+/** One-word company names in their own spelling: "azure" -> "Azure". */
+const COMPANY_NAMES = new Map(Object.values(PROVIDERS).map(p => [p.label.toLowerCase(), p.label]))
+
 /**
  * Fix only the initialisms in a keyword for natural MID-SENTENCE use, leaving
  * every other word lowercase. So "aws cloud concepts practice questions" stays
@@ -146,7 +142,7 @@ export function fixKeywordInitialisms(keyword: string): string {
   const fixToken = (token: string): string => {
     const lower = token.toLowerCase()
     if (UPPERCASE_TOKENS.has(lower)) return lower.toUpperCase()
-    return token
+    return COMPANY_NAMES.get(lower) ?? token
   }
   return keyword
     .split(' ')

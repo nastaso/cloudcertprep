@@ -2,22 +2,20 @@
 /**
  * /aws — the AWS provider hub.
  *
- * Per R1.5, while single-provider mode is confirmed (getActiveProviders()
- * returns exactly ['aws']), this collapses to `/` with a 301. The Cloudflare
- * Pages `_redirects` rule also handles this at the edge, but the Astro redirect
- * covers the static build output directly.
+ * Per R1.5 this collapses to `/` with a 301 for as long as AWS has no real hub
+ * page of its own (PROVIDER_HUB_PAGES), also once a second provider is public:
+ * the home page lists every public exam. The Cloudflare Pages `_redirects`
+ * rule also handles this at the edge, but the Astro redirect covers the static
+ * build output directly.
  *
- * When a second provider ships (getActiveProviders().length >= 2), this page
- * should be replaced with a real Provider_Landing per R1.7.
+ * When a real Provider_Landing exists (R1.7), add 'aws' to PROVIDER_HUB_PAGES
+ * and replace this page.
  *
  * Satisfies: R1.5.
  */
-import { getActiveProviders } from '../../data/certifications'
+import { PROVIDER_HUB_PAGES } from '../../data/certifications'
 
-const providers = getActiveProviders()
-const singleProviderAws = providers.length === 1 && providers[0] === 'aws'
-
-if (singleProviderAws) {
+if (!PROVIDER_HUB_PAGES.has('aws')) {
   return Astro.redirect('/', 301)
 }
 ---

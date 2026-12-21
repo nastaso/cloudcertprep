@@ -9,8 +9,8 @@ import { Footer } from './Footer'
  * contract in useExamActive and the DonateButton's behaviour. Footer itself
  * stays presentational (no router needed; useTheme is a module singleton).
  */
-export default function FooterIsland() {
+export default function FooterIsland({ provider }: { provider?: string }) {
   const isExamActive = useExamActive()
   if (isExamActive) return null
-  return <Footer />
+  return <Footer provider={provider} />
 }

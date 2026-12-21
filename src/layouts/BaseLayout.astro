@@ -8,8 +8,13 @@ import AccountLinkNoticeIsland from '../components/AccountLinkNoticeIsland.tsx'
 import SchemaOrgJsonLd from '../components/SchemaOrgJsonLd.astro'
 import { BASE_GRAPH_NODES } from '../lib/base-graph'
 import { SITE_URL } from '../lib/seo-data'
+import { getCertByPath, getPublicCerts, HOME_PROVIDER, providerOf, PROVIDERS } from '../data/certifications'
+import { fill, getExam } from '../data/exams'
+import { getCountLabel } from '../lib/exam-page'
+import { extraProviders } from '../components/footer-links'
 
 interface Props {
+  tagline?: string
   title: string
   description: string
   canonical: string
@@ -53,6 +58,7 @@ interface Props {
 }
 
 const {
+  tagline,
   title,
   description,
   canonical,
@@ -68,6 +74,23 @@ const {
   noscriptDirectory = false,
 } = Astro.props
 
+// The build gives an exam page as /<provider>/<cert>.html.
+const [, provider, code] = Astro.url.pathname.replace(/\.html$/, '').split('/')
+const pageCert = provider !== HOME_PROVIDER ? getCertByPath(provider, code) : null
+
+// The two original directory entries have fixed descriptions and link text.
+const cloudUrl = `${SITE_URL}/aws/clf-c02`
+const aiUrl = `${SITE_URL}/aws/aif-c01`
+const directory = getPublicCerts().flatMap(cert => {
+  const href = `${SITE_URL}/${cert.provider}/${cert.code}`
+  if (href === cloudUrl || href === aiUrl) return []
+  const { directory: description } = getExam(cert.code)
+  return [{
+    href,
+    name: `${cert.name} (${cert.shortName})`,
+    description: description ? fill(description, { label: getCountLabel(cert) }) : '',
+  }]
+})
 const umamiWebsiteId = import.meta.env.VITE_UMAMI_WEBSITE_ID ?? ''
 // Umami host. Defaults to Umami Cloud; set VITE_UMAMI_HOST to a self-hosted
 // instance (e.g. https://analytics.cloudcertprep.io) to point the beacon there.
@@ -274,13 +297,13 @@ const robotsContent = effectiveRobots.includes('noindex')
         Skip to main content
       </a>
 
-      {showChrome && <Header showNav={headerShowNav} sticky={headerSticky} overlay={headerOverlay} noAuthedFrost={headerNoAuthedFrost} />}
+      {showChrome && <Header tagline={tagline} showNav={headerShowNav} sticky={headerSticky} overlay={headerOverlay} noAuthedFrost={headerNoAuthedFrost} />}
 
       <main id="main" class="flex-1 flex flex-col">
         <slot />
       </main>
 
-      {showChrome && <FooterIsland client:idle />}
+      {showChrome && <FooterIsland client:idle {...(pageCert ? { provider } : {})} />}
       {showChrome && <DonateButtonIsland client:idle pathname={Astro.url.pathname} />}
     </div>
 
@@ -413,7 +436,12 @@ const robotsContent = effectiveRobots.includes('noindex')
           <p class="muted" style="margin: 0;">Free Cloud Certification Practice Exams</p>
         </header>
 
-        <section>
+        {pageCert ? (
+          <section>
+            <p>{`Enable JavaScript to take the ${pageCert.shortName} mock exam or practice by ${providerOf(pageCert).partName}.`}</p>
+            <p>Read the <a href={`/${pageCert.provider}/${pageCert.code}#samples`}>{`${pageCert.shortName} sample questions`}</a> on the exam page. Answers and explanations open with JavaScript.</p>
+          </section>
+        ) : (<><section>
           <p style="margin: 0 0 1rem;">CloudCertPrep is a free, open-source web application for preparing for cloud certifications. It provides full-length timed mock exams, domain-by-domain practice with adaptive spaced repetition, and progress tracking across every supported certification.</p>
           <p style="margin: 0;"><strong>Marketing pages, blog posts, and per-domain study content render without JavaScript.</strong> Follow the links below to read them. The interactive practice exam and domain practice flows do require JavaScript to manage timing, scoring, and progress.</p>
         </section>
@@ -425,13 +453,15 @@ const robotsContent = effectiveRobots.includes('noindex')
             <li><strong>Domain practice:</strong> focused study by exam domain with instant feedback, explanations, and spaced repetition for signed-in users.</li>
             <li><strong>History:</strong> review past attempts and see domain mastery breakdowns.</li>
           </ul>
-        </section>
+        </section></>)}
 
         <section>
           <h2>Supported certifications</h2>
           <ul>
-            <li><a href="https://www.cloudcertprep.io/aws/clf-c02">AWS Certified Cloud Practitioner (CLF-C02)</a> &mdash; foundational AWS cert. 1,050+ practice questions across 4 domains.</li>
-            <li><a href="https://www.cloudcertprep.io/aws/aif-c01">AWS Certified AI Practitioner (AIF-C01)</a> &mdash; foundational AI/ML cert. 5 domains covering AI fundamentals, generative AI, foundation models, responsible AI, and security.</li>
+            <li><a href={cloudUrl}>AWS Certified Cloud Practitioner (CLF-C02)</a> &mdash; foundational AWS cert. 1,050+ practice questions across 4 domains.</li>
+            <li><a href={aiUrl}>AWS Certified AI Practitioner (AIF-C01)</a> &mdash; foundational AI/ML cert. 5 domains covering AI fundamentals, generative AI, foundation models, responsible AI, and security.</li>{directory.map(entry => (
+              <li><a href={entry.href}>{entry.name}</a>{entry.description && `: ${entry.description}`}</li>
+            ))}
           </ul>
         </section>
 
@@ -445,8 +475,10 @@ const robotsContent = effectiveRobots.includes('noindex')
           <ul>
             <li><a href="https://www.cloudcertprep.io/">Home</a></li>
             <li><a href="https://www.cloudcertprep.io/about">About</a></li>
-            <li><a href="https://www.cloudcertprep.io/aws/clf-c02">AWS Cloud Practitioner (CLF-C02)</a></li>
-            <li><a href="https://www.cloudcertprep.io/aws/aif-c01">AWS AI Practitioner (AIF-C01)</a></li>
+            <li><a href={cloudUrl}>AWS Cloud Practitioner (CLF-C02)</a></li>
+            <li><a href={aiUrl}>AWS AI Practitioner (AIF-C01)</a></li>{directory.map(entry => (
+              <li><a href={entry.href}>{entry.name}</a></li>
+            ))}
             <li><a href="https://www.cloudcertprep.io/blog">Blog</a></li>
             <li><a href="https://www.cloudcertprep.io/contribute">Contribute</a></li>
             <li><a href="https://www.cloudcertprep.io/history">Exam history</a></li>
@@ -457,7 +489,7 @@ const robotsContent = effectiveRobots.includes('noindex')
 
         <footer>
           <p style="margin: 0 0 0.25rem;">CloudCertPrep is created by <a href="https://santonastaso.me">Alex Santonastaso</a> and is open source on <a href="https://github.com/nastaso/cloudcertprep">GitHub</a>.</p>
-          <p style="margin: 0;">Not affiliated with Amazon Web Services or Amazon.com, Inc. AWS and related trademarks belong to Amazon.</p>
+          <p style="margin: 0;">{PROVIDERS[HOME_PROVIDER].disclaimer}</p>{extraProviders().map(p => <p style="margin: 0;">{p.disclaimer}</p>)}
         </footer>
       </div>
     </noscript>}

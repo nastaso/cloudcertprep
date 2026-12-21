@@ -4,12 +4,14 @@
  * - `multi`   : 2+ correct options, order-independent (`answer` is `string[]`).
  * - `ordering`: arrange the options into a sequence (`correctOrder`).
  * - `matching`: pair each left option (A-E) with a right target (1-5) (`correctMatches`).
+ * - `yesno`   : a series of statements, each answered Yes or No (`statements` + `correctYesNo`).
  *
  * `type` is optional for back-compat: when absent it is inferred as
  * `isMultiAnswer ? 'multi' : 'single'` (see `getQuestionType` in lib/utils).
  * AIF-C01 (exam guide v1.1) is the first cert to use ordering + matching.
+ * AZ-900 is the first to use yesno.
  */
-export type QuestionType = 'single' | 'multi' | 'ordering' | 'matching'
+export type QuestionType = 'single' | 'multi' | 'ordering' | 'matching' | 'yesno'
 
 export interface Question {
   id: string
@@ -42,6 +44,30 @@ export interface Question {
    * every value must be a valid `targets` key (validator-enforced).
    */
   correctMatches?: Record<string, string>
+  /**
+   * `matching` only: true when a target may be used by more than one option,
+   * and some targets by none (Microsoft drag and drop: "may be used once, more
+   * than once, or not at all"). Absent or false = one to one, as before.
+   */
+  reuseTargets?: boolean
+  /**
+   * `yesno` only: the statements, shown in this order (never shuffled).
+   * Exactly 3 for AZ-900 (validator: 2 to 5 in general). For yesno, `options`
+   * stays `{ A: '', B: '', C: '', D: '' }` and `answer` is `''`.
+   */
+  statements?: string[]
+  /** `yesno` only: one boolean per statement, same order. true = Yes. */
+  correctYesNo?: boolean[]
+  /**
+   * `single` only: 'dropdown' shows the stem as a sentence with an inline
+   * dropdown at its one `____` blank. Scored and stored as a normal single.
+   */
+  display?: 'dropdown'
+  /**
+   * Optional: one official learning page shown as a "Learn more" link under
+   * the explanation. Required on every AZ-900 question.
+   */
+  learnUrl?: string
   /**
    * Optional task-statement ID matching the AWS exam guide breakdown
    * (e.g. '1.1', '3.4'). Present only for certs whose `Certification`

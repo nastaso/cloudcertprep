@@ -1,0 +1,28 @@
+  'nb-100': {
+    code: 'nb-100',
+    provider: 'nimbus',
+    level: 'foundational',
+    name: 'Nimbus Basics',
+    shortName: 'NB-100',
+    examQuestionCount: 40,
+    examTimeSeconds: 50 * 60,
+    passingScore: 700,
+    domains: [
+      { id: 1, name: 'Core Ideas', questionCount: 5, examProportion: 0.5, weightRange: '45 to 55%', blurb: 'what Nimbus is and who runs which part' },
+      { id: 2, name: 'Compute and Storage', questionCount: 5, examProportion: 0.5, weightRange: '45 to 55%', blurb: 'where programs run and where files live' },
+    ],
+    status: 'active',
+    scoreIsBenchmark: true,
+    examGuideVersion: 'NB-100 (January 2027)',
+    examGuideUrl: 'https://docs.nimbus.example/guides/nb-100',
+    examFormat: {
+      timeMinutes: 50,
+      passingScore: 700,
+      scoringScale: '1-1000',
+      practiceQuestionTypes: ['multiple choice'],
+    },
+    taskStatements: [
+      { id: '1.1', domainId: 1, name: 'Describe the Nimbus platform' },
+      { id: '2.1', domainId: 2, name: 'Describe compute and storage' },
+    ],
+  },

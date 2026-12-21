@@ -35,6 +35,8 @@ opening PRs, see `CONTRIBUTING.md`; for a project overview, see `README.md`.
 |---|---|
 | `npm run dev` | Local dev server (`astro dev`). |
 | `npm run build` | Production build. Runs the prebuild + postbuild guard chains below. |
+| `npm run check:one-code` | Check pages, components and layouts for exam and company names and unused exceptions. |
+| `npm run test:made-up-exam` | Build and test a temporary copy with Nimbus Basics active. Append `-- --keep` to inspect it. |
 | `npm run preview` | Serve the built `dist/`. |
 | `npm run lint` | ESLint over the repo. |
 | `npm run test` | Full Vitest unit suite. |
@@ -45,7 +47,7 @@ opening PRs, see `CONTRIBUTING.md`; for a project overview, see `README.md`.
 
 `npm run build` runs guards automatically:
 
-- **prebuild** - `validate-questions` (question schema + answer integrity),
+- **prebuild** - `check:one-code`, `validate-questions` (question schema + answer integrity),
   `generate-seo-assets` (sitemap, llms.txt, JSON-LD), `generate-stats-snapshot`,
   `generate-og-images`, `validate-blog-frontmatter`, `validate-internal-links`.
 - **postbuild** - `check:citation` (citation phrases present), `check:graph` (internal
@@ -58,6 +60,22 @@ opening PRs, see `CONTRIBUTING.md`; for a project overview, see `README.md`.
   Pages Function).
 
 A failing guard means your change moved locked output. Treat it as a real failure.
+
+## Adding a new exam
+
+A new exam is data: never name an exam or a company in a page, component or layout.
+See `tests/fixtures/nimbus/` for a complete example.
+
+1. Add the company to `src/data/providers.json` only if it is new.
+2. Add one entry to `src/data/certifications.ts`. Use a code like `ab-123`, single quotes,
+   no apostrophes in names and one domain per line. Put `status` before any multiline object.
+3. Add `src/data/<code>/domain1.json`, `domain2.json` and so on, one bank per domain.
+4. Add optional page text in `src/data/<code>/exam.json`. Include FAQs for a new provider.
+5. Run `npm run bank:lastmod` to update `src/data/bank-lastmod.json`.
+6. Before the first public build, run `npm run sitemap` for `src/lib/generated/question-counts.ts`,
+   `public/sitemap.xml`, `public/llms.txt` and `public/_redirects`. The build makes the share images.
+7. For a public exam, after Astro builds, run `node scripts/check-seo-head.mjs --update --add-only`
+   to create `scripts/seo-head-baseline.<code>.json`. Run `npm run postbuild` to verify it.
 
 ## Architecture (one paragraph)
 

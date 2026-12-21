@@ -58,7 +58,10 @@ function classifyRoute(pathname: string): RouteMode {
   // into nav-replace, showing a wrong cert pill. Anything that does not resolve
   // to a real cert has no cert context, so hide.
   const segments = pathname.split('/').filter(Boolean)
-  if (segments.length >= 2 && getCertByPath(segments[0], segments[1])) {
+  const urlCert = segments.length >= 2 ? getCertByPath(segments[0], segments[1]) : undefined
+  // A local cert (AZ-900, listed nowhere) has no pill to show as active, so
+  // the switcher stays hidden on its pages.
+  if (urlCert && urlCert.status !== 'local') {
     return 'nav-replace'
   }
   return 'hidden'

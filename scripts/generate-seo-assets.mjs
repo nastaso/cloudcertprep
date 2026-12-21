@@ -25,6 +25,15 @@ import {
 // (src/data/bank-lastmod.json) instead of git history, which is unavailable on
 // Cloudflare's shallow clone and previously fell back to the build date (N18).
 import { readLedger, getLedgerLastmod } from './generate-bank-lastmod.mjs'
+import { HOME_PROVIDER, hubProviders, providerHubRedirectLines } from './lib/provider-hubs.mjs'
+import { readExam } from './lib/exam-data.mjs'
+import {
+  insertSupportSentence,
+  SUPPORTED_CERTS_QUESTION,
+  llmsFaqEntries,
+  formatCertBlock,
+  publicCertRedirectLines,
+} from './lib/public-certs.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const OUTPUT_PATH = resolve(__dirname, '../public/sitemap.xml')
@@ -98,6 +107,7 @@ function parseCertRegistry() {
         examQuestionCount,
         examTimeSeconds,
         passingScore,
+        scoreIsBenchmark: /\bscoreIsBenchmark:\s*true\b/.test(body),
         domains,
         totalQuestions,
       })
@@ -203,7 +213,9 @@ const bankLedger = readLedger()
 const activeProviders = Array.from(
   new Set(certs.filter(c => c.status === 'active').map(c => c.provider)),
 )
-const isSingleProvider = activeProviders.length <= 1
+// Provider hubs (a real page at /<provider>) exist for no provider today, so a
+// second public provider adds no hub route anywhere (see lib/provider-hubs.mjs).
+const hubProviderList = hubProviders(activeProviders)
 
 // Cert-agnostic routes. /history is omitted (noindex/per-user), /login and
 // /reset-password are noindex. /stats is temporarily noindex (community sample
@@ -258,18 +270,18 @@ const STATIC_ROUTES = [
   { path: '/terms', changefreq: 'yearly', priority: '0.3', lastmod: gitLastmod('src/pages/terms.astro') },
 ]
 
-// Provider hubs: /aws, /azure, /gcp. While only one provider is active the
-// hub is identical to `/`, so we 301-redirect /aws → / (in `_redirects`
-// below) and skip it from the sitemap to avoid indexing a duplicate page.
-// When a second provider ships, both `/` and `/aws` get distinct content
-// and reappear here.
-const PROVIDER_ROUTES = isSingleProvider
-  ? []
-  : providers.map(provider => ({
-      path: `/${provider}`,
-      changefreq: 'weekly',
-      priority: '0.8',
-    }))
+// Provider hubs: /aws, /azure, /gcp. A hub is listed only for a provider that
+// has a real hub page with content of its own (none today). `/aws` is
+// identical to `/`, so it is 301-redirected to `/` (in `_redirects` below) and
+// kept out of the sitemap to avoid indexing a duplicate page, also once a
+// second provider is public.
+const PROVIDER_ROUTES = providers
+  .filter(provider => hubProviderList.includes(provider))
+  .map(provider => ({
+    path: `/${provider}`,
+    changefreq: 'weekly',
+    priority: '0.8',
+  }))
 
 // Cert codes whose bank is currently under manual re-review against the
 // official exam guide. These remain `status: 'active'` so the UI keeps
@@ -422,39 +434,15 @@ const activeByLevel = LEVEL_ORDER.map(level => ({
 })).filter(g => g.certs.length > 0)
 const comingSoonCerts = certs.filter(c => c.status === 'coming-soon')
 
-function formatActiveCertBlock(cert) {
-  const minutes = Math.round(cert.examTimeSeconds / 60)
-  const domainNames = cert.domains.map(d => d.name).join(', ')
-  // Business-driver phrases (R23.13). `cert.shortName` is the uppercase exam
-  // code (e.g. CLF-C02) used on the official AWS exam guide.
-  const driverLine =
-    `- Why practice here: realistic exam simulation, detailed explanations for every question, ` +
-    `aligned to the current ${cert.shortName} exam guide.`
-  // One indexable Domain_Landing bullet per active domain (R6.14). The
-  // noindex practice-flow shells (practice-exam, domain-practice) are
-  // intentionally NOT linked here — they are robots=noindex React islands,
-  // so llms.txt points at the crawlable Domain_Landings instead (audit E1).
-  const domainLines = cert.domains.map(domain =>
-    `- [${domain.name}](${SITE_URL}/${cert.provider}/${cert.code}/${slugifyDomain(domain.name)}): ` +
-    `${domain.name} free practice questions with explanations`,
-  )
-  return [
-    `**${cert.name} (${cert.shortName})**`,
-    `- [Certification Home](${SITE_URL}/${cert.provider}/${cert.code}): ${cert.examQuestionCount} questions, ${minutes} minutes, scaled scoring (${cert.passingScore}/1000 to pass)`,
-    driverLine,
-    ...domainLines,
-    `- Question Bank: ${cert.totalQuestions} questions across ${cert.domains.length} domains (${domainNames})`,
-  ].join('\n')
-}
-
-// Provider-hub bullets in llms.txt. Suppressed while single-provider because
-// `/aws` 301s to `/` in that mode — including the link would point LLMs at a
-// redirect target (technically fine, just noisy). Returns automatically when
-// a second provider gains an active cert. Newline is included inside the
-// expression so the template reads cleanly when providerSections is empty.
-const providerSections = isSingleProvider
+// Provider-hub bullets in llms.txt. Only for a provider with a real hub page
+// (none today): `/aws` 301s to `/`, so a bullet would point LLMs at a redirect
+// target (technically fine, just noisy), and `/azure` has no page of its own.
+// Newline is included inside the expression so the template reads cleanly when
+// providerSections is empty.
+const providerSections = hubProviderList.length === 0
   ? ''
   : Array.from(new Set(activeCerts.map(c => c.provider)))
+      .filter(p => hubProviderList.includes(p))
       .sort()
       .map(p => `- [${p.toUpperCase()} Certifications](${SITE_URL}/${p}): all ${p.toUpperCase()} certification tracks`)
       .join('\n') + '\n'
@@ -462,7 +450,7 @@ const providerSections = isSingleProvider
 const certLevelSections = activeByLevel
   .map(group => {
     const heading = LEVEL_LABELS[group.level] ?? group.level
-    const blocks = group.certs.map(formatActiveCertBlock).join('\n\n')
+    const blocks = group.certs.map(cert => formatCertBlock(cert, SITE_URL)).join('\n\n')
     return `### ${heading}\n\n${blocks}`
   })
   .join('\n\n')
@@ -479,7 +467,13 @@ const comingSoonSection = comingSoonCerts.length > 0
 const questionCountsByCert = Object.fromEntries(
   activeCerts.map(c => [c.code, c.totalQuestions]),
 )
+const exams = activeCerts.map(cert => readExam(cert.code))
+const support = exams.map(exam => exam.supportSentence).filter(Boolean).join(' ')
 const faqEntries = parseFaqEntries(questionCountsByCert)
+  .map(e => support && e.question === SUPPORTED_CERTS_QUESTION
+    ? { ...e, answer: insertSupportSentence(e.answer, support) }
+    : e)
+  .concat(exams.flatMap(llmsFaqEntries))
 const faqSection = faqEntries.length > 0
   ? '\n\n## FAQ\n\n' +
     faqEntries
@@ -577,18 +571,25 @@ const legacyRedirects = defaultCert
     ].join('\n')
   : '# No DEFAULT_CERT_ID resolved — legacy single-cert redirects omitted.'
 
-// While only one provider is active, the provider hub is identical content
-// to `/`. 301 it so search engines consolidate signal at `/` and users
+// The AWS provider hub is identical content to `/` (it has no hub page of its
+// own), also once a second provider is public. 301 it so search engines consolidate signal at `/` and users
 // landing on `/aws` get the canonical home immediately. A plain `301` is used
 // (not `301!`): Cloudflare Pages always follows a redirect even when a static
 // asset matches the path, so the rule takes precedence over the `/aws/index.html`
 // that Astro emits from `src/pages/aws/index.astro` without a force suffix
-// (which CF rejects). When a second provider ships, this section becomes empty
-// (multi-provider gets the real hub back). The bare path matches `/aws` exactly;
-// cert-scoped routes like `/aws/clf-c02` are not affected and fall through.
-const providerHubRedirects = isSingleProvider && activeProviders.length === 1
-  ? `/${activeProviders[0]}    /    301`
-  : '# Multiple providers active; provider hubs render distinct content.'
+// (which CF rejects). The section becomes empty only when a hub page exists
+// for the provider (see lib/provider-hubs.mjs). The bare path matches `/aws`
+// exactly; cert-scoped routes like `/aws/clf-c02` are not affected and fall
+// through.
+// A public provider without a hub page (Azure) gets a 302 from
+// `/<provider>` to its exam page. Empty while AZ-900 is hidden.
+const providerHubRedirectList = [
+  ...providerHubRedirectLines(activeProviders),
+  ...publicCertRedirectLines(certs),
+]
+const providerHubRedirects = providerHubRedirectList.length > 0
+  ? providerHubRedirectList.join('\n')
+  : '# No provider hub collapses into the home page.'
 
 const redirects = `# AUTO-GENERATED by scripts/generate-seo-assets.mjs - do not edit manually.
 # Re-run via \`npm run prebuild\` or \`npm run build\`.
@@ -605,15 +606,20 @@ ${providerHubRedirects}
 
 `
 writeFileSync(REDIRECTS_PATH, redirects)
-console.log(`✓ _redirects regenerated (default cert: ${defaultCertId ?? 'unresolved'}, single-provider: ${isSingleProvider})`)
+console.log(`✓ _redirects regenerated (default cert: ${defaultCertId ?? 'unresolved'}, providers: ${activeProviders.join(', ')})`)
 
 // --- Rewrite public/manifest.json ---
 // Manifest copy is cert-agnostic: the same PWA serves every cert, and a CLF-
 // C02-specific blurb in the manifest competes with the per-cert SEO injected
 // by `useSEO`. Question count reads the platform total so adding/removing
 // active certs updates the install card with no further edits.
+// The counts are AWS only, as on the home page: the description promises
+// spaced repetition and progress tracking, which AZ-900 does not save.
+// With the Azure switch off every active cert is AWS, so the text is unchanged.
+const manifestCerts = activeCerts.filter(c => c.provider === HOME_PROVIDER)
+const manifestTotal = manifestCerts.reduce((s, c) => s + c.totalQuestions, 0)
 const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'))
 manifest.name = 'CloudCertPrep · Free Cloud Certification Practice Exams'
-manifest.description = `Free cloud certification practice exams across ${activeCerts.length} active ${activeCerts.length === 1 ? 'certification' : 'certifications'} (${totalActive.toLocaleString('en-GB')}+ questions). Timed mock exams, domain practice with adaptive spaced repetition, and progress tracking. No signup, no ads.`
+manifest.description = `Free cloud certification practice exams across ${manifestCerts.length} active ${manifestCerts.length === 1 ? 'certification' : 'certifications'} (${manifestTotal.toLocaleString('en-GB')}+ questions). Timed mock exams, domain practice with adaptive spaced repetition, and progress tracking. No signup, no ads.`
 writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + '\n')
 console.log(`✓ manifest.json name + description updated`)

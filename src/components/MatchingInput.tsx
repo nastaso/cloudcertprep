@@ -49,6 +49,8 @@ const rowGap = 'flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3'
  * targets per left item (no drag-and-drop, satisfying WCAG 2.5.7). Doubles as
  * the read-only result view for QuestionReviewCard and in-session feedback.
  */
+// A question whose values may be reused (`reuseTargets`) says so in its own
+// text, so this control prints no second hint.
 export function MatchingInput({ options, targets, value, correctMatches, mode, onChange, compact }: MatchingInputProps) {
   // Called unconditionally (before any early return) to satisfy the Rules of Hooks.
   const uid = useId()
@@ -58,7 +60,7 @@ export function MatchingInput({ options, targets, value, correctMatches, mode, o
 
   if (mode === 'result') {
     const userMap = tokensToMap(value ?? [])
-    return (
+    const rows = (
       <div className="space-y-2">
         {lefts.map(key => {
           const chosen = userMap[key]
@@ -77,7 +79,7 @@ export function MatchingInput({ options, targets, value, correctMatches, mode, o
                 <span>
                   <span className="text-text-primary">{chosen !== undefined ? (targets[chosen] ?? chosen) : 'Not answered'}</span>
                   {!isRight && correct !== undefined && (
-                    <span className="block text-success mt-0.5">Correct: {targets[correct] ?? correct}</span>
+                    <span className="block text-success mt-0.5">{`Correct: ${targets[correct] ?? correct}`}</span>
                   )}
                 </span>
               </span>
@@ -86,6 +88,7 @@ export function MatchingInput({ options, targets, value, correctMatches, mode, o
         })}
       </div>
     )
+    return rows
   }
 
   // --- input mode ---
@@ -101,7 +104,7 @@ export function MatchingInput({ options, targets, value, correctMatches, mode, o
     onChange?.(mapToTokens(next))
   }
 
-  return (
+  const list = (
     <ul className="space-y-2.5">
       {lefts.map(key => (
         <li key={key} className={`${rowGap} w-full border border-border-hairline bg-bg-card rounded-xl ${pad}`}>
@@ -123,4 +126,5 @@ export function MatchingInput({ options, targets, value, correctMatches, mode, o
       ))}
     </ul>
   )
+  return list
 }

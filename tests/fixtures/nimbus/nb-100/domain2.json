@@ -1,0 +1,82 @@
+[
+  {
+    "id": "nb-q006",
+    "question": "A team must install a custom operating system on Nimbus. Which resource should it provision?",
+    "options": {
+      "A": "A virtual machine",
+      "B": "An object bucket",
+      "C": "A managed mail account",
+      "D": "A billing report"
+    },
+    "answer": "A",
+    "isMultiAnswer": false,
+    "explanation": "A virtual machine lets the team choose its own guest operating system. The team can install and configure the required image.\nAn object bucket stores files and a managed mail account provides email. A billing report lists charges.",
+    "learnUrl": "https://docs.nimbus.example/machines",
+    "taskStatement": "2.1",
+    "services": []
+  },
+  {
+    "id": "nb-q007",
+    "question": "Which Nimbus storage option keeps uploaded photos available after the upload server is deleted?",
+    "options": {
+      "A": "Server memory",
+      "B": "The temporary boot disk",
+      "C": "An independent object bucket",
+      "D": "A local process cache"
+    },
+    "answer": "C",
+    "isMultiAnswer": false,
+    "explanation": "An independent object bucket retains the photos beyond the lifetime of the upload server. A replacement server can retrieve them by key.\nServer memory and a local process cache disappear when the process stops. The temporary boot disk is deleted with the server.",
+    "learnUrl": "https://docs.nimbus.example/buckets",
+    "taskStatement": "2.1",
+    "services": []
+  },
+  {
+    "id": "nb-q008",
+    "question": "A database on a Nimbus machine needs a persistent disk it can format with a file system. Which resource fits?",
+    "options": {
+      "A": "A message queue",
+      "B": "A domain record",
+      "C": "A load balancer",
+      "D": "A block storage volume"
+    },
+    "answer": "D",
+    "isMultiAnswer": false,
+    "explanation": "A block storage volume appears as a disk to the operating system. The administrator can format it and mount it for database files.\nA message queue holds messages and a domain record maps a name to a destination. A load balancer distributes requests.",
+    "learnUrl": "https://docs.nimbus.example/volumes",
+    "taskStatement": "2.1",
+    "services": []
+  },
+  {
+    "id": "nb-q009",
+    "question": "A Nimbus web service needs more capacity. Which change scales it horizontally?",
+    "options": {
+      "A": "Increase memory on one server",
+      "B": "Add two web servers",
+      "C": "Use a faster processor on one server",
+      "D": "Expand the current server's disk"
+    },
+    "answer": "B",
+    "isMultiAnswer": false,
+    "explanation": "Adding two web servers increases the number of machines serving requests. This is horizontal scaling.\nIncreasing memory, using a faster processor and expanding a disk all change the capacity of an existing machine.",
+    "learnUrl": "https://docs.nimbus.example/scaling",
+    "taskStatement": "2.1",
+    "services": []
+  },
+  {
+    "id": "nb-q010",
+    "question": "A report was accidentally overwritten in a Nimbus bucket with versioning enabled. How can the owner recover the original contents?",
+    "options": {
+      "A": "Restore the previous object version",
+      "B": "Rename the bucket",
+      "C": "Increase the upload speed",
+      "D": "Change the current object's permissions"
+    },
+    "answer": "A",
+    "isMultiAnswer": false,
+    "explanation": "Restoring the previous object version recovers the report as it existed before the overwrite. Versioning keeps the older contents accessible.\nRenaming the bucket changes its identifier and upload speed affects transfer time. Changing permissions only controls access to the current contents.",
+    "learnUrl": "https://docs.nimbus.example/versions",
+    "taskStatement": "2.1",
+    "services": []
+  }
+]

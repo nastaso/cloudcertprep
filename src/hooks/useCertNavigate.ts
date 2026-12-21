@@ -28,7 +28,8 @@ export function useCertNavigate() {
     // `/` and the cert landing `/:provider/:certCode` are prerendered Astro
     // documents, NOT routes inside the AppIsland router, so a client-side
     // react-router push would render NotFound. Use a real browser navigation.
-    if (urlCert) {
+    // A local cert (AZ-900) has no landing page, so it goes to `/`.
+    if (urlCert && urlCert.status !== 'local') {
       window.location.assign(`/${urlCert.provider}/${urlCert.code}`)
     } else {
       window.location.assign('/')
@@ -40,7 +41,7 @@ export function useCertNavigate() {
       const target = cert ?? activeCert
       // Guard: coming-soon certs have no practice-exam page; redirect to the
       // cert landing instead of hard-404ing. (#525)
-      if (target.status !== 'active') {
+      if (target.status === 'coming-soon') {
         window.location.assign(`/${target.provider}/${target.code}`)
         return
       }

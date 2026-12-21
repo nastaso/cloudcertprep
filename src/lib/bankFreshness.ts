@@ -31,3 +31,19 @@ const typedLedger = ledger as BankLedger
 export function getCertLastmod(certCode: string): string {
   return typedLedger.certs[certCode]?.lastmod ?? new Date().toISOString().slice(0, 10)
 }
+
+/**
+ * Derive "Month Year" from the ledger date when supplied, else the build
+ * timestamp. Parse the ISO date into local Y/M parts (day pinned to 1) so a
+ * non-UTC build timezone can never shift the month at a month boundary.
+ */
+export function toMonthYear(iso?: string): string {
+  if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    const [year, month] = iso.split('-').map(Number)
+    return new Date(year, month - 1, 1).toLocaleDateString('en-US', {
+      month: 'long',
+      year: 'numeric',
+    })
+  }
+  return new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+}

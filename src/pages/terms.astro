@@ -11,6 +11,28 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import HeroMini from '../components/landing/HeroMini.astro'
 import Breadcrumb from '../components/Breadcrumb.astro'
+import { HOME_PROVIDER, PROVIDERS } from '../data/certifications'
+import { extraProviders } from '../components/footer-links'
+
+const home = PROVIDERS[HOME_PROVIDER]
+const extras = extraProviders()
+const companies = [home, ...extras]
+const and = new Intl.ListFormat('en-US')
+const or = new Intl.ListFormat('en-US', { type: 'disjunction' })
+const planned = Object.values(PROVIDERS)
+  .filter(p => !companies.includes(p))
+  .map(p => p.label.includes(' ') ? p.code.toUpperCase() : p.label)
+const today = and.format(companies.map(p => p.footerName))
+const providersToday = planned.length ? `${today} today; ${and.format(planned)} planned` : `${today} today`
+const vendors = [home.label, ...extras.map(p => p.vendorName)]
+const examOwners = or.format(vendors)
+const guideSources = and.format([
+  `the published ${home.label} ${home.guideNoun}s`,
+  ...extras.map(p => `the ${p.guideName}s`),
+  `${and.format(vendors)} documentation`,
+])
+const serviceUpdates = extras.length ? `${and.format(vendors)} update their services` : `${home.label} updates its services`
+const docSources = `official ${examOwners} documentation`
 
 const breadcrumbItems = [
   { label: 'Home', to: '/' },
@@ -38,13 +60,13 @@ const breadcrumbItems = [
 
   <div class="sheet-overlap pb-16 md:pb-24 pt-10 md:pt-14">
     <div class="max-w-3xl mx-auto px-4 md:px-8">
-      <p class="font-mono text-[12px] tracking-wide text-text-muted mb-8 max-w-[68ch] mx-auto">Last updated: May 2026</p>
+      <p class="font-mono text-[12px] tracking-wide text-text-muted mb-8 max-w-[68ch] mx-auto">Last updated: December 2026</p>
 
       <div class="space-y-8 max-w-[68ch] mx-auto">
         <section>
           <h2 class="text-lg md:text-xl font-semibold text-text-primary mb-3">The short version</h2>
           <p class="text-text-muted text-base leading-[1.7]">
-            CloudCertPrep is a free study tool. Use it to prepare for your cloud certification exams (AWS today; Azure and GCP planned). It is provided as-is with no guarantees. Be respectful, don't abuse the service.
+            CloudCertPrep is a free study tool. Use it to prepare for your cloud certification exams ({providersToday}). It is provided as-is with no guarantees. Be respectful, don't abuse the service.
           </p>
         </section>
 
@@ -65,14 +87,14 @@ const breadcrumbItems = [
         <section>
           <h2 class="text-lg md:text-xl font-semibold text-text-primary mb-3">No exam guarantee</h2>
           <p class="text-text-muted text-base leading-[1.7]">
-            Using CloudCertPrep does not guarantee you will pass AWS certification exams. You are responsible for your own study outcomes. Results vary depending on your prior knowledge, study habits, and effort.
+            Using CloudCertPrep does not guarantee you will pass {examOwners} certification exams. You are responsible for your own study outcomes. Results vary depending on your prior knowledge, study habits, and effort.
           </p>
         </section>
 
         <section>
           <h2 class="text-lg md:text-xl font-semibold text-text-primary mb-3">Question content</h2>
           <p class="text-text-muted text-base leading-[1.7]">
-            Practice questions are original works created for CloudCertPrep, written against the published AWS exam guides and AWS documentation. While we aim for accuracy, questions may contain errors or become outdated as AWS updates its services. Always cross-reference with official AWS documentation and training materials.
+            Practice questions are original works created for CloudCertPrep, written against {guideSources}. While we aim for accuracy, questions may contain errors or become outdated as {serviceUpdates}. Always cross-reference with {docSources} and training materials.
           </p>
         </section>
 
@@ -106,7 +128,11 @@ const breadcrumbItems = [
           <p class="text-text-muted text-base leading-[1.7]">
             AWS, Amazon Web Services, and related trademarks are the property of Amazon.com, Inc. or its affiliates. CloudCertPrep is an independent study tool and is not affiliated with, endorsed by, or sponsored by Amazon or AWS.
           </p>
-        </section>
+        </section>{extras.map(provider => (
+        <section>
+          <h2 class="text-lg md:text-xl font-semibold text-text-primary mb-3">{`${provider.vendorName} notice`}</h2>
+          <p class="text-text-muted text-base leading-[1.7]">{provider.disclaimer}</p>
+        </section>))}
 
         <section>
           <h2 class="text-lg md:text-xl font-semibold text-text-primary mb-3">Limitation of liability</h2>

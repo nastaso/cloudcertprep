@@ -19,27 +19,35 @@ import { buttonClass } from '../lib/buttonStyles'
 import Faq from '../components/Faq.astro'
 import PostCard from '../components/PostCard.astro'
 import { getCollection, type CollectionEntry } from 'astro:content'
+import { getHomeCerts } from '../components/footer-links'
 import { includeDrafts } from '../lib/posts'
 import {
   CERTIFICATIONS,
   DEFAULT_CERT_ID,
+  getActiveProviders,
   getActiveTotalQuestions,
   getCertTotalQuestions,
   getSortedCerts,
+  HOME_PROVIDER,
+  PROVIDERS,
 } from '../data/certifications'
 import { buildHomeFirstParagraph, buildHomeMetaDescription, HOME_H1 } from '../lib/citation-content'
 import { SITE_URL } from '../lib/seo-data'
 import { serializeJsonLd } from '../lib/jsonld'
 
-const totalQuestions = getActiveTotalQuestions()
+// The home title, hero, head data and lede speak for AWS: they count AWS exams
+// only, so a second public provider never moves them. The tile row and the small
+// figures under the buttons cover every public exam.
+const totalQuestions = getActiveTotalQuestions(HOME_PROVIDER)
 const clfCount = getCertTotalQuestions('clf-c02')
 const aifCount = getCertTotalQuestions('aif-c01')
 const defaultCert = CERTIFICATIONS[DEFAULT_CERT_ID]
-// Flagship cert (DEFAULT_CERT_ID) leads the tile row — conversion order, not
-// alphabetical.
-const activeCerts = getSortedCerts()
-  .filter(c => c.status === 'active')
-  .sort((a, b) => (a.code === DEFAULT_CERT_ID ? -1 : b.code === DEFAULT_CERT_ID ? 1 : 0))
+const publicCerts = getHomeCerts()
+// AWS exams only: feeds the ItemList and SoftwareApplication head data.
+const activeCerts = publicCerts.filter(c => c.provider === HOME_PROVIDER)
+// Rounded down to the hundred, so a retired question never makes it untrue.
+const allQuestionsLabel = `${(Math.floor(getActiveTotalQuestions() / 100) * 100).toLocaleString('en-US')}+`
+const companies = new Intl.ListFormat('en-US').format(getActiveProviders().map(p => PROVIDERS[p].label))
 // Coming-soon certs render as greyed cards after the active ones so they are
 // discoverable (their "watch on GitHub" funnel needs an inbound link) and
 // signal an active roadmap — without entering the indexable signals (they stay
@@ -121,7 +129,7 @@ const softwareAppJsonLd = serializeJsonLd({
         subline={`Pass your AWS exam with ${totalQuestions.toLocaleString('en-US')}+ exam-realistic practice questions. Every answer explained, free forever, no signup.`}
         ctaHref={`/${defaultCert.provider}/${defaultCert.code}/practice-exam`}
         ctaLabel="Start practicing free"
-        metrics={[`${totalQuestions.toLocaleString('en-US')}+ questions`, `${activeCerts.length} certifications`, '100% free', 'No ads']}
+        metrics={[`${allQuestionsLabel} questions`, `${publicCerts.length} ${companies} certifications`, '100% free', 'No ads']}
       />
     </div>
   )}
@@ -279,10 +287,10 @@ const softwareAppJsonLd = serializeJsonLd({
             Pick a certification
           </h2>
           <p class="text-lead mb-8">
-            Full-length mock exams and domain practice for every certification.
+            Timed mock exams and domain practice for every certification.
           </p>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {activeCerts.map(cert => <CertTile cert={cert} />)}
+            {publicCerts.map(cert => <CertTile cert={cert} />)}
             {comingSoonCerts.map(cert => <CertTile cert={cert} />)}
           </div>
         </section>

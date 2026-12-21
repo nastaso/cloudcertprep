@@ -7,13 +7,18 @@
  * 2x2 grid of icon rows (one feature language page-wide), with the
  * free/open-source line + project link as the section footer.
  */
+import { HOME_PROVIDER, partTitle, PROVIDERS, type CertProvider } from '../../data/certifications'
 import { GITHUB_REPO_URL } from '../../lib/constants'
 
 interface Props {
-  heading?: string
+  /** First two points of an exam that the text below would not be true for (`platformPoints`). */
+  points?: { title: string; text: string }[]
+  /** Its words for the parts of an exam fill the last two points. */
+  provider?: CertProvider
 }
 
-const { heading = 'Built to mirror the real exam' } = Astro.props
+const { points, provider = HOME_PROVIDER } = Astro.props
+const part = partTitle({ provider })
 
 // lucide icon path data (24x24, stroke-based)
 const icons = {
@@ -23,33 +28,35 @@ const icons = {
   barChart: '<line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line>',
 }
 
-const features = [
+const [simulation, explained] = points ?? [
   {
-    icon: icons.target,
     title: 'Realistic exam simulation',
-    body: "Full-length, timed mock exams that mirror the live AWS exam: question style, scoring scale, duration, and passing score read from each cert's exam guide.",
+    text: "Full-length, timed mock exams that mirror the live AWS exam: question style, scoring scale, duration, and passing score read from each cert's exam guide.",
   },
   {
-    icon: icons.bookCheck,
     title: 'Every answer explained',
-    body: 'Each question is aligned to the current official exam guide and ships with a detailed explanation of why the correct answer is right and why each distractor is wrong.',
+    text: 'Each question is aligned to the current official exam guide and ships with a detailed explanation of why the correct answer is right and why each distractor is wrong.',
   },
+]
+const features = [
+  { icon: icons.target, ...simulation },
+  { icon: icons.bookCheck, ...explained },
   {
     icon: icons.repeat,
     title: 'Adaptive spaced repetition',
-    body: 'Domain practice prioritizes questions you have got wrong or have not seen, weighted by your past performance.',
+    text: `${part} practice prioritizes questions you have got wrong or have not seen, weighted by your past performance.`,
   },
   {
     icon: icons.barChart,
-    title: 'Domain mastery analytics',
-    body: 'Track performance across every exam domain. Identify weak areas, focus practice where it matters most, and watch your scores climb over time.',
+    title: `${part} mastery analytics`,
+    text: `Track performance across every ${PROVIDERS[provider].partInFull}. Identify weak areas, focus practice where it matters most, and watch your scores climb over time.`,
   },
 ]
 ---
 
 <section>
   <p class="kicker" aria-hidden="true">The platform</p>
-  <h2 class="font-display text-[1.75rem] md:text-[2.25rem] font-semibold tracking-[-0.02em] text-text-primary mb-10">{heading}</h2>
+  <h2 class="font-display text-[1.75rem] md:text-[2.25rem] font-semibold tracking-[-0.02em] text-text-primary mb-10">Built to mirror the real exam</h2>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
     {features.map((f) => (
       <div class="border-t border-border-hairline pt-5">
@@ -60,7 +67,7 @@ const features = [
           <svg class="h-[18px] w-[18px] shrink-0 text-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={f.icon} />
           <h3 class="text-lg md:text-xl font-semibold text-text-primary">{f.title}</h3>
         </div>
-        <p class="mt-2 text-base md:text-lg leading-[1.7] text-text-muted">{f.body}</p>
+        <p class="mt-2 text-base md:text-lg leading-[1.7] text-text-muted">{f.text}</p>
       </div>
     ))}
   </div>

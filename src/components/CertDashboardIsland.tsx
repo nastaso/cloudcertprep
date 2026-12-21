@@ -28,9 +28,9 @@ import { useAuth } from '../hooks/useAuth'
 import { trackEvent } from '../lib/analytics'
 import { getSupabase } from '../lib/supabase'
 import { formatRelativeDate } from '../lib/formatting'
-import { formatTime } from '../lib/scoring'
+import { benchmarkLabel, formatTime } from '../lib/scoring'
 import { logError } from '../lib/logger'
-import { CERTIFICATIONS } from '../data/certifications'
+import { CERTIFICATIONS, getLevelLabel, hasPublishedLength, partTitle, providerOf } from '../data/certifications'
 import { LEVEL_ACCENT_UI_HEX, LEVEL_ACCENT_UI_RGB } from '../lib/levelAccent'
 import { calculateDomainMastery, findNextDomainAction } from '../lib/domainStats'
 import type { DomainProgress } from '../types'
@@ -203,14 +203,16 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
 
   // Level accent ties the signed-in dashboard to the cert's identity (same
   // hue as the guest hero's blueprint panel and the OG tile art).
-  const level = CERTIFICATIONS[cert.code]?.level
+  const exam = CERTIFICATIONS[cert.code]
+  const { level } = exam
+  const { partName } = providerOf(exam)
+  const part = partTitle(exam)
   // UI-accent variant (not the pale badge color): Foundational's silver reads
   // washed-out on the light dashboard, so the dot/halo/bars use a darker slate.
-  const levelAccent = level ? LEVEL_ACCENT_UI_HEX[level] : '#FF9900'
+  const levelAccent = LEVEL_ACCENT_UI_HEX[level]
   // RGB triplet (not hex) for the .halo --halo-color custom property, so the
   // primary practice cards bloom in the cert's level hue (P1-10).
-  const levelAccentRgb = level ? LEVEL_ACCENT_UI_RGB[level] : '255 153 0'
-  const levelLabel = level ? level.charAt(0).toUpperCase() + level.slice(1) : ''
+  const levelAccentRgb = LEVEL_ACCENT_UI_RGB[level]
 
   // Honest aggregates from the complete domain_progress rows (not the capped
   // recent-attempts list): total questions practiced and overall accuracy.
@@ -251,7 +253,7 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
             {/* Brand DASH, not a level-colored dot: a colored status dot reads as
                 "paused/warning"; the dash matches the sitewide .kicker eyebrow. */}
             <span className="h-0.5 w-[22px] rounded-full bg-brand" aria-hidden="true" />
-            {levelLabel ? `${levelLabel} · ` : ''}Your dashboard
+            {`${getLevelLabel(level, exam.provider)} · Your dashboard`}
           </p>
           <h1 className="mt-3 text-3xl md:text-4xl font-semibold tracking-[-0.025em] text-text-primary">
             {cert.name} <span className="text-text-muted">({cert.shortName})</span>
@@ -327,10 +329,12 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
                 />
               </h3>
               <p className="mt-2 text-sm text-text-muted leading-relaxed">
-                Full-length, timed, scored exactly like the real exam.
+                {hasPublishedLength(exam)
+                  ? 'Full-length, timed, scored exactly like the real exam.'
+                  : `Timed, with a score for each ${partName}.`}
               </p>
               <p className="mt-3 font-mono text-[12px] tracking-wide text-text-muted">
-                {cert.examQuestionCount} questions · {examMinutes} min · pass {cert.passingScore}/1000
+                {cert.examQuestionCount} questions · {examMinutes} min · {exam.scoreIsBenchmark ? `benchmark ${cert.passingScore}` : `pass ${cert.passingScore}/1000`}
               </p>
             </a>
 
@@ -343,14 +347,14 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
                 <Target className="w-5 h-5 text-text-primary" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-lg md:text-xl font-semibold tracking-[-0.01em] text-text-primary">
-                Domain practice
+                {`${part} practice`}
                 <ArrowRight
                   className="ml-1.5 inline-block w-4 h-4 align-[-2px] text-text-primary/50 transition-[transform,color] duration-200 group-hover:translate-x-1 group-hover:text-text-primary"
                   aria-hidden="true"
                 />
               </h3>
               <p className="mt-2 text-sm text-text-muted leading-relaxed">
-                One domain at a time, with instant feedback and explanations.
+                {`One ${partName} at a time, with instant feedback and explanations.`}
               </p>
               <p className="mt-3 font-mono text-[12px] tracking-wide text-text-muted">
                 spaced repetition · targets your weak areas
@@ -365,12 +369,12 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
         {!dataError && (
         <section>
           <h2 className="text-xl md:text-2xl font-semibold tracking-[-0.01em] text-text-primary mb-1">
-            Domain mastery
+            {`${part} mastery`}
           </h2>
           {/* Clarify the metric: the headline % is correct-out-of-the-full-bank
               (so '8%' next to '30 correct' of 384 isn't read as wrong). */}
           <p className="text-sm text-text-muted mb-4">
-            The percentage is how much of each domain's full question bank you have answered correctly.
+            {`The percentage is how much of each ${partName}'s full question bank you have answered correctly.`}
           </p>
           {/* NEXT UP: one card, one action (Growth Build 2 / H2). Unstarted
               domains outrank low-mastery ones and are phrased "not practiced
@@ -392,7 +396,7 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
                   {nextAction.kind === 'unstarted' ? (
                     <>You have not practiced <span className="font-semibold">{nextDomain.name}</span> yet</>
                   ) : (
-                    <>Weakest domain: <span className="font-semibold">{nextDomain.name}</span> ({nextAction.percent}%)</>
+                    <>{`Weakest ${partName}: `}<span className="font-semibold">{nextDomain.name}</span> ({nextAction.percent}%)</>
                   )}
                 </p>
               </div>
@@ -401,7 +405,7 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
                 onClick={() => trackEvent('weakest_domain_cta_clicked', { surface: 'dashboard', variant: nextAction.kind })}
                 className="inline-flex min-h-[44px] flex-shrink-0 items-center justify-center rounded-full bg-cta px-6 text-sm font-medium text-on-cta transition-colors duration-200 hover:bg-cta-hover"
               >
-                Practice this domain
+                {`Practice this ${partName}`}
               </a>
             </div>
           )}
@@ -533,7 +537,7 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
                     <span
                       className={`inline-flex flex-shrink-0 items-center rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ${attempt.passed ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger'}`}
                     >
-                      {attempt.passed ? 'Pass' : 'Fail'}
+                      {exam.scoreIsBenchmark ? benchmarkLabel(attempt.scaled_score, exam.passingScore) : attempt.passed ? 'Pass' : 'Fail'}
                     </span>
                     <div className="min-w-0">
                       <p className="font-mono text-sm text-text-primary tabular-nums">

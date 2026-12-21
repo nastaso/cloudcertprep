@@ -31,7 +31,7 @@ Every question lives in `src/data/<cert-code>/domain<N>.json` as an array entry:
 
 ```jsonc
 {
-  "id": "q142",                           // Unique within the cert. CLF-C02 uses `q<NNN>`; AIF-C01 uses `aif-q<NNN>`. Match the existing prefix in the cert's files.
+  "id": "q142",                           // Unique within the cert. CLF-C02 uses `q<NNN>`; AIF-C01 uses `aif-q<NNN>`; AZ-900 uses `az-q<NNN>`. Match the existing prefix in the cert's files.
   "question": "Which AWS service is...?", // Plain text. No HTML, no Markdown.
   "options": {
     "A": "Amazon EC2",
@@ -141,7 +141,7 @@ CI runs the same check on every PR.
 | `examQuestionCount` | Number of questions in a full mock exam. |
 | `examTimeSeconds` | Time limit for a full mock exam, in seconds. |
 | `passingScore` | Scaled score required to pass. |
-| `status` | Availability state: `active` or `coming-soon`. |
+| `status` | One of `local`, `active` or `coming-soon`. |
 | `domains` | Ordered list of the certification's exam domains. |
 
 | `CertDomain` field | Meaning |
@@ -156,45 +156,14 @@ CI runs the same check on every PR.
 
 ## Adding a new certification
 
-Five steps:
+Open an issue with the **Add a certification** template to coordinate the work. A new exam needs only data. The shared templates and question loader discover it automatically. See `tests/fixtures/nimbus/` for a working example.
 
-1. **Open an issue** using the **Add a certification** template. Include cert code, domains, and exam format. This keeps me in the loop and prevents duplicate effort.
-2. **Add cert config** in `src/data/certifications.ts`:
-   ```typescript
-   {
-     code: 'saa-c03',
-     name: 'AWS Certified Solutions Architect - Associate',
-     shortName: 'SAA-C03',
-     provider: 'aws',
-     level: 'associate',
-     status: 'active',
-     examQuestionCount: 65,
-     examTimeSeconds: 130 * 60,
-     passingScore: 720,
-     domains: [
-       { id: 1, name: 'Design Secure Architectures', examProportion: 0.30, questionCount: 0 },
-       // ... etc
-     ],
-   }
-   ```
-   The `provider` field groups certs by cloud provider (currently only `'aws'`). The `level` field is one of `'foundational'`, `'associate'`, `'professional'`, or `'specialty'` and determines sort order and grouping in the UI.
-3. **Add one question file per domain**: `src/data/<cert-code>/domain1.json`, `domain2.json`, ... one file per domain entry you listed in step 2. Follow the schema above. Most AWS certs have 4 domains; some (DOP-C02, SCS-C02) have 5 or 6. The codebase supports any number of domains.
-4. **Wire the loader** in `src/data/questions.ts`. One entry per domain file you added:
-   ```typescript
-   const CERT_LOADERS: Record<string, Record<number, DomainLoader>> = {
-     // ... existing entries
-     'saa-c03': {
-       1: () => import('./saa-c03/domain1.json'),
-       2: () => import('./saa-c03/domain2.json'),
-       3: () => import('./saa-c03/domain3.json'),
-       4: () => import('./saa-c03/domain4.json'),
-       // Add more entries if the cert has more domains.
-     },
-   }
-   ```
-5. **Run `npm run validate` and `npm run build`** to confirm everything works. Open a PR.
-
-The cert switcher, mock exam, domain practice, history, and stats pages all pick up the new cert automatically once the cert config, question files, and loaders are wired. No frontend or backend code changes are needed regardless of how many domains the cert has; the `exam_attempts.domain_scores` JSONB column scales per-cert. The sitemap (`public/sitemap.xml`), per-cert question counts (`src/lib/generated/question-counts.ts`), `public/llms.txt`, `public/manifest.json`, and `public/_redirects` are all regenerated from `certifications.ts` via `scripts/generate-seo-assets.mjs` (wired as `prebuild`) and will include the new cert's routes automatically.
+1. If the company is new, add its entry to `src/data/providers.json`. Include its names, terms for exam parts and guides, documentation hosts and disclaimer. Keep the existing home provider.
+2. Add one entry to `CERTIFICATIONS` in `src/data/certifications.ts`. Match the provider key, exam numbers, domain counts and proportions. Build scripts read the source text, so use a code like `ab-123`, single quotes, no apostrophes in names and one domain per line. Put `status` before any multiline object. Use `'local'` for direct access without public listings, `'coming-soon'` for a listing without practice, or `'active'` for public practice.
+3. Add one question bank per domain in `src/data/<code>/domain1.json`, `domain2.json` and so on. Follow the schema above. Match each filename to its domain ID.
+4. Put optional page text, sample IDs, an FAQ and its sources in `src/data/<code>/exam.json`. Follow `ExamData` in `src/data/exams.ts`. Key `domains` by ID and include an exam FAQ for providers other than the home provider.
+5. Run `npm run bank:lastmod` and include `src/data/bank-lastmod.json`. Run `npm run sitemap` before validation so the generated question counts match the registry. Include changes to `src/lib/generated/question-counts.ts`, `public/sitemap.xml`, `public/llms.txt` and `public/_redirects`.
+6. Run `npm run build` and `npm run test`. On the first public build, if the SEO guard reports only new exam pages, run `node scripts/check-seo-head.mjs --update --add-only` against that build. Review and include `scripts/seo-head-baseline.<code>.json`, then rerun `npm run postbuild`. Investigate any change to an existing page.
 
 ## Adding a blog post
 
@@ -207,9 +176,9 @@ Blog posts live in `src/content/blog/` as Markdown with frontmatter validated at
 
 ## Adding or editing a domain landing page
 
-The per-domain pages (`/aws/<cert>/<domain-slug>`) are generated from the registry; there is no per-page file to edit:
+The registry generates a page at `/<provider>/<cert>/<domain-slug>` for each domain.
 
-- Copy (intro, FAQ, hero bullets) is templated in `src/pages/aws/[cert]/[domain].astro` from `src/data/certifications.ts` (domain `name`, `weight`, `taskRange`, `taskStatements`, `services`) and `src/data/keyword-clusters.ts`.
+- `src/pages/[provider]/[cert]/[domain].astro` builds the intro, FAQ and hero bullets from the registry, `src/data/<code>/exam.json` and `src/data/keyword-clusters.ts`.
 - To improve a specific domain page, enrich its registry entry (e.g. add `taskStatements[]` or `services[]`) rather than forking the template.
 - The sitemap, OG image, and `llms.txt` entries for the page regenerate automatically at `prebuild`.
 

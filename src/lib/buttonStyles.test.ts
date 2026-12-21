@@ -35,6 +35,14 @@ describe('reviewCellClass', () => {
     expect(reviewCellClass({ correct: false })).toContain('text-danger')
   })
 
+  it('tints a partly right cell (per-part scoring) in warning, never in danger', () => {
+    const cls = reviewCellClass({ correct: false, partial: true })
+    expect(cls).toContain('text-warning')
+    expect(cls).not.toContain('text-danger')
+    // Without the flag (every AWS cert) a wrong cell stays danger.
+    expect(reviewCellClass({ correct: false })).toBe(reviewCellClass({ correct: false, partial: false }))
+  })
+
   it('adds the brand ring only to the current cell', () => {
     expect(reviewCellClass({ correct: true, current: true })).toContain('ring-brand')
     expect(reviewCellClass({ correct: true, current: false })).not.toContain('ring-brand')

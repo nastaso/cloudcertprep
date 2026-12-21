@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  benchmarkLabel,
   calculateScaledScore,
   isPassed,
   getDomainScore,
@@ -10,9 +11,11 @@ import {
   getExamDomainTargets,
   selectExamQuestions,
   computeExamTiming,
+  scoreParts,
+  questionPoints,
 } from './scoring'
 import { MIN_VALID_EXAM_SECONDS } from './constants'
-import type { Certification } from '../data/certifications'
+import { CERTIFICATIONS, type Certification } from '../data/certifications'
 import type { Question } from '../types'
 
 describe('calculateScaledScore', () => {
@@ -260,6 +263,17 @@ describe('isAnswerCorrect', () => {
     })
   })
 
+  describe('yesno (row token set equality)', () => {
+    it('returns true when every statement is answered right, in any order', () => {
+      expect(isAnswerCorrect(['3:Y', '1:Y', '2:N'], ['1:Y', '2:N', '3:Y'], 'yesno')).toBe(true)
+    })
+
+    it('returns false when one statement is wrong or unanswered', () => {
+      expect(isAnswerCorrect(['1:Y', '2:Y', '3:Y'], ['1:Y', '2:N', '3:Y'], 'yesno')).toBe(false)
+      expect(isAnswerCorrect(['1:Y', '3:Y'], ['1:Y', '2:N', '3:Y'], 'yesno')).toBe(false)
+    })
+  })
+
   describe('matching (token set equality)', () => {
     it('returns true regardless of token order', () => {
       expect(isAnswerCorrect(['C:1', 'A:3', 'B:2'], ['A:3', 'B:2', 'C:1'], 'matching')).toBe(true)
@@ -298,6 +312,184 @@ describe('correctAnswerFor', () => {
   it('returns sorted K:T tokens for matching questions', () => {
     expect(correctAnswerFor({ ...base, type: 'matching', correctMatches: { B: '2', A: '3', C: '1' } }))
       .toEqual(['A:3', 'B:2', 'C:1'])
+  })
+})
+
+describe('correctAnswerFor (yesno)', () => {
+  it('returns one row:Y|N token per statement', () => {
+    const q: Question = {
+      id: 'az-q1', domainId: 1, question: 'Q', type: 'yesno',
+      options: { A: '', B: '', C: '', D: '' }, answer: '', explanation: '', isMultiAnswer: false,
+      statements: ['s1', 's2', 's3'], correctYesNo: [true, false, true],
+    }
+    expect(correctAnswerFor(q)).toEqual(['1:Y', '2:N', '3:Y'])
+  })
+})
+
+describe('scoreParts (per-part points)', () => {
+  const base: Question = {
+    id: 'q1', domainId: 1, question: 'Q',
+    options: { A: 'a', B: 'b', C: 'c', D: 'd', E: 'e' },
+    answer: 'B', explanation: '', isMultiAnswer: false,
+  }
+  const multi: Question = { ...base, isMultiAnswer: true, answer: ['A', 'C'] }
+  const yesno: Question = {
+    ...base, type: 'yesno', options: { A: '', B: '', C: '', D: '' }, answer: '',
+    statements: ['s1', 's2', 's3'], correctYesNo: [true, false, true],
+  }
+  const matching: Question = {
+    ...base, type: 'matching', options: { A: 'a', B: 'b', C: 'c', D: '' }, answer: '',
+    targets: { 1: 't1', 2: 't2', 3: 't3', 4: 't4' }, correctMatches: { A: '2', B: '1', C: '4' },
+  }
+
+  it('single (and dropdown) is 1 point, all or nothing', () => {
+    expect(scoreParts(base, 'B')).toEqual({ earned: 1, possible: 1 })
+    expect(scoreParts(base, 'A')).toEqual({ earned: 0, possible: 1 })
+    expect(scoreParts({ ...base, display: 'dropdown' }, 'B')).toEqual({ earned: 1, possible: 1 })
+    expect(scoreParts(base, null)).toEqual({ earned: 0, possible: 1 })
+  })
+
+  it('choose n gives one point per correct pick, out of n', () => {
+    expect(scoreParts(multi, ['C', 'A'])).toEqual({ earned: 2, possible: 2 })
+    expect(scoreParts(multi, ['A', 'B'])).toEqual({ earned: 1, possible: 2 })
+    expect(scoreParts(multi, ['A'])).toEqual({ earned: 1, possible: 2 })
+    expect(scoreParts(multi, ['B', 'D'])).toEqual({ earned: 0, possible: 2 })
+    expect(scoreParts(multi, [])).toEqual({ earned: 0, possible: 2 })
+  })
+
+  it('choose n cannot be gamed by picking more than n', () => {
+    expect(scoreParts(multi, ['A', 'B', 'C', 'D', 'E'])).toEqual({ earned: 0, possible: 2 })
+    expect(scoreParts(multi, ['A', 'C', 'D'])).toEqual({ earned: 1, possible: 2 })
+    expect(scoreParts(multi, ['A', 'A'])).toEqual({ earned: 1, possible: 2 })
+  })
+
+  it('yesno gives one point per statement answered right', () => {
+    expect(scoreParts(yesno, ['1:Y', '2:N', '3:Y'])).toEqual({ earned: 3, possible: 3 })
+    expect(scoreParts(yesno, ['1:Y', '2:Y', '3:Y'])).toEqual({ earned: 2, possible: 3 })
+    expect(scoreParts(yesno, ['2:N'])).toEqual({ earned: 1, possible: 3 })
+    expect(scoreParts(yesno, null)).toEqual({ earned: 0, possible: 3 })
+  })
+
+  it('a row answered twice earns nothing', () => {
+    expect(scoreParts(yesno, ['1:Y', '1:N', '2:N'])).toEqual({ earned: 1, possible: 3 })
+  })
+
+  it('matching gives one point per row paired right', () => {
+    expect(scoreParts(matching, ['A:2', 'B:1', 'C:4'])).toEqual({ earned: 3, possible: 3 })
+    expect(scoreParts(matching, ['A:2', 'B:3', 'C:4'])).toEqual({ earned: 2, possible: 3 })
+    expect(scoreParts(matching, ['C:4'])).toEqual({ earned: 1, possible: 3 })
+  })
+
+  it('matching with reused targets scores per row', () => {
+    const reuse: Question = { ...matching, reuseTargets: true, correctMatches: { A: '2', B: '2', C: '1' } }
+    expect(scoreParts(reuse, ['A:2', 'B:2', 'C:1'])).toEqual({ earned: 3, possible: 3 })
+    expect(scoreParts(reuse, ['A:2', 'B:2', 'C:2'])).toEqual({ earned: 2, possible: 3 })
+  })
+
+  it('choose three is capped at three picks as well', () => {
+    const three: Question = { ...base, isMultiAnswer: true, answer: ['A', 'B', 'D'] }
+    expect(scoreParts(three, ['A', 'B', 'D'])).toEqual({ earned: 3, possible: 3 })
+    expect(scoreParts(three, ['A', 'B', 'D', 'C'])).toEqual({ earned: 2, possible: 3 })
+    expect(scoreParts(three, ['A', 'B', 'C', 'D', 'E'])).toEqual({ earned: 1, possible: 3 })
+    expect(scoreParts(three, ['C', 'E'])).toEqual({ earned: 0, possible: 3 })
+  })
+
+  it('never goes below 0 or above the points possible', () => {
+    const answers: (string[] | null)[] = [
+      null, [], ['A'], ['A', 'C'], ['A', 'B', 'C'], ['A', 'B', 'C', 'D', 'E'], ['B', 'D', 'E'],
+    ]
+    for (const a of answers) {
+      const { earned, possible } = scoreParts(multi, a)
+      expect(earned, String(a)).toBeGreaterThanOrEqual(0)
+      expect(earned, String(a)).toBeLessThanOrEqual(possible)
+    }
+  })
+
+  it('yesno ignores malformed tokens and rows past the last statement', () => {
+    expect(scoreParts(yesno, ['1:Y', 'junk', ':N', '4:Y', '5:N'])).toEqual({ earned: 1, possible: 3 })
+    expect(scoreParts(yesno, [])).toEqual({ earned: 0, possible: 3 })
+  })
+
+  it('yesno points do not depend on token order', () => {
+    expect(scoreParts(yesno, ['3:Y', '1:Y', '2:N'])).toEqual({ earned: 3, possible: 3 })
+  })
+
+  it('a matching row paired twice earns nothing', () => {
+    expect(scoreParts(matching, ['A:2', 'A:3', 'B:1', 'C:4'])).toEqual({ earned: 2, possible: 3 })
+    expect(scoreParts(matching, null)).toEqual({ earned: 0, possible: 3 })
+  })
+
+  it('ordering is 1 point, all or nothing', () => {
+    const ordering: Question = { ...base, type: 'ordering', answer: '', correctOrder: ['B', 'A', 'C', 'D', 'E'] }
+    expect(scoreParts(ordering, ['B', 'A', 'C', 'D', 'E'])).toEqual({ earned: 1, possible: 1 })
+    expect(scoreParts(ordering, ['A', 'B', 'C', 'D', 'E'])).toEqual({ earned: 0, possible: 1 })
+  })
+
+  it('full points exactly when isAnswerCorrect says correct', () => {
+    const cases: [Question, string | string[]][] = [
+      [base, 'B'], [base, 'C'], [multi, ['A', 'C']], [multi, ['A', 'D']],
+      [yesno, ['1:Y', '2:N', '3:Y']], [yesno, ['1:N', '2:N', '3:Y']],
+      [matching, ['A:2', 'B:1', 'C:4']], [matching, ['A:1', 'B:2', 'C:4']],
+    ]
+    for (const [q, a] of cases) {
+      const { earned, possible } = scoreParts(q, a)
+      expect(earned === possible).toBe(isAnswerCorrect(a, correctAnswerFor(q), q.type ?? (q.isMultiAnswer ? 'multi' : 'single')))
+    }
+  })
+})
+
+describe('questionPoints', () => {
+  const multi: Question = {
+    id: 'q1', domainId: 1, question: 'Q',
+    options: { A: 'a', B: 'b', C: 'c', D: 'd' },
+    answer: ['A', 'C'], explanation: '', isMultiAnswer: true,
+  }
+
+  it('stays all or nothing, 1 point a question, for certs without partialCredit (AWS)', () => {
+    expect(questionPoints(multi, ['A', 'B'], { partialCredit: undefined })).toEqual({ earned: 0, possible: 1 })
+    expect(questionPoints(multi, ['A', 'C'], {})).toEqual({ earned: 1, possible: 1 })
+    expect(questionPoints(multi, null, null)).toEqual({ earned: 0, possible: 1 })
+  })
+
+  it('gives per-part points for partialCredit certs', () => {
+    expect(questionPoints(multi, ['A', 'B'], { partialCredit: true })).toEqual({ earned: 1, possible: 2 })
+  })
+
+  it('an unanswered question earns 0 of its parts on a partialCredit cert', () => {
+    const yesno: Question = {
+      ...multi, type: 'yesno', isMultiAnswer: false, answer: '', options: { A: '', B: '', C: '', D: '' },
+      statements: ['s1', 's2', 's3'], correctYesNo: [false, true, false],
+    }
+    expect(questionPoints(yesno, null, { partialCredit: true })).toEqual({ earned: 0, possible: 3 })
+    expect(questionPoints(yesno, null, {})).toEqual({ earned: 0, possible: 1 })
+  })
+
+  it('uses the registry flags: AZ-900 per part, every AWS exam all or nothing', () => {
+    expect(questionPoints(multi, ['A', 'B'], CERTIFICATIONS['az-900'])).toEqual({ earned: 1, possible: 2 })
+    for (const code of ['clf-c02', 'aif-c01', 'saa-c03']) {
+      expect(questionPoints(multi, ['A', 'B'], CERTIFICATIONS[code]), code).toEqual({ earned: 0, possible: 1 })
+      expect(questionPoints(multi, ['C', 'A'], CERTIFICATIONS[code]), code).toEqual({ earned: 1, possible: 1 })
+    }
+  })
+
+  it('an AZ-900 score maps points in a straight line to 100 to 1,000 against the 700 benchmark', () => {
+    // 5 of 7 points (yesno 1 of 3, dropdown 1 of 1, matching 3 of 3), the e2e exam.
+    expect(calculateScaledScore(5, 7)).toBe(743)
+    expect(isPassed(calculateScaledScore(5, 7), CERTIFICATIONS['az-900'].passingScore)).toBe(true)
+    expect(calculateScaledScore(0, 7)).toBe(100)
+    expect(isPassed(calculateScaledScore(4, 7), CERTIFICATIONS['az-900'].passingScore)).toBe(false)
+  })
+
+  it('names a benchmark result above, at or below, never passed or failed', () => {
+    expect([743, 700, 699].map(score => benchmarkLabel(score, 700))).toEqual(['Above 700', 'At 700', 'Below 700'])
+  })
+
+  it('summed over an AWS exam, gives exactly the old correct count and scaled score', () => {
+    const answers: (string[] | null)[] = [['A', 'C'], ['A', 'B'], null, ['C', 'A']]
+    const earned = answers.reduce((sum, a) => sum + questionPoints(multi, a, {}).earned, 0)
+    const correct = answers.filter(a => isAnswerCorrect(a || [], correctAnswerFor(multi), 'multi')).length
+    expect(earned).toBe(correct)
+    expect(calculateScaledScore(earned, answers.length)).toBe(calculateScaledScore(correct, answers.length))
   })
 })
 

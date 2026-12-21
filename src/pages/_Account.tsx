@@ -247,7 +247,7 @@ export function Account() {
             <Card padding="md">
               <h2 className="text-lg font-semibold tracking-[-0.01em] text-text-primary mb-1">Export your data</h2>
               <p className="text-text-muted text-sm mb-4 max-w-prose">
-                Download everything we store for your account, including your exam attempts and domain progress, as a single JSON file.
+                Download everything we store for your account, including your exam attempts and topic progress, as a single JSON file.
               </p>
               {exportError && (
                 <Alert tone="danger" role="alert" className="mb-4">{exportError}</Alert>
@@ -269,7 +269,7 @@ export function Account() {
             <Card padding="md" className="!border-danger/30">
               <h2 className="text-lg font-semibold tracking-[-0.01em] text-danger mb-1">Delete account</h2>
               <p className="text-text-muted text-sm mb-4 max-w-prose">
-                Permanently delete your account and all your data: exam attempts, domain progress, and your sign-in. This cannot be undone.
+                Permanently delete your account and all your data: exam attempts, topic progress, and your sign-in. This cannot be undone.
               </p>
               <Button
                 onClick={() => { setConfirmText(''); setDeleteError(null); setDeleteReason(null); setShowDeleteModal(true) }}

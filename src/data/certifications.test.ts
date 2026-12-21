@@ -17,8 +17,13 @@ import {
   getProviderLabel,
   getSortedCerts,
   isCertNoindex,
+  getExamStaticPaths,
+  HOME_PROVIDER,
+  type Certification,
+  getCertDomainSlug,
 } from './certifications'
 import type { CertLevel, CertProvider } from './certifications'
+import { getExamDomainTargets } from '../lib/scoring'
 
 describe('CERTIFICATIONS registry', () => {
   it('contains the default cert', () => {
@@ -86,9 +91,10 @@ describe('getCertsByProvider', () => {
   })
 
   it('returns an empty array for a known provider with no certs', () => {
-    // Azure is a known CertProvider value but has no certs registered yet.
+    // Azure is a known CertProvider value with no listed certs while AZ-900 is
+    // local only; once the switch is on, AZ-900 is its one listed cert.
     const azure = getCertsByProvider('azure')
-    expect(azure).toEqual([])
+    expect(azure).toEqual(CERTIFICATIONS['az-900'].status === 'local' ? [] : [CERTIFICATIONS['az-900']])
   })
 })
 
@@ -189,6 +195,16 @@ describe('PROVIDERS registry', () => {
       expect(PROVIDERS[p].tagline).toBeTruthy()
     }
   })
+
+  it('has every page word for each company with an exam, and exactly one home company', () => {
+    for (const cert of Object.values(CERTIFICATIONS)) {
+      const provider = PROVIDERS[cert.provider]
+      for (const field of ['footerName', 'vendorName', 'partName', 'partInFull', 'guideNoun', 'guideName', 'disclaimer'] as const) {
+        expect(provider[field], `${cert.provider}.${field}`).toBeTruthy()
+      }
+    }
+    expect(Object.values(PROVIDERS).filter(p => p.home).map(p => p.code)).toEqual([HOME_PROVIDER])
+  })
 })
 
 describe('getProviderInfo', () => {
@@ -234,6 +250,12 @@ describe('getLevelLabel', () => {
   it('falls back to the raw level for unknown values', () => {
     expect(getLevelLabel('expert')).toBe('expert')
   })
+
+  it('uses the words of a company that names its levels', () => {
+    expect(getLevelLabel('foundational', 'azure')).toBe('Fundamentals')
+    expect(getLevelLabel('specialty', 'azure')).toBe('Specialty')
+    expect(getLevelLabel('foundational', 'aws')).toBe('Foundational')
+  })
 })
 
 describe('isCertNoindex', () => {
@@ -258,7 +280,7 @@ describe('isCertNoindex', () => {
 describe('getActiveProviders', () => {
   it('returns providers with active certs in canonical order without duplicates', () => {
     const providers = getActiveProviders()
-    const expected = (['aws', 'azure', 'gcp'] as const).filter(provider =>
+    const expected = (Object.keys(PROVIDERS) as CertProvider[]).filter(provider =>
       CERTIFICATION_LIST.some(cert => cert.provider === provider && cert.status === 'active'),
     )
 
@@ -314,9 +336,99 @@ describe('examFormat stays consistent with the canonical top-level fields', () =
   for (const cert of CERTIFICATION_LIST.filter(c => c.examFormat)) {
     it(`${cert.code} examFormat matches its top-level exam fields`, () => {
       const fmt = cert.examFormat!
-      expect(fmt.questionCount).toBe(cert.examQuestionCount)
+      if (fmt.questionCount !== undefined) expect(fmt.questionCount).toBe(cert.examQuestionCount)
       expect(fmt.timeMinutes).toBe(cert.examTimeSeconds / 60)
       expect(fmt.passingScore).toBe(cert.passingScore)
     })
   }
+})
+
+describe('AZ-900 registry entry follows the switch', () => {
+  const az = CERTIFICATIONS['az-900']
+
+  // The first two cases describe the hidden state and switch to the live state
+  // when the one status literal flips.
+  const live = az.status === 'active'
+
+  it('resolves by code and by path', () => {
+    expect(['local', 'active']).toContain(az.status)
+    expect(getCertByPath('azure', 'az-900')).toBe(az)
+    expect(getCertByPath('aws', 'az-900')).toBeNull()
+  })
+
+  it('stays out of every list and count while hidden', () => {
+    expect(CERTIFICATION_LIST.some(c => c.code === 'az-900')).toBe(live)
+    expect(getSortedCerts().some(c => c.code === 'az-900')).toBe(live)
+    expect(getSortedCerts('azure')).toEqual(live ? [az] : [])
+    expect(getActiveProviders().includes('azure')).toBe(live)
+    // AWS only copy never counts Azure, in either state.
+    expect(getActiveTotalQuestions('aws')).toBe(1469)
+    const listedTotal = CERTIFICATION_LIST.filter(c => c.status === 'active')
+      .reduce((sum, c) => sum + c.domains.reduce((s, d) => s + d.questionCount, 0), 0)
+    expect(getActiveTotalQuestions()).toBe(listedTotal)
+    expect(isCertNoindex(az)).toBe(!live)
+  })
+
+  it('runs a 36 question mock in 45 minutes, 10/14/12 per domain, 700 benchmark', () => {
+    expect(az.examQuestionCount).toBe(36)
+    expect(az.examTimeSeconds).toBe(45 * 60)
+    expect(az.passingScore).toBe(700)
+    expect(getExamDomainTargets(az)).toEqual({ 1: 10, 2: 14, 3: 12 })
+  })
+
+  it('carries the 11 objectives and the service vocabulary with Microsoft Marketplace', () => {
+    expect(az.taskStatements!.map(t => t.id)).toEqual(
+      ['1.1', '1.2', '1.3', '2.1', '2.2', '2.3', '2.4', '3.1', '3.2', '3.3', '3.4'],
+    )
+    expect(az.services).toHaveLength(65)
+    expect(az.services).toContain('Microsoft Marketplace')
+    expect(az.services).not.toContain('Azure Marketplace')
+  })
+
+  it('has the partial-credit, incomplete-warning and benchmark flags, the AWS exams do not', () => {
+    expect(az.partialCredit && az.incompleteWarning && az.scoreIsBenchmark).toBe(true)
+    for (const cert of Object.values(CERTIFICATIONS).filter(c => c.provider === 'aws')) {
+      expect(cert.partialCredit, cert.code).toBeUndefined()
+      expect(cert.incompleteWarning, cert.code).toBeUndefined()
+      expect(cert.scoreIsBenchmark, cert.code).toBeUndefined()
+    }
+  })
+
+  it('uses short skill-area names, so the URL slugs carry the keyword and not "describe"', () => {
+    expect(az.domains.map(d => d.name)).toEqual([
+      'Cloud Concepts',
+      'Architecture and Services',
+      'Management and Governance',
+    ])
+    expect(az.domains.map(d => getCertDomainSlug(az, d.id))).toEqual([
+      'cloud-concepts',
+      'architecture-and-services',
+      'management-and-governance',
+    ])
+  })
+})
+
+describe('getExamStaticPaths', () => {
+  const codes = (paths: { params: { cert: string } }[]) => paths.map(p => p.params.cert)
+
+  it('gives every live or hidden exam one path under its own company', () => {
+    const paths = getExamStaticPaths()
+    expect(codes(paths)).toEqual(Object.values(CERTIFICATIONS).filter(c => c.status !== 'coming-soon').map(c => c.code))
+    for (const { params, props } of paths) {
+      expect(props.cert).toBe(CERTIFICATIONS[params.cert])
+      expect(params.provider).toBe(props.cert.provider)
+    }
+  })
+
+  it('adds the coming-soon exams only when asked', () => {
+    expect(codes(getExamStaticPaths())).not.toContain('saa-c03')
+    expect(codes(getExamStaticPaths({ comingSoon: true }))).toEqual(Object.keys(CERTIFICATIONS))
+  })
+
+  it('keeps the path when an exam goes from hidden to live', () => {
+    for (const status of ['local', 'active'] as const) {
+      const registry: Record<string, Certification> = { 'az-900': { ...CERTIFICATIONS['az-900'], status } }
+      expect(getExamStaticPaths({}, registry).map(p => p.params)).toEqual([{ provider: 'azure', cert: 'az-900' }])
+    }
+  })
 })

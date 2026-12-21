@@ -34,6 +34,15 @@
 - [Security, Compliance, and Governance](https://www.cloudcertprep.io/aws/aif-c01/security-compliance-and-governance): Security, Compliance, and Governance free practice questions with explanations
 - Question Bank: 419 questions across 5 domains (Fundamentals of AI and ML, Fundamentals of Generative AI, Applications of Foundation Models, Guidelines for Responsible AI, Security, Compliance, and Governance)
 
+**Microsoft Azure Fundamentals (AZ-900)**
+- [Certification Home](https://www.cloudcertprep.io/azure/az-900): 36-question practice mock, 45 minutes, scored 100 to 1000 with 700 shown as a practice benchmark
+- Why practice here: original questions, each with an explanation and a link to Microsoft documentation, aligned to the current AZ-900 study guide.
+- [Cloud Concepts](https://www.cloudcertprep.io/azure/az-900/cloud-concepts): Cloud Concepts free practice questions with explanations
+- [Architecture and Services](https://www.cloudcertprep.io/azure/az-900/architecture-and-services): Architecture and Services free practice questions with explanations
+- [Management and Governance](https://www.cloudcertprep.io/azure/az-900/management-and-governance): Management and Governance free practice questions with explanations
+- Question Bank: 454 questions across 3 skill areas (Cloud Concepts, Architecture and Services, Management and Governance)
+- Not affiliated with or endorsed by Microsoft.
+
 ### Coming Soon
 
 **AWS Solutions Architect Associate (SAA-C03)** - Coming Soon
@@ -43,11 +52,11 @@
 
 ### Is CloudCertPrep really free?
 
-Yes, 100% free with no hidden fees, premium tiers, paywalls, or ads. Every practice question, full-length mock exam, domain practice session, and progress tracker is completely free.
+Yes, 100% free with no hidden fees, premium tiers, paywalls, or ads. Every practice question, timed mock exam, domain practice session, and progress tracker is completely free.
 
 ### Do I need to create an account?
 
-No account is required to practice. Guest mode gives you full access to every practice question and mock exam. Creating a free account unlocks progress tracking, exam history, domain mastery analytics, and the spaced repetition algorithm in domain practice.
+No account is required to practice. Guest mode gives you full access to every practice question and mock exam. For AWS exams, creating a free account unlocks progress tracking, exam history, domain mastery analytics, and the spaced repetition algorithm in domain practice.
 
 ### Is CloudCertPrep open source?
 
@@ -55,11 +64,11 @@ Yes, CloudCertPrep is 100% open source under the MIT license. View the source, c
 
 ### How does the domain practice spaced repetition work?
 
-For signed-in users, domain practice uses an adaptive algorithm based on your answer history. Questions you get wrong are weighted higher and appear more often. Questions you get right are weighted lower and appear less. Once you build a correct streak on a question, it enters an exclusion window and is hidden until enough time passes. Roughly 20% of each session is reserved for unseen questions so you keep covering new material. Guest sessions use random selection only.
+For signed-in users, AWS domain practice uses an adaptive algorithm based on your answer history. Questions you get wrong are weighted higher and appear more often. Questions you get right are weighted lower and appear less. Once you build a correct streak on a question, it enters an exclusion window and is hidden until enough time passes. Roughly 20% of each session is reserved for unseen questions so you keep covering new material. Guest sessions use random selection only.
 
 ### What certifications does CloudCertPrep support?
 
-CloudCertPrep currently supports AWS Certified Cloud Practitioner (CLF-C02) and AWS Certified AI Practitioner (AIF-C01). Additional certifications, including AWS Solutions Architect Associate (SAA-C03), are planned. The platform is multi-cert by design and new certifications can be added by the community.
+CloudCertPrep currently supports AWS Certified Cloud Practitioner (CLF-C02) and AWS Certified AI Practitioner (AIF-C01). CloudCertPrep also supports Microsoft Azure Fundamentals (AZ-900). Additional certifications, including AWS Solutions Architect Associate (SAA-C03), are planned. The platform is multi-cert by design and new certifications can be added by the community.
 
 ### Where can I report a wrong answer or bad question?
 
@@ -172,6 +181,74 @@ Yes. Like all AWS certifications, the AI Practitioner (AIF-C01) is valid for thr
 ### Does CloudCertPrep provide AIF-C01 exam dumps?
 
 No. We do not provide exam dumps, which are leaked or stolen real exam questions that violate the AWS Certification agreement and can get your certification revoked. Every AIF-C01 question is original, written from the published AWS exam guide and AWS documentation, and aligned to the five current AIF-C01 domains. We help you pass legitimately by teaching the material, not by sharing stolen answers.
+
+### What is AZ-900?
+
+AZ-900 is the exam for the Microsoft Certified: Azure Fundamentals certification. Microsoft describes it as a way to demonstrate “foundational knowledge of cloud concepts, core Azure services, plus Azure management and governance features and tools” (Azure Fundamentals exam page, 20 Jul 2026). The exam lasts 45 minutes, and you need 700 to pass.
+
+### Is there a free AZ-900 practice test?
+
+Yes. CloudCertPrep has a free AZ-900 practice test: take the mock or practice one skill area at a time. Microsoft also offers a Practice Assessment. Its questions “are not the same as what you will see on the exam” (Exam duration and exam experience, 31 Mar 2026). There is no PDF download. You can practice online or read the full question bank on GitHub.
+
+### Does CloudCertPrep provide AZ-900 exam dumps?
+
+No. Exam dumps are copies of real exam questions shared without permission. CloudCertPrep has none. Every AZ-900 question here is original and written from Microsoft Learn and the AZ-900 study guide, with an explanation for each answer. The whole bank is free to use, and every question is public on GitHub, so anyone can read it and report a mistake.
+
+### How many questions are on the AZ-900 exam?
+
+Microsoft does not publish a fixed number for AZ-900. It says most Fundamentals exams have 35 to 50 questions, and that the number can vary between attempts (What to expect on your Microsoft Fundamentals exam, checked 21 Dec 2026). Our mock has 36 questions.
+
+### How long is the AZ-900 exam?
+
+The AZ-900 exam is 45 minutes long, with 65 minutes of seat time. See the Fundamentals exams row in Microsoft’s Exam duration and exam experience (31 Mar 2026).
+
+### Is the AZ-900 exam open book?
+
+No. You cannot open Microsoft Learn during the AZ-900 exam. Microsoft allows it on associate and expert exams, but says “access to Learn is NOT available on Fundamentals exams” (Exam duration and exam experience, 31 Mar 2026).
+
+### What is the AZ-900 passing score?
+
+The AZ-900 passing score is 700 on a scale of 1 to 1,000. It is a scaled score, so it may not equal 70 percent of the points. No points are deducted for wrong answers. See Microsoft’s Exam scoring and score reports (27 May 2025).
+
+### Is AZ-900 for beginners?
+
+Yes. AZ-900 is a beginner exam. Microsoft’s Azure Fundamentals exam page (20 Jul 2026) lists the level as Beginner and calls the certification “a common starting point in a journey towards a career in Azure.” Microsoft also says you should have skills and experience in an area of IT, such as infrastructure management, database management or software development.
+
+### How much does the AZ-900 exam cost?
+
+The price of AZ-900 depends on the country or region where you take it. Check the exam page for your price (Azure Fundamentals exam page, 20 Jul 2026).
+
+### How do I schedule the AZ-900 exam, and can I take it at home?
+
+You schedule AZ-900 from the Azure Fundamentals exam page on Microsoft Learn. Under Schedule through Pearson Vue, select Schedule exam. You may be asked to sign in to a Learn profile; Microsoft recommends a personal Microsoft account. In most countries you can pick a test center or an online proctored exam at home or in an office. An online exam needs a system test first. Price depends on the country or region where you take the exam.
+
+### What topics are on the AZ-900 exam?
+
+AZ-900 has three skill areas: cloud concepts (25 to 30%), Azure architecture and services (35 to 40%) and Azure management and governance (30 to 35%). Microsoft lists them in the AZ-900 study guide (skills measured as of July 20, 2026).
+
+### Can I retake the AZ-900 exam if I fail?
+
+Yes, you can retake AZ-900. You can retake it 24 hours after the first attempt (Azure Fundamentals exam page, 20 Jul 2026). A 14-day waiting period is imposed between all subsequent attempts (up to 5). You may not take a given exam more than five (5) times within a 12-month period from the first attempt (Microsoft exam retake policy, 27 Jul 2026).
+
+### Does the AZ-900 certification expire?
+
+No. Microsoft Fundamentals certifications such as AZ-900 do not expire. See Renew your Microsoft Certification (checked 18 Dec 2026).
+
+### Are these AZ-900 sample questions like the real exam?
+
+The AZ-900 sample questions cover the skills in Microsoft’s AZ-900 study guide (July 2026). We base our original questions on Microsoft Learn. Our mock includes single and multiple answers, yes/no sets, dropdowns and matching tasks. The mix on your exam may differ.
+
+### Do the AZ-900 practice questions cover the current study guide?
+
+Yes. The questions cover the skills Microsoft lists for AZ-900 as of July 20, 2026. See the AZ-900 study guide.
+
+### Does every question have an explanation?
+
+Yes. Each AZ-900 question has an explanation and a link to Microsoft documentation.
+
+### How are AZ-900 practice exams scored here?
+
+Our AZ-900 mock gives you 45 minutes for 36 questions. You earn one point for each correct part. We show your score on a scale of 100 to 1000. We use 700 as a practice benchmark. It does not predict whether you will pass.
 
 ## Articles
 

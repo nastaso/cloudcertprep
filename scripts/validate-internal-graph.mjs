@@ -14,8 +14,10 @@
 //   4. CANONICAL: a page whose <link rel=canonical> points at a URL whose path
 //      is not this page's own path (self-referencing canonical expected for
 //      indexable pages).
-//   5. HUB: a cert hub (/aws/<cert>) that links to fewer than MIN_HUB_SPOKES
+//   5. HUB: a cert hub (/<provider>/<cert>) that links to fewer than MIN_HUB_SPOKES
 //      of its own supporting pages (domain landings / practice flows).
+//   6. Too few inbound links from main content, no link to another public
+//      exam or a link to a local exam.
 //
 // WARNINGS (do not fail the build) — fuzzier signals:
 //   - GENERIC-ANCHOR: >50% of a page's internal anchors use generic text
@@ -30,9 +32,21 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve, relative, sep } from 'node:path'
+import { HOME_PROVIDER } from './lib/provider-hubs.mjs'
+import { getHiddenCertCodes, isHiddenCertRoute, readRegistryCerts } from './lib/registry.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const DIST = resolve(__dirname, '../dist')
+// Tests can supply a small build and its registry.
+const DIST = process.env.INTERNAL_GRAPH_DIST
+  ? resolve(process.env.INTERNAL_GRAPH_DIST)
+  : resolve(__dirname, '../dist')
+// Certs whose switch is off (status 'local' in the registry): their pages are
+// built but linked from nowhere, so they are not asked for inbound links.
+const certs = readRegistryCerts(process.env.INTERNAL_GRAPH_REGISTRY)
+const certHubs = new Map(certs.map(c => [`/${c.provider}/${c.code}`, c]))
+const HIDDEN_CERT_CODES = process.env.INTERNAL_GRAPH_HIDDEN !== undefined
+  ? process.env.INTERNAL_GRAPH_HIDDEN.split(',').filter(Boolean)
+  : getHiddenCertCodes(certs)
 const SITE_HOST = 'www.cloudcertprep.io'
 
 const MAX_CLICK_DEPTH = 3
@@ -74,7 +88,7 @@ function normalize(path) {
 }
 
 // --- Parse a page: robots, canonical, internal anchors (href + text) ---
-function parsePage(html) {
+function parsePage(html, route) {
   // On noindex previews (PUBLIC_NOINDEX=true), every page's robots meta is
   // force-set to noindex by the deployment gate. BaseLayout preserves the
   // page's real value in x-intended-robots so this audit can validate the
@@ -84,12 +98,18 @@ function parsePage(html) {
   const robots = (intended ?? (html.match(/<meta\s+name=["']robots["']\s+content=["']([^"']+)["']/i)?.[1] || '')).toLowerCase()
   const canonical = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1] || null
 
+  const main = html.match(/<main\b[^>]*>[\s\S]*?<\/main>/i)
   const anchors = []
+  const mainLinks = new Set()
   const re = /<a\b[^>]*\bhref\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi
   let m
   while ((m = re.exec(html)) !== null) {
     let href = m[1]
     const text = m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+    if (main && m.index >= main.index && m.index < main.index + main[0].length) {
+      const url = URL.parse(href, `https://${SITE_HOST}${route}`)
+      if (url?.host === SITE_HOST) mainLinks.add(normalize(url.pathname))
+    }
     // Resolve same-origin absolute URLs to paths; keep root-relative as-is.
     if (/^https?:\/\//i.test(href)) {
       try {
@@ -104,7 +124,7 @@ function parsePage(html) {
     if (href.startsWith('#')) continue
     anchors.push({ to: normalize(href), text })
   }
-  return { robots, canonical, anchors }
+  return { robots, canonical, anchors, mainLinks }
 }
 
 // --- Build the page table ---
@@ -112,7 +132,7 @@ const pages = new Map() // route -> { route, file, indexable, canonicalPath, anc
 for (const file of walkHtml(DIST)) {
   const route = fileToRoute(file)
   const html = readFileSync(file, 'utf8')
-  const { robots, canonical, anchors } = parsePage(html)
+  const { robots, canonical, anchors, mainLinks } = parsePage(html, route)
   let canonicalPath = null
   if (canonical) {
     try { canonicalPath = normalize(new URL(canonical).pathname) }
@@ -123,6 +143,7 @@ for (const file of walkHtml(DIST)) {
     indexable: !robots.includes('noindex'),
     canonicalPath,
     anchors,
+    mainLinks,
   })
 }
 
@@ -142,17 +163,16 @@ function isAppShell(route) {
   return APP_SHELL_SUFFIXES.includes(last)
 }
 function isCertHubRoute(route) {
-  const segs = route.split('/').filter(Boolean)
-  return segs.length === 2 && /^[a-z]+$/.test(segs[0]) && /^[a-z]+-[a-z0-9]+$/.test(segs[1])
+  return certHubs.has(route)
 }
 // Pages subject to reachability/orphan checks: all indexable pages PLUS any
 // noindex page that is a real destination (e.g. coming-soon cert hubs), minus
-// genuine app shells and the /aws provider hub (which 301-redirects to / and
-// is intentionally not a standalone destination).
+// app shells, hidden exam pages and the home provider redirect.
 const reachabilityRoutes = [...pages.values()]
   .filter(p => {
-    if (p.route === '/aws') return false // 301 → / by design
+    if (p.route === `/${HOME_PROVIDER}`) return false // 301 → / by design
     if (p.indexable) return true
+    if (isHiddenCertRoute(p.route, HIDDEN_CERT_CODES)) return false // switch is off
     return isCertHubRoute(p.route) && !isAppShell(p.route)
   })
   .map(p => p.route)
@@ -213,9 +233,46 @@ for (const route of reachabilityRoutes) {
   }
 }
 
+// Only links in the page content count toward the minimum.
+const hubs = indexableRoutes.filter(route => certHubs.get(route)?.status === 'active')
+const hiddenHubs = [...certHubs.keys()].filter(route => isHiddenCertRoute(route, HIDDEN_CERT_CODES))
+const mainInbound = new Map(indexableRoutes.map(route => [route, new Set()]))
+for (const route of indexableRoutes) {
+  for (const to of pages.get(route).mainLinks) {
+    if (to === route) continue
+    if (hiddenHubs.some(hub => to === hub || isSpokeOf(hub, to))) {
+      fails.push(`HIDDEN: ${route} links to ${to} in <main> (1 destination, 0 allowed). Remove the link until the exam is public.`)
+    }
+    mainInbound.get(to)?.add(route)
+  }
+}
+
+function checkMinimum(route, minimum, advice) {
+  const count = mainInbound.get(route).size
+  if (count < minimum) {
+    fails.push(`LINK-MINIMUM: ${route} has ${count} indexable page${count === 1 ? '' : 's'} linking from <main> (min ${minimum}). ${advice}`)
+  }
+}
+
+for (const hub of hubs) {
+  const parts = indexableRoutes.filter(route => isSpokeOf(hub, route))
+  checkMinimum(hub, parts.length + (hubs.length > 1 ? 2 : 1),
+    'Add links from the home page, supporting pages or other exams.')
+  for (const part of parts) {
+    checkMinimum(part, parts.length, 'Add links from the exam page or its other supporting pages.')
+  }
+  if (hubs.length > 1 && !hubs.some(other => other !== hub && pages.get(hub).mainLinks.has(other))) {
+    fails.push(`OTHER-EXAM: ${hub} links to 0 other public exams in <main> (min 1). Add a link to at least one other exam.`)
+  }
+}
+
 // Canonical + hub-spoke + generic-anchor: SEO-signal checks, indexable only.
 for (const route of indexableRoutes) {
   const page = pages.get(route)
+
+  if (/^\/blog\/[^/]+$/.test(route)) {
+    checkMinimum(route, 3, 'Add links from the blog index or related posts.')
+  }
 
   // 4. CANONICAL (self-referential path expected)
   if (page.canonicalPath && page.canonicalPath !== route) {
@@ -247,7 +304,6 @@ const totalPages = pages.size
 console.log(`\nInternal-link graph audit: ${totalPages} pages (${indexableCount} indexable)\n`)
 
 // Cluster summary
-const hubs = indexableRoutes.filter(isCertHubRoute)
 for (const hub of hubs) {
   const spokes = [...outbound.get(hub)].filter(r => isSpokeOf(hub, r))
   console.log(`  hub ${hub}: ${spokes.length} spokes, ${inbound.get(hub).size} inbound, depth ${depth.get(hub) ?? '∞'}`)

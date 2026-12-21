@@ -9,6 +9,9 @@ import { logError } from '../lib/logger'
 import { AnswerButton } from '../components/AnswerButton'
 import { OrderingInput } from '../components/OrderingInput'
 import { MatchingInput } from '../components/MatchingInput'
+import { YesNoInput } from '../components/YesNoInput'
+import { DropdownStem } from '../components/DropdownStem'
+import { LearnMoreLink } from '../components/LearnMoreLink'
 import { ProgressBar } from '../components/ProgressBar'
 import { QuestionReviewCard } from '../components/QuestionReviewCard'
 import { SpokenStatus } from '../components/SpokenStatus'
@@ -26,10 +29,11 @@ import { goToLogin } from '../lib/navigation'
 import { calculateDomainMastery } from '../lib/domainStats'
 import type { Question, OptionKey, DomainProgress } from '../types'
 import { loadDomainQuestions } from '../data/questions'
-import { isAnswerCorrect, correctAnswerFor } from '../lib/scoring'
+import { isAnswerCorrect, correctAnswerFor, questionPoints } from '../lib/scoring'
 import { trackEvent } from '../lib/analytics'
+import { partTitle, providerOf, savesAttempts } from '../data/certifications'
 import { useSpacedRepetition } from '../hooks/useSpacedRepetition'
-import { answerAnnouncement, shuffleAndMapQuestions, toggleMultiAnswer, getQuestionType, gradedOptionState, encodeAnswerForDb, type OptionKeyMap } from '../lib/utils'
+import { answerAnnouncement, shuffleAndMapQuestions, toggleMultiAnswer, getQuestionType, gradedOptionState, encodeAnswerForDb, answerProgress, multiAnswerLimit, visibleOptionEntries, type OptionKeyMap } from '../lib/utils'
 import {
   MAX_MULTI_ANSWER,
   ANSWER_FEEDBACK_DELAY_MS,
@@ -39,7 +43,7 @@ import {
   PRACTICE_QUESTION_STEP,
   buildGitHubIssueUrl,
 } from '../lib/constants'
-import { ArrowRight, Check, X } from 'lucide-react'
+import { ArrowRight, Check, Minus, X } from 'lucide-react'
 
 type Screen = 'selection' | 'config' | 'practice' | 'results'
 
@@ -55,6 +59,11 @@ export function DomainPractice() {
   const { goHome } = useCertNavigate()
   const { user, loading: authLoading } = useAuth()
   const cert = useCert()
+  const canSave = savesAttempts(cert)
+  const { partName, partInFull, vendorName } = providerOf(cert)
+  const perPart = `per-${partName.replace(' ', '-')}`
+  const partWords = partName.replace(/\b\w/g, c => c.toUpperCase())
+  const heading = `${cert.shortName} ${partWords} Practice`
   // `selectedDomain` is DERIVED from the URL (?domain=N), not state, so deep
   // links and browser Back/Forward stay in sync without a setState-in-effect.
   // `screen` only tracks the progression AFTER a domain is chosen
@@ -96,9 +105,7 @@ export function DomainPractice() {
   const [saveError, setSaveError] = useState<string | null>(null)
   const [answering, setAnswering] = useState(false)
   const [pendingLeaveUrl, setPendingLeaveUrl] = useState<string | null>(null)
-  // "End session early" confirm. Distinct from the leave guard: ending the
-  // session SAVES the answered questions and shows results, rather than
-  // discarding them like a navigate-away. (M3 [B])
+  // Ending early shows results for the questions answered so far. (M3 [B])
   const [showEndConfirm, setShowEndConfirm] = useState(false)
   // Synchronous re-entrancy guard for finishPractice (mirrors _MockExam's
   // submittingRef). React state is async, so a rapid double-click on "Finish
@@ -144,10 +151,12 @@ export function DomainPractice() {
   const pageTitle = effectiveScreen === 'practice' && selectedDomain !== null
     ? `${cert.shortName} · ${domains[selectedDomain] ?? ''} · CloudCertPrep`
     : effectiveScreen === 'results' ? `${cert.shortName} practice results · CloudCertPrep`
-    : `${cert.shortName} Domain Practice with Spaced Repetition · CloudCertPrep`
+    : `${heading}${canSave ? ' with Spaced Repetition' : ''} · CloudCertPrep`
   useSEO({
     title: pageTitle,
-    description: `Practice ${cert.name} (${cert.shortName}) questions by exam domain. Instant feedback, explanations, adaptive spaced repetition. Domains: ${domainNames}.`,
+    description: canSave
+      ? `Practice ${cert.name} (${cert.shortName}) questions by ${partInFull}. Instant feedback, explanations, adaptive spaced repetition. ${partTitle(cert)}s: ${domainNames}.`
+      : `Practice ${cert.name} questions by ${partName}. Get feedback and an explanation after each answer.`,
     // NOTE: this route ships robots=noindex (set on the Astro shell), so it
     // must NOT emit a canonical — noindex+canonical is contradictory and a
     // noindex page accrues no indexing equity. BaseLayout omits the canonical
@@ -338,7 +347,7 @@ export function DomainPractice() {
     
     if (current.isMultiAnswer) {
       const currentAnswers = Array.isArray(userAnswer) ? userAnswer : []
-      const newAnswers = toggleMultiAnswer(currentAnswers, answer, MAX_MULTI_ANSWER)
+      const newAnswers = toggleMultiAnswer(currentAnswers, answer, multiAnswerLimit(current))
       setUserAnswer(newAnswers)
       setMultiAnswerWarning(false)
     } else {
@@ -351,9 +360,10 @@ export function DomainPractice() {
   function checkAnswer(answer?: string | string[]) {
     const current = questions[currentIndex]
     const type = getQuestionType(current)
-    // Ordering/matching only reach here via the Submit button, which is gated on
-    // interaction (ordering: reordered at least once; matching: every pair set),
-    // so `userAnswer` already holds the answer. Single passes its key in directly.
+    // Ordering/matching/yesno/dropdown only reach here via the Submit button,
+    // which is gated on interaction (ordering: reordered at least once; matching
+    // and yesno: every row set; dropdown: a value picked), so `userAnswer`
+    // already holds the answer. A clicked single passes its key in directly.
     const answerToCheck: string | string[] = answer ?? userAnswer ?? (type === 'single' ? '' : [])
     const correct = isAnswerCorrect(answerToCheck, correctAnswerFor(current), type)
 
@@ -396,7 +406,9 @@ export function DomainPractice() {
     // misses. For a full run-through questionResults already covers every
     // question, so this is identical to the previous behaviour there. Only save
     // for a logged-in user with at least one answered question. (M3 [B])
-    if (user && questionResults.length > 0) {
+    // A cert that does not save attempts (`savesAttempts`: a hidden one) never
+    // writes to the database (see _MockExam handleSubmitExam).
+    if (user && questionResults.length > 0 && canSave) {
       try {
         const supabase = await getSupabase()
         const questionRecords = questionResults.map((qr) => {
@@ -445,14 +457,20 @@ export function DomainPractice() {
     correctAnswerFor(currentQuestion),
     currentType,
   )
+  // Per-part points for the feedback line (partial-credit certs only, AZ-900).
+  const feedbackPoints = showFeedback && currentQuestion && cert.partialCredit
+    ? questionPoints(currentQuestion, userAnswer, cert)
+    : null
+  const partlyRight = !!feedbackPoints && !isCorrect && feedbackPoints.earned > 0
+  const isDropdown = currentQuestion?.display === 'dropdown'
 
   if (effectiveScreen === 'selection') {
     return (
       <div className="p-4 md:p-8">
         <div className="max-w-2xl mx-auto">
           <Card padding="lg">
-            <h1 className="text-2xl md:text-3xl font-semibold text-text-primary mb-3 md:mb-4">{cert.shortName} Domain Practice</h1>
-            <p className="text-sm md:text-base text-text-muted mb-6 md:mb-8">Practice questions from a specific domain</p>
+            <h1 className="text-2xl md:text-3xl font-semibold text-text-primary mb-3 md:mb-4">{heading}</h1>
+            <p className="text-sm md:text-base text-text-muted mb-6 md:mb-8">{`Practice questions from a specific ${partName}`}</p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-6 md:mb-8">
               {cert.domains.map(domain => {
@@ -463,7 +481,7 @@ export function DomainPractice() {
                 const attempted = Math.min(progress?.questions_attempted || 0, domain.questionCount)
                 const correct = Math.min(progress?.questions_correct || 0, attempted)
                 const mastery = calculateDomainMastery(correct, domain.id, cert.code)
-                const showMastery = !!user && attempted > 0
+                const showMastery = canSave && !!user && attempted > 0
                 return (
                   <button
                     key={domain.id}
@@ -524,13 +542,13 @@ export function DomainPractice() {
               selection card, matching the MockExam guest pattern. Domain
               practice is fully usable as a guest (random selection, nothing
               saved); this card states the trade-off and the sign-in upside. */}
-          {!user && (
+          {!user && canSave && (
             <div className="mt-4 md:mt-6">
               <UnlockCTA
                 onSignIn={() => goToLogin(navigate, location)}
                 location="domain_practice_wall"
                 title="Unlock spaced repetition and saved mastery"
-                body="Practice free as a guest, no account needed. Sign in to save per-domain mastery and unlock spaced repetition, which repeats the questions you get wrong."
+                body={`Practice free as a guest, no account needed. Sign in to save ${perPart} mastery and unlock spaced repetition, which repeats the questions you get wrong.`}
                 ctaLabel="Sign in to save progress"
                 noTopMargin
               />
@@ -579,13 +597,17 @@ export function DomainPractice() {
             </div>
 
             <div className="bg-bg-dark rounded-lg p-4 mb-8">
-              {user ? (
+              {!canSave ? (
+                <p className="text-sm text-text-muted">
+                  {`Choose how many questions to answer. You get feedback after each question. ${cert.shortName} results are not saved yet.`}
+                </p>
+              ) : user ? (
                 <p className="text-sm text-text-muted">
                   <span className="text-text-primary font-semibold">Smart Practice:</span> Questions you've gotten wrong will appear more frequently. Questions you consistently get right will appear less often.
                 </p>
               ) : (
                 <p className="text-sm text-text-muted">
-                  <span className="text-text-primary font-semibold">Guest mode:</span> your results will not be saved. Sign in to save per-domain mastery and unlock spaced repetition, which repeats the questions you get wrong.
+                  <span className="text-text-primary font-semibold">Guest mode:</span>{` your results will not be saved. Sign in to save ${perPart} mastery and unlock spaced repetition, which repeats the questions you get wrong.`}
                 </p>
               )}
             </div>
@@ -633,12 +655,28 @@ export function DomainPractice() {
                 {saveError}
               </Alert>
             )}
+            {!canSave && (
+              <Alert tone="info" className="mb-4">
+                <span>{`${cert.shortName} results are not saved to an account yet.`}</span>
+              </Alert>
+            )}
             {/* Summary Header */}
             <Card padding="md" className="text-center mb-4 animate-enter">
               <h1 className="text-2xl md:text-3xl font-semibold text-text-primary mb-3">Practice session complete!</h1>
               <p className="text-lg md:text-xl text-text-muted">
                 You got <span className="text-success font-bold">{correctCount}/{results.length}</span> correct ({Math.round((correctCount / results.length) * 100)}%)
               </p>
+              {cert.partialCredit && (() => {
+                const pts = questionResults.reduce((acc, r) => {
+                  const p = questionPoints(r.question, r.userAnswer, cert)
+                  return { earned: acc.earned + p.earned, possible: acc.possible + p.possible }
+                }, { earned: 0, possible: 0 })
+                return (
+                  <p className="mt-1 text-sm md:text-base text-text-muted">
+                    <span>{`Points: ${pts.earned} of ${pts.possible}`}</span>
+                  </p>
+                )
+              })()}
             </Card>
 
             {/* Question Number Grid */}
@@ -646,7 +684,9 @@ export function DomainPractice() {
               <h2 className="text-xs md:text-sm font-semibold text-text-muted mb-2 text-center">Questions:</h2>
               <div className="grid grid-cols-[repeat(auto-fit,minmax(32px,32px))] md:grid-cols-[repeat(auto-fit,minmax(36px,36px))] gap-0.5 md:gap-1 justify-center">
                 {questionResults.map((result, idx) => {
-                  const stateLabel = result.isCorrect ? 'correct' : 'incorrect'
+                  // Per-part scoring certs (AZ-900): some points but not all = partly right.
+                  const partly = !!cert.partialCredit && !result.isCorrect && questionPoints(result.question, result.userAnswer, cert).earned > 0
+                  const stateLabel = result.isCorrect ? 'correct' : partly ? 'partly right' : 'incorrect'
                   const ariaLabel = `Question ${idx + 1}: ${stateLabel}`
                   return (
                     <button
@@ -656,6 +696,7 @@ export function DomainPractice() {
                       aria-current={selectedQuestionIndex === idx ? 'true' : undefined}
                       className={reviewCellClass({
                         correct: result.isCorrect,
+                        partial: partly,
                         current: selectedQuestionIndex === idx,
                       })}
                     >
@@ -683,12 +724,12 @@ export function DomainPractice() {
             {/* Guest signup CTA at the highest-intent moment, mirroring the
                 exam results screen: the session just ended and nothing was
                 persisted, so say so and offer the save path. */}
-            {!user && (
+            {!user && canSave && (
               <UnlockCTA
                 onSignIn={() => goToLogin(navigate, location)}
                 location="practice_results"
                 title="Don't lose this progress"
-                body="This session's results were not saved. Create a free account to track per-domain mastery and get spaced repetition focused on what you got wrong."
+                body={`This session's results were not saved. Create a free account to track ${perPart} mastery and get spaced repetition focused on what you got wrong.`}
                 ctaLabel="Sign in to save progress"
               />
             )}
@@ -748,7 +789,20 @@ export function DomainPractice() {
           {/* Question */}
           <Card className="mb-3">
             <h2 className="cc-question-stem text-base md:text-lg text-text-primary mb-4 md:mb-5">
-              <span>{currentQuestion.question}</span>
+              {isDropdown ? (
+                // Graded only on Submit: a closed native select fires change on
+                // every arrow key in Chrome, so grading on change would grade a
+                // keyboard user's first arrow press.
+                <DropdownStem
+                  question={currentQuestion.question}
+                  options={currentQuestion.options}
+                  value={typeof userAnswer === 'string' ? userAnswer : null}
+                  onChange={key => { setUserAnswer(key || null); setMultiAnswerWarning(false) }}
+                  disabled={showFeedback}
+                />
+              ) : (
+                <span>{currentQuestion.question}</span>
+              )}
               {currentType === 'multi' && (
                 <span className="text-text-primary font-semibold ml-2">(Select {Array.isArray(currentQuestion.answer) ? currentQuestion.answer.length : MAX_MULTI_ANSWER})</span>
               )}
@@ -778,8 +832,20 @@ export function DomainPractice() {
                   correctMatches={currentQuestion.correctMatches}
                   onChange={tokens => { setUserAnswer(tokens); setMultiAnswerWarning(false) }}
                 />
+              ) : currentType === 'yesno' ? (
+                <YesNoInput
+                  mode={showFeedback ? 'result' : 'input'}
+                  statements={currentQuestion.statements ?? []}
+                  value={Array.isArray(userAnswer) ? userAnswer : null}
+                  correct={currentQuestion.correctYesNo}
+                  onChange={tokens => { setUserAnswer(tokens); setMultiAnswerWarning(false) }}
+                />
+              ) : isDropdown && !showFeedback ? (
+                // The answer is the select inside the stem; the graded option
+                // list below shows after Submit.
+                null
               ) : (
-                Object.entries(currentQuestion.options).map(([key, value]) => {
+                visibleOptionEntries(currentQuestion.options).map(([key, value]) => {
                   const isSelected = currentQuestion.isMultiAnswer
                     ? Array.isArray(userAnswer) && userAnswer.includes(key)
                     : userAnswer === key
@@ -900,18 +966,70 @@ export function DomainPractice() {
               )
             })()}
 
-            <SpokenStatus text={showFeedback ? answerAnnouncement(currentQuestion, !!isCorrect) : ''} />
+            {(currentType === 'yesno' || isDropdown) && !showFeedback && (() => {
+              const { done, needed } = answerProgress(currentQuestion, userAnswer)
+              const complete = done >= needed
+              return (
+                <>
+                  {currentType === 'yesno' && (
+                    <div className="mb-3 text-xs md:text-sm text-text-muted">
+                      {done > 0 ? (
+                        <span className="text-text-primary font-medium" aria-live="polite" aria-atomic="true">
+                          <span>{`${done}/${needed} answered`}</span>
+                        </span>
+                      ) : (
+                        <span>{`Answer all ${needed} statements`}</span>
+                      )}
+                    </div>
+                  )}
+                  {multiAnswerWarning && !complete && (
+                    <Alert tone="warning" role="alert" className="mb-3 text-sm">
+                      {currentType === 'yesno'
+                        ? `Answer all ${needed} statements to continue. You have answered ${done} of ${needed}.`
+                        : 'Choose a value for the blank before submitting.'}
+                    </Alert>
+                  )}
+                  <Button
+                    onClick={() => {
+                      if (!complete) { setMultiAnswerWarning(true); return }
+                      checkAnswer()
+                    }}
+                    variant="primary"
+                    fullWidth
+                  >
+                    Submit answer
+                  </Button>
+                </>
+              )
+            })()}
+
+            <SpokenStatus text={showFeedback ? answerAnnouncement(currentQuestion, !!isCorrect, feedbackPoints) : ''} />
             {showFeedback && (
-              <Alert tone={isCorrect ? 'success' : 'danger'} className="mt-4 p-4 animate-enter">
-                <div className={`font-semibold mb-2 flex items-center gap-2 text-sm md:text-base ${isCorrect ? 'text-success' : 'text-danger'}`}>
-                  {isCorrect ? <Check className="w-4 h-4 md:w-5 md:h-5" /> : <X className="w-4 h-4 md:w-5 md:h-5" />}
-                  <p>{isCorrect ? 'Correct!' : 'Incorrect'}</p>
+              <Alert tone={isCorrect ? 'success' : partlyRight ? 'warning' : 'danger'} className="mt-4 p-4 animate-enter">
+                <div className={`font-semibold mb-2 flex items-center gap-2 text-sm md:text-base ${isCorrect ? 'text-success' : partlyRight ? 'text-warning' : 'text-danger'}`}>
+                  {isCorrect ? <Check className="w-4 h-4 md:w-5 md:h-5" /> : partlyRight ? <Minus className="w-4 h-4 md:w-5 md:h-5" /> : <X className="w-4 h-4 md:w-5 md:h-5" />}
+                  <p>{isCorrect ? 'Correct!' : partlyRight ? 'Partly right' : 'Incorrect'}</p>
+                  {feedbackPoints && (
+                    <span className="ml-auto font-mono text-xs md:text-sm font-medium text-text-muted tabular-nums whitespace-nowrap">
+                      <span>{`${feedbackPoints.earned} of ${feedbackPoints.possible} ${feedbackPoints.possible === 1 ? 'point' : 'points'}`}</span>
+                    </span>
+                  )}
                 </div>
                 
                 {/* Raw key echo only for single/multi. Ordering/matching show
                     their answer-vs-correct inline via the result-mode control
                     above, so a comma-joined key list would be redundant/cryptic. */}
-                {!isCorrect && (currentType === 'single' || currentType === 'multi') && (
+                {!isCorrect && isDropdown && (
+                  <div className="mb-2 text-xs md:text-sm">
+                    <p className="text-danger font-medium mb-1">
+                      <span>{`Your answer: ${typeof userAnswer === 'string' ? (currentQuestion.options[userAnswer as OptionKey] ?? '') : ''}`}</span>
+                    </p>
+                    <p className="text-success font-medium">
+                      <span>{`Correct answer: ${currentQuestion.options[currentQuestion.answer as OptionKey] ?? ''}`}</span>
+                    </p>
+                  </div>
+                )}
+                {!isCorrect && !isDropdown && (currentType === 'single' || currentType === 'multi') && (
                   <div className="mb-2 text-xs md:text-sm">
                     <p className="text-danger font-medium mb-1">
                       Your answer: {currentQuestion.isMultiAnswer
@@ -934,6 +1052,7 @@ export function DomainPractice() {
                         <p key={i}>{para}</p>
                       ))}
                     </div>
+                    {currentQuestion.learnUrl && <LearnMoreLink href={currentQuestion.learnUrl} vendorName={vendorName} className="mt-2" />}
                   </div>
                 )}
               </Alert>
@@ -972,9 +1091,9 @@ export function DomainPractice() {
           >
             <div className="space-y-4">
               <p className="text-text-primary">
-                Your practice session is still in progress. If you{' '}
-                {pendingLeaveUrl === SIGN_OUT_SENTINEL ? 'sign out' : 'leave this page'}{' '}
-                now, the answers from this session will not be saved.
+                {canSave
+                  ? `Your practice session is still in progress. If you ${pendingLeaveUrl === SIGN_OUT_SENTINEL ? 'sign out' : 'leave this page'} now, the answers from this session will not be saved.`
+                  : 'If you leave now, you will lose your answers and cannot review them.'}
               </p>
               <div className="flex gap-4 mt-6">
                 <Button onClick={() => setPendingLeaveUrl(null)} variant="secondary" className="flex-1">
@@ -987,8 +1106,7 @@ export function DomainPractice() {
             </div>
           </Modal>
 
-          {/* End-session-early confirm. Unlike "Leave practice", this SAVES the
-              answered questions and goes to results. (M3 [B]) */}
+          {/* End early and review the answered questions. (M3 [B]) */}
           <Modal
             isOpen={showEndConfirm}
             title="End this session?"
@@ -996,10 +1114,12 @@ export function DomainPractice() {
           >
             <div className="space-y-4">
               <p className="text-text-primary">
-                You've answered {questionResults.length} of {questions.length} questions.
-                {user
-                  ? ' They will be saved and your results shown.'
-                  : ' Your results will be shown (sign in to save progress).'}
+                <span>{`You've answered ${questionResults.length} of ${questions.length} questions. `}</span>
+                <span>{!canSave
+                  ? `You can review your answers when you finish. ${cert.shortName} results are not saved yet.`
+                  : user
+                    ? 'They will be saved and your results shown.'
+                    : 'Your results will be shown (sign in to save progress).'}</span>
               </p>
               <div className="flex gap-4 mt-6">
                 <Button onClick={() => setShowEndConfirm(false)} variant="secondary" className="flex-1">

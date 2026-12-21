@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import {
   answerAnnouncement,
+  multiAnswerLimit,
+  visibleOptionEntries,
   fisherYatesShuffle,
   toggleMultiAnswer,
   toOriginalAnswer,
@@ -10,6 +12,9 @@ import {
   matchesToTokens,
   toOriginalMatchTokens,
   encodeAnswerForDb,
+  yesNoToTokens,
+  answerProgress,
+  isAnswerComplete,
   groupBy,
   gradedOptionState,
 } from './utils'
@@ -251,6 +256,20 @@ describe('getQuestionType', () => {
     expect(getQuestionType({ isMultiAnswer: false, type: 'ordering' })).toBe('ordering')
     expect(getQuestionType({ isMultiAnswer: false, type: 'matching' })).toBe('matching')
   })
+
+  it('returns yesno for a statement series (AZ-900)', () => {
+    expect(getQuestionType({ isMultiAnswer: false, type: 'yesno' })).toBe('yesno')
+  })
+
+  it('lets an explicit type win over isMultiAnswer', () => {
+    expect(getQuestionType({ isMultiAnswer: true, type: 'yesno' })).toBe('yesno')
+    expect(getQuestionType({ isMultiAnswer: true, type: 'single' })).toBe('single')
+  })
+
+  it('treats a dropdown sentence as a single (display is not a type)', () => {
+    const dropdown = { isMultiAnswer: false, display: 'dropdown' as const }
+    expect(getQuestionType(dropdown)).toBe('single')
+  })
 })
 
 describe('matchesToTokens', () => {
@@ -289,6 +308,18 @@ describe('encodeAnswerForDb', () => {
   it('encodes a null/empty answer to an empty string', () => {
     expect(encodeAnswerForDb(null, keyMap, 'single')).toBe('')
     expect(encodeAnswerForDb(null, keyMap, 'matching')).toBe('')
+  })
+
+  it('encodes yesno row tokens untouched, sorted', () => {
+    expect(encodeAnswerForDb(['3:Y', '1:N'], keyMap, 'yesno')).toBe('1:N,3:Y')
+    expect(encodeAnswerForDb(null, keyMap, 'yesno')).toBe('')
+  })
+})
+
+describe('yesNoToTokens', () => {
+  it('encodes one 1-based row token per statement', () => {
+    expect(yesNoToTokens([true, false, true])).toEqual(['1:Y', '2:N', '3:Y'])
+    expect(yesNoToTokens([])).toEqual([])
   })
 })
 
@@ -365,5 +396,83 @@ describe('answerAnnouncement', () => {
   it('stays short when right, and for ordering and matching', () => {
     expect(answerAnnouncement(q, true)).toBe('Correct.')
     expect(answerAnnouncement({ ...q, answer: '' }, false)).toBe('Incorrect.')
+  })
+})
+
+describe('answerAnnouncement with points (per-part scoring certs)', () => {
+  const yesno = { type: 'yesno', options: { A: '', B: '', C: '', D: '' }, answer: '' } as unknown as Question
+  const multi = { options: { A: 'Azure Files', B: 'Azure Blob Storage', C: 'Azure Queue Storage' }, answer: ['A', 'B'], isMultiAnswer: true } as unknown as Question
+  it('says Partly right and the points when some parts earned a point, as the screen does', () => {
+    expect(answerAnnouncement(yesno, false, { earned: 2, possible: 3 })).toBe('Partly right. 2 of 3 points.')
+    expect(answerAnnouncement(multi, false, { earned: 1, possible: 2 })).toBe('Partly right. 1 of 2 points. Correct answer: A, Azure Files; B, Azure Blob Storage.')
+  })
+  it('says Incorrect with 0 points, and Correct with the full points', () => {
+    expect(answerAnnouncement(yesno, false, { earned: 0, possible: 3 })).toBe('Incorrect. 0 of 3 points.')
+    expect(answerAnnouncement(yesno, true, { earned: 3, possible: 3 })).toBe('Correct. 3 of 3 points.')
+    expect(answerAnnouncement({ ...multi, answer: 'A', isMultiAnswer: false } as Question, true, { earned: 1, possible: 1 })).toBe('Correct. 1 of 1 point.')
+  })
+  it('without points (AWS) the text is as before', () => {
+    expect(answerAnnouncement(multi, false, null)).toBe('Incorrect. Correct answer: A, Azure Files; B, Azure Blob Storage.')
+    expect(answerAnnouncement(multi, true, undefined)).toBe('Correct.')
+  })
+})
+
+describe('multiAnswerLimit', () => {
+  it('caps a choose n at n picks', () => {
+    expect(multiAnswerLimit({ answer: ['A', 'B'] })).toBe(2)
+    expect(multiAnswerLimit({ answer: ['A', 'B', 'C'] })).toBe(3)
+  })
+  it('falls back to the old cap of 2 when the key is not an array', () => {
+    expect(multiAnswerLimit({ answer: 'A' })).toBe(2)
+    expect(multiAnswerLimit({ answer: [] })).toBe(2)
+  })
+  it('a choose three can be completed: the third pick is kept', () => {
+    const q = { answer: ['A', 'B', 'C'] }
+    let picks: string[] = []
+    for (const k of ['A', 'B', 'C', 'D']) picks = toggleMultiAnswer(picks, k, multiAnswerLimit(q))
+    expect(picks).toEqual(['A', 'B', 'C'])
+  })
+})
+
+describe('visibleOptionEntries', () => {
+  it('drops empty option values so no blank answer button renders', () => {
+    expect(visibleOptionEntries({ A: 'a', B: 'b', C: 'c', D: '' })).toEqual([['A', 'a'], ['B', 'b'], ['C', 'c']])
+    expect(visibleOptionEntries({ A: 'a', B: 'b', C: 'c' } as unknown as Question['options'])).toHaveLength(3)
+  })
+  it('keeps every option of a full question in order', () => {
+    const options = { A: 'a', B: 'b', C: 'c', D: 'd' }
+    expect(visibleOptionEntries(options)).toEqual(Object.entries(options))
+  })
+})
+
+describe('answerAnnouncement for a dropdown', () => {
+  it('names the right value by text only (a select shows no letters)', () => {
+    const q = { options: { A: 'a region', B: 'a zone' }, answer: 'B', display: 'dropdown' } as unknown as Question
+    expect(answerAnnouncement(q, false)).toBe('Incorrect. Correct answer: a zone.')
+  })
+})
+
+describe('answerProgress / isAnswerComplete', () => {
+  const single = { options: { A: 'x', B: 'y' }, answer: 'A', isMultiAnswer: false } as unknown as Question
+  const multi = { options: { A: 'x', B: 'y', C: 'z' }, answer: ['A', 'C'], isMultiAnswer: true } as unknown as Question
+  const yesno = { type: 'yesno', options: { A: '', B: '', C: '', D: '' }, answer: '', statements: ['s1', 's2', 's3'], correctYesNo: [true, false, true] } as unknown as Question
+  const matching = { type: 'matching', options: { A: 'a', B: 'b', C: 'c', D: '' }, answer: '', targets: { 1: 't1', 2: 't2' }, correctMatches: { A: '1', B: '2', C: '1' } } as unknown as Question
+
+  it('single and dropdown need one pick', () => {
+    expect(answerProgress(single, null)).toEqual({ done: 0, needed: 1 })
+    expect(isAnswerComplete(single, '')).toBe(false)
+    expect(isAnswerComplete(single, 'B')).toBe(true)
+  })
+  it('choose n needs n picks', () => {
+    expect(answerProgress(multi, ['A'])).toEqual({ done: 1, needed: 2 })
+    expect(isAnswerComplete(multi, ['A', 'B'])).toBe(true)
+  })
+  it('yesno needs one answer per statement', () => {
+    expect(answerProgress(yesno, ['1:Y', '3:N'])).toEqual({ done: 2, needed: 3 })
+    expect(isAnswerComplete(yesno, ['1:Y', '2:N', '3:N'])).toBe(true)
+  })
+  it('matching needs one value per option row, repeats allowed', () => {
+    expect(answerProgress(matching, ['A:1', 'B:1'])).toEqual({ done: 2, needed: 3 })
+    expect(isAnswerComplete(matching, ['A:1', 'B:1', 'C:1'])).toBe(true)
   })
 })

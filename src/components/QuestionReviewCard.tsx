@@ -1,10 +1,13 @@
 import { AnswerButton } from './AnswerButton'
 import { OrderingInput } from './OrderingInput'
 import { MatchingInput } from './MatchingInput'
+import { YesNoInput } from './YesNoInput'
+import { LearnMoreLink } from './LearnMoreLink'
 import type { Question, OptionKey } from '../types'
-import { getCertDomains, DEFAULT_CERT_ID } from '../data/certifications'
+import { getCertDomains, DEFAULT_CERT_ID, CERTIFICATIONS, partTitle, providerOf } from '../data/certifications'
+import { questionPoints } from '../lib/scoring'
 import { buildGitHubIssueUrl } from '../lib/constants'
-import { getQuestionType, gradedOptionState } from '../lib/utils'
+import { getQuestionType, gradedOptionState, visibleOptionEntries } from '../lib/utils'
 import { formatIsoDay } from '../lib/formatting'
 import { trackEvent } from '../lib/analytics'
 import { Flag, Check, X, Minus } from 'lucide-react'
@@ -38,7 +41,16 @@ export function QuestionReviewCard({
   // Blank and partly right answers say so in words (#204: an all-green card
   // under INCORRECT read as "right answers marked wrong").
   const notAnswered = userAnswerArray.length === 0
+  // Certs with per-part scoring (AZ-900) show the points this
+  // answer earned, recomputed from the question and the decoded answer, so it
+  // works the same in-session, in practice and in history.
+  const cert = CERTIFICATIONS[certCode]
+  const points = cert?.partialCredit
+    ? questionPoints(question, qType === 'single' ? (userAnswerArray[0] ?? '') : userAnswerArray, cert)
+    : null
+  const partPoints = !!points && !isCorrect && points.earned > 0 && points.earned < points.possible
   const partlyRight =
+    !points &&
     qType === 'multi' &&
     !notAnswered &&
     userAnswerArray.length < correctAnswerArray.length &&
@@ -47,10 +59,10 @@ export function QuestionReviewCard({
   return (
     <div className="bg-bg-card rounded-2xl p-4 md:p-5 shadow-card border border-border-hairline">
       {/* Header */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-3">
         <div className="flex items-center gap-2">
-          <span className="text-text-muted text-xs">
-            Question {questionNumber} of {totalQuestions}
+          <span className="text-text-muted text-xs whitespace-nowrap">
+            {`Question ${questionNumber} of ${totalQuestions}`}
           </span>
           {wasFlagged && (
             <span className="flex items-center gap-1 px-2 py-0.5 bg-warning/20 text-warning rounded text-xs font-medium">
@@ -58,11 +70,18 @@ export function QuestionReviewCard({
             </span>
           )}
         </div>
-        <div className={`flex items-center gap-1 px-2 py-0.5 rounded-lg font-semibold text-xs ${
-          isCorrect ? 'bg-success/20 text-success' : notAnswered ? 'bg-text-muted/10 text-text-muted' : 'bg-danger/20 text-danger'
-        }`}>
-          {isCorrect ? <Check className="w-3 h-3" /> : notAnswered ? <Minus className="w-3 h-3" /> : <X className="w-3 h-3" />}
-          <span>{isCorrect ? 'CORRECT' : notAnswered ? 'NOT ANSWERED' : 'INCORRECT'}</span>
+        <div className="flex items-center gap-2 ml-auto">
+          {points && (
+            <span className="font-mono text-xs text-text-muted tabular-nums whitespace-nowrap">
+              <span>{`${points.earned} of ${points.possible} ${points.possible === 1 ? 'point' : 'points'}`}</span>
+            </span>
+          )}
+          <div className={`flex items-center gap-1 px-2 py-0.5 rounded-lg font-semibold text-xs ${
+            isCorrect ? 'bg-success/20 text-success' : notAnswered ? 'bg-text-muted/10 text-text-muted' : partPoints ? 'bg-warning/20 text-warning' : 'bg-danger/20 text-danger'
+          }`}>
+            {isCorrect ? <Check className="w-3 h-3" /> : notAnswered ? <Minus className="w-3 h-3" /> : partPoints ? <Minus className="w-3 h-3" /> : <X className="w-3 h-3" />}
+            <span>{isCorrect ? 'CORRECT' : notAnswered ? 'NOT ANSWERED' : partPoints ? 'PARTLY RIGHT' : 'INCORRECT'}</span>
+          </div>
         </div>
       </div>
 
@@ -90,7 +109,7 @@ export function QuestionReviewCard({
       {/* Domain Badge */}
       <div className="mb-2">
         <span className="font-mono text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-bg-dark border border-border-hairline text-text-muted">
-          {getCertDomains(certCode)[question.domainId] ?? `Domain ${question.domainId}`}
+          {getCertDomains(certCode)[question.domainId] ?? `${cert ? partTitle(cert) : 'Domain'} ${question.domainId}`}
         </span>
       </div>
 
@@ -121,8 +140,16 @@ export function QuestionReviewCard({
             correctMatches={question.correctMatches}
             compact={true}
           />
+        ) : qType === 'yesno' ? (
+          <YesNoInput
+            mode="result"
+            statements={question.statements ?? []}
+            value={userAnswerArray}
+            correct={question.correctYesNo}
+            compact={true}
+          />
         ) : (
-          Object.entries(question.options).map(([key, value]) => {
+          visibleOptionEntries(question.options).map(([key, value]) => {
             const state = gradedOptionState(userAnswerArray.includes(key), correctAnswerArray.includes(key))
 
             return (
@@ -148,6 +175,7 @@ export function QuestionReviewCard({
               <p key={i}>{para}</p>
             ))}
           </div>
+          {question.learnUrl && cert && <LearnMoreLink href={question.learnUrl} vendorName={providerOf(cert).vendorName} className="mt-2" />}
         </div>
       )}
 
