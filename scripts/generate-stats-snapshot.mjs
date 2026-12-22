@@ -17,7 +17,6 @@
 import { writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
-import { readRegistryCerts } from './lib/registry.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const SNAPSHOT_PATH = resolve(__dirname, '../src/lib/generated/stats-snapshot.json')
@@ -68,16 +67,11 @@ async function main() {
     })
 
     const totalAttempts = certs.reduce((s, c) => s + c.attemptsCompleted, 0)
-    // The community pass rate covers exams with a pass mark: a practice
-    // benchmark is not a pass.
-    const benchmarks = new Set(readRegistryCerts().filter(c => c.scoreIsBenchmark).map(c => c.code))
-    const graded = certs.filter(c => !benchmarks.has(c.certCode))
-    const gradedAttempts = graded.reduce((s, c) => s + c.attemptsCompleted, 0)
-    const weightedScore = gradedAttempts > 0
-      ? Math.round(graded.reduce((s, c) => s + c.averageScaledScore * c.attemptsCompleted, 0) / gradedAttempts)
+    const weightedScore = totalAttempts > 0
+      ? Math.round(certs.reduce((s, c) => s + c.averageScaledScore * c.attemptsCompleted, 0) / totalAttempts)
       : 0
-    const weightedPass = gradedAttempts > 0
-      ? Math.round(graded.reduce((s, c) => s + c.passRatePercent * c.attemptsCompleted, 0) / gradedAttempts)
+    const weightedPass = totalAttempts > 0
+      ? Math.round(certs.reduce((s, c) => s + c.passRatePercent * c.attemptsCompleted, 0) / totalAttempts)
       : 0
 
     const snapshot = {

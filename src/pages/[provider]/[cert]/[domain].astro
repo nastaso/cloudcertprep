@@ -45,7 +45,7 @@ import {
   titleCaseKeyword,
   fixKeywordInitialisms,
 } from '../../../data/keyword-clusters'
-import { fill, getExam } from '../../../data/exams'
+import { getExam } from '../../../data/exams'
 import { examSections, getCountLabel, loadDomainSamples } from '../../../lib/exam-page'
 import { SITE_URL } from '../../../lib/seo-data'
 import { getCertLastmod } from '../../../lib/bankFreshness'
@@ -183,10 +183,7 @@ const breadcrumbItems = [
 ]
 
 // --- Domain-specific FAQ (rendered visibly + emitted as FAQPage JSON-LD) ---
-const faqEntries = exam.domainFaq?.map(({ question, answer }) => {
-  const values = { area: domain.name, count: totalDomainQuestions, range: weightLabel }
-  return { question: fill(question, values), answer: fill(answer, values) }
-}) ?? [
+const faqEntries = [
   {
     question: `How many ${cert.shortName} ${domain.name} practice questions are there?`,
     answer: `There are ${totalDomainQuestions} free practice questions for the ${domain.name} ${partName} of the ${cert.name} (${cert.shortName}) exam. They are part of a pool of ${totalCertQuestions.toLocaleString('en-US')}+ questions across the whole bank. Every question comes with a full explanation.`,

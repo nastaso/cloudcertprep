@@ -46,8 +46,7 @@ export function readRegistryCerts(path = CERT_REGISTRY_PATH) {
     const rows = body.match(/\byesnoRows:\s*(\d+)/)?.[1]
     const yesnoRows = rows === undefined ? undefined : Number(rows)
     const learnUrlRequired = /\blearnUrlRequired:\s*true\b/.test(body)
-    const scoreIsBenchmark = /\bscoreIsBenchmark:\s*true\b/.test(body)
-    certs.push({ code, provider, status, level, domains, yesnoRows, learnUrlRequired, scoreIsBenchmark })
+    certs.push({ code, provider, status, level, domains, yesnoRows, learnUrlRequired })
   }
   return certs
 }

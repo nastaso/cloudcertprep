@@ -48,7 +48,7 @@ describe('QuestionReviewCard option states', () => {
     expect(optionRow(html, 'Access Keys')).not.toContain('not picked')
   })
 
-  it('a partly right answer with no wrong pick still says which correct one was missed', () => {
+  it('a partly correct answer with no wrong pick still says which correct one was missed', () => {
     const html = renderToStaticMarkup(
       <QuestionReviewCard question={q280} userAnswer={['E']} isCorrect={false} questionNumber={1} totalQuestions={65} />,
     )
@@ -92,7 +92,7 @@ describe('QuestionReviewCard option states', () => {
       <QuestionReviewCard question={q280} userAnswer={['E']} isCorrect={false} questionNumber={1} totalQuestions={65} />,
     )
     expect(html).toContain('INCORRECT')
-    expect(html).toContain('Partly right: 1 of 2. No points for part of an answer.')
+    expect(html).toContain('Partly correct: 1 of 2. No points for part of an answer.')
   })
 
   it('no partly-right line when a pick is wrong or the answer is complete', () => {
@@ -102,8 +102,8 @@ describe('QuestionReviewCard option states', () => {
     const right = renderToStaticMarkup(
       <QuestionReviewCard question={q280} userAnswer="A,E" isCorrect={true} questionNumber={1} totalQuestions={65} />,
     )
-    expect(wrongPick).not.toContain('Partly right')
-    expect(right).not.toContain('Partly right')
+    expect(wrongPick).not.toContain('Partly correct')
+    expect(right).not.toContain('Partly correct')
     expect(right).toContain('CORRECT')
   })
 })

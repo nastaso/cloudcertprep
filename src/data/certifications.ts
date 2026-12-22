@@ -94,8 +94,6 @@ export interface ExamFormat {
   timeMinutes: number
   /** Scaled score required to pass. */
   passingScore: number
-  /** Scaled-score range, e.g. '100-1000'. */
-  scoringScale: string
   /**
    * Question formats used by the REAL exam, e.g. 'single-select',
    * 'multi-select', 'ordering', 'matching'. Mirrors the official
@@ -187,13 +185,6 @@ export interface Certification {
    * Microsoft's exam does. AZ-900 only.
    */
   incompleteWarning?: boolean
-  /**
-   * `passingScore` is shown as a labelled practice benchmark, not a pass mark:
-   * Microsoft's 1 to 1,000 scale is not 70 percent correct. AZ-900 only.
-   */
-  scoreIsBenchmark?: boolean
-  /** The vendor's own score scale, named in the note after a benchmark mock. */
-  vendorScale?: string
   /** Short link text in the footer; `name` when absent. */
   footerLabel?: string
   /** Question check: exact number of statements of a yes/no question (2 to 5 when absent). */
@@ -220,9 +211,6 @@ export const CERTIFICATIONS: Record<string, Certification> = {
     examQuestionCount: 65,
     examTimeSeconds: 90 * 60,
     passingScore: 700,
-    // Short skill-area names so the page URLs and headings carry the keyword
-    // (/azure/az-900/cloud-concepts). Microsoft's own full names are the
-    // "Describe ..." forms in its study guide; the pages print them once.
     domains: [
       { id: 1, name: 'Cloud Concepts', questionCount: 187, examProportion: 0.24, weight: 24, taskRange: '1.1-1.4', blurb: 'what the AWS Cloud offers, the Cloud Adoption Framework, and core design ideas like elasticity, high availability, and why cloud can cost less than your own servers' },
       { id: 2, name: 'Security & Compliance', questionCount: 247, examProportion: 0.30, weight: 30, taskRange: '2.1-2.4', blurb: 'the AWS shared responsibility model, identity and access management, encryption, and the AWS tools that keep cloud workloads secure and compliant' },
@@ -242,7 +230,6 @@ export const CERTIFICATIONS: Record<string, Certification> = {
       questionCount: 65,
       timeMinutes: 90,
       passingScore: 700,
-      scoringScale: '100-1000',
       questionTypes: ['multiple choice', 'multiple response'],
     },
     // Task statements verbatim from the AWS CLF-C02 exam guide content outline.
@@ -435,7 +422,6 @@ export const CERTIFICATIONS: Record<string, Certification> = {
       questionCount: 65,
       timeMinutes: 90,
       passingScore: 700,
-      scoringScale: '100-1000',
       // Real AIF-C01 exam (guide v1.1, April 2026) uses these four response
       // formats. The official exam guide lists NO case-study format — do not
       // re-add it (verified against the AIF-C01 guide question-types section).
@@ -580,9 +566,7 @@ export const CERTIFICATIONS: Record<string, Certification> = {
     status: 'active',
     partialCredit: true,
     incompleteWarning: true,
-    scoreIsBenchmark: true,
     footerLabel: 'Azure Fundamentals',
-    vendorScale: '1 to 1,000',
     yesnoRows: 3,
     learnUrlRequired: true,
     // Format targets for the mock: single 53%, choose two
@@ -600,7 +584,6 @@ export const CERTIFICATIONS: Record<string, Certification> = {
       questionTypesNote: 'Not listed in advance. Samples show multiple choice, drag and drop, hot area',
       timeMinutes: 45,
       passingScore: 700,
-      scoringScale: '1-1000',
       practiceQuestionTypes: ['multiple choice', 'multiple response', 'yes/no', 'dropdown', 'matching'],
     },
     // Objectives verbatim from the Microsoft AZ-900 study guide (skills
@@ -711,6 +694,8 @@ export interface ProviderInfo {
   partInFull: string
   /** The vendor's own names for the exam levels; ours when absent. */
   levels?: Partial<Record<CertLevel, string>>
+  /** Lowest and highest score the vendor reports, the same for all its exams: '100-1000'. */
+  scoringScale: string
   guideNoun: string
   guideName: string
   docsName?: string

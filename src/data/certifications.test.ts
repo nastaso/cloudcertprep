@@ -369,7 +369,7 @@ describe('AZ-900 registry entry follows the switch', () => {
     expect(isCertNoindex(az)).toBe(!live)
   })
 
-  it('runs a 36 question mock in 45 minutes, 10/14/12 per domain, 700 benchmark', () => {
+  it('runs a 36 question mock in 45 minutes, 10/14/12 per domain, 700 to pass', () => {
     expect(az.examQuestionCount).toBe(36)
     expect(az.examTimeSeconds).toBe(45 * 60)
     expect(az.passingScore).toBe(700)
@@ -385,12 +385,11 @@ describe('AZ-900 registry entry follows the switch', () => {
     expect(az.services).not.toContain('Azure Marketplace')
   })
 
-  it('has the partial-credit, incomplete-warning and benchmark flags, the AWS exams do not', () => {
-    expect(az.partialCredit && az.incompleteWarning && az.scoreIsBenchmark).toBe(true)
+  it('has the partial-credit and incomplete-warning flags, the AWS exams do not', () => {
+    expect(az.partialCredit && az.incompleteWarning).toBe(true)
     for (const cert of Object.values(CERTIFICATIONS).filter(c => c.provider === 'aws')) {
       expect(cert.partialCredit, cert.code).toBeUndefined()
       expect(cert.incompleteWarning, cert.code).toBeUndefined()
-      expect(cert.scoreIsBenchmark, cert.code).toBeUndefined()
     }
   })
 

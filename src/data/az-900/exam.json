@@ -42,28 +42,6 @@
       "keyword": "azure management and governance practice questions"
     }
   },
-  "domainFaq": [
-    {
-      "question": "How many AZ-900 {area} practice questions are there?",
-      "answer": "This skill area has {count} practice questions. Each comes with an explanation."
-    },
-    {
-      "question": "How do I practice AZ-900 {area} questions?",
-      "answer": "Choose Start practicing to work on this skill area. Read the feedback after each answer. You can try again as often as you like."
-    },
-    {
-      "question": "How hard is the {area} part of AZ-900?",
-      "answer": "It depends on which topics you know. Try the five samples first. The Microsoft AZ-900 study guide lists a weight of {range} for this area (skills measured as of July 20, 2026)."
-    },
-    {
-      "question": "Are these AZ-900 {area} practice questions free?",
-      "answer": "Yes. You can use the whole bank for free, with no ads and no need to sign up."
-    },
-    {
-      "question": "Where do the AZ-900 {area} questions come from?",
-      "answer": "The questions are based on Microsoft Learn. They cover the skills Microsoft lists for AZ-900 as of July 20, 2026. You can read them on GitHub and report a mistake."
-    }
-  ],
   "hubLinks": [
     {
       "text": "AZ-900 practice test",
@@ -266,7 +244,7 @@
     {
       "category": "format",
       "question": "How are AZ-900 practice exams scored here?",
-      "answer": "Our AZ-900 mock gives you 45 minutes for 36 questions. You earn one point for each correct part. We show your score on a scale of 100 to 1000. We use 700 as a practice benchmark. It does not predict whether you will pass."
+      "answer": "Our AZ-900 mock gives you 45 minutes for 36 questions. You earn one point for each correct part. We show your score on Microsoft’s scale of 1 to 1,000. You need 700 to pass. Microsoft does not publish how points become a score, so this is a practice result."
     }
   ],
   "supportSentence": "CloudCertPrep also supports Microsoft Azure Fundamentals (AZ-900).",
