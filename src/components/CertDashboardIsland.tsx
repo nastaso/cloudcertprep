@@ -28,7 +28,7 @@ import { useAuth } from '../hooks/useAuth'
 import { trackEvent } from '../lib/analytics'
 import { getSupabase } from '../lib/supabase'
 import { formatRelativeDate } from '../lib/formatting'
-import { benchmarkLabel, formatTime } from '../lib/scoring'
+import { formatTime, percentCorrect } from '../lib/scoring'
 import { logError } from '../lib/logger'
 import { CERTIFICATIONS, getLevelLabel, hasPublishedLength, partTitle, providerOf } from '../data/certifications'
 import { LEVEL_ACCENT_UI_HEX, LEVEL_ACCENT_UI_RGB } from '../lib/levelAccent'
@@ -59,7 +59,8 @@ export interface CertDashboardCert {
 interface RecentAttempt {
   id: string
   attempted_at: string
-  score_percent: number
+  correct_answers: number
+  total_questions: number
   scaled_score: number
   passed: boolean
   time_taken_seconds: number
@@ -108,6 +109,7 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
   const [domainProgress, setDomainProgress] = useState<DomainProgress[]>([])
   const [recentAttempts, setRecentAttempts] = useState<RecentAttempt[]>([])
   const [examCount, setExamCount] = useState(0)
+  const [topScore, setTopScore] = useState(0)
   // Data-fetch status for the data-dependent sections (stat strip, domain
   // mastery, recent attempts). While loading, they render a skeleton instead
   // of a flash of all-zeros (which reads as a wiped account to a returning
@@ -149,19 +151,28 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
           .from('exam_attempts')
           // Only the columns RecentAttempt renders — keeps the domain_scores
           // JSONB out of the list-view egress.
-          .select('id, attempted_at, score_percent, scaled_score, passed, time_taken_seconds', { count: 'exact' })
+          .select('id, attempted_at, correct_answers, total_questions, scaled_score, passed, time_taken_seconds', { count: 'exact' })
           .eq('user_id', user.id)
           .eq('cert_code', cert.code)
           .order('attempted_at', { ascending: false })
           .limit(5),
+        supabase
+          .from('exam_attempts')
+          .select('scaled_score')
+          .eq('user_id', user.id)
+          .eq('cert_code', cert.code)
+          .order('scaled_score', { ascending: false })
+          .limit(1),
       ])
-        .then(([progressRes, attemptsRes]) => {
+        .then(([progressRes, attemptsRes, bestRes]) => {
           if (cancelled) return
           if (progressRes.error) logError('CertDashboard.loadProgress', progressRes.error)
           if (attemptsRes.error) logError('CertDashboard.loadAttempts', attemptsRes.error)
+          if (bestRes.error) logError('CertDashboard.loadBestScore', bestRes.error)
           if (progressRes.data) setDomainProgress(progressRes.data as DomainProgress[])
           if (attemptsRes.data) setRecentAttempts(attemptsRes.data as RecentAttempt[])
           if (typeof attemptsRes.count === 'number') setExamCount(attemptsRes.count)
+          if (bestRes.data?.[0]) setTopScore(bestRes.data[0].scaled_score)
           // Surface an error only when BOTH queries failed; a partial failure
           // still has useful data to show. Either way the skeleton resolves.
           if (progressRes.error && attemptsRes.error) {
@@ -226,7 +237,8 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
   const questionsCorrect = domainProgress.reduce(
     (sum, d) => sum + Math.min(d.questions_correct || 0, domainCap.get(d.domain_id) ?? Infinity), 0)
   const accuracy = questionsPracticed > 0 ? Math.round((questionsCorrect / questionsPracticed) * 100) : 0
-  const bestScore = recentAttempts.reduce((max, a) => Math.max(max, a.scaled_score), 0)
+  // The recent exams stand in when the best-score read failed.
+  const bestScore = recentAttempts.reduce((max, a) => Math.max(max, a.scaled_score), topScore)
 
   // NEXT UP: the one action the mastery data points at (Growth Build 2 / H2).
   // Standings use the same bank-capped derivation as the grid cards below;
@@ -334,7 +346,7 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
                   : `Timed, with a score for each ${partName}.`}
               </p>
               <p className="mt-3 font-mono text-[12px] tracking-wide text-text-muted">
-                {cert.examQuestionCount} questions · {examMinutes} min · {exam.scoreIsBenchmark ? `benchmark ${cert.passingScore}` : `pass ${cert.passingScore}/1000`}
+                {cert.examQuestionCount} questions · {examMinutes} min · pass {cert.passingScore}/1000
               </p>
             </a>
 
@@ -537,7 +549,7 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
                     <span
                       className={`inline-flex flex-shrink-0 items-center rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ${attempt.passed ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger'}`}
                     >
-                      {exam.scoreIsBenchmark ? benchmarkLabel(attempt.scaled_score, exam.passingScore) : attempt.passed ? 'Pass' : 'Fail'}
+                      {attempt.passed ? 'Pass' : 'Fail'}
                     </span>
                     <div className="min-w-0">
                       <p className="font-mono text-sm text-text-primary tabular-nums">
@@ -551,7 +563,7 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
                   </div>
                   <div className="flex items-center gap-3">
                     <p className="font-mono text-lg md:text-xl font-semibold text-text-primary tabular-nums">
-                      {Math.round(attempt.score_percent)}<span className="text-sm text-text-muted">%</span>
+                      {Math.round(percentCorrect(attempt.correct_answers, attempt.total_questions))}<span className="text-sm text-text-muted">%</span>
                     </p>
                     <ArrowRight className="w-4 h-4 flex-shrink-0 text-text-muted transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
                   </div>

@@ -7,6 +7,7 @@
     "vendorUrl": "https://nimbus.example",
     "partName": "module",
     "partInFull": "exam module",
+    "scoringScale": "1-1000",
     "guideNoun": "study guide",
     "guideName": "official Nimbus study guide",
     "docsName": "Nimbus documentation",

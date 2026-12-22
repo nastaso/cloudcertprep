@@ -144,10 +144,10 @@ surface to static HTML at build time, and the interactive flows hydrate as
 
 ## How scoring works
 
-Mock exams report a score on the same 100 to 1,000 scale as AWS Certification exams. The scale is a straight-line estimate: AWS uses its own scaled scoring model, which adjusts for exam forms of different difficulty. The code is in [`src/lib/scoring.ts`](src/lib/scoring.ts) and [`src/data/certifications.ts`](src/data/certifications.ts):
+AWS mock exams report a score on the same 100 to 1,000 scale as AWS Certification exams. The scale is a straight-line estimate: AWS uses its own scaled scoring model, which adjusts for exam forms of different difficulty. The code is in [`src/lib/scoring.ts`](src/lib/scoring.ts) and [`src/data/certifications.ts`](src/data/certifications.ts):
 
-- **Scaled score (100 to 1000):** `calculateScaledScore(correct, total)` maps the raw accuracy fraction onto `[100, 1000]` using `round(100 + (correct / total) * 900)`, clamped to `100..1000`. For example, getting `45` out of `65` questions right gives `round(100 + (45 / 65) * 900) = 723`.
-- **Passing threshold:** `isPassed(scaledScore, passingScore)` compares against each certification's `passingScore` (`700` for `CLF-C02` and `AIF-C01`, `720` for `SAA-C03`). For `AZ-900`, `700` is a practice benchmark, because Microsoft's own scale is not a straight line.
+- **Scaled score:** `calculateScaledScore(correct, total, range)` maps the raw accuracy fraction in a straight line onto the exam's own scale: `100` to `1000` for the AWS exams, `1` to `1000` for `AZ-900`. For example, on an AWS exam, getting `45` out of `65` questions right gives `round(100 + (45 / 65) * 900) = 723`.
+- **Passing threshold:** `isPassed(scaledScore, passingScore)` compares against each certification's `passingScore` (`700` for `CLF-C02`, `AIF-C01` and `AZ-900`, `720` for `SAA-C03`). Microsoft does not publish how points become a score, so an `AZ-900` score is a practice result.
 - **All-or-nothing grading (AWS exams):** `isAnswerCorrect(...)` requires a complete match across all question types - exact string match for single-choice, order-independent set equality for multi-answer and matching, and exact positional equality for ordering.
 - **Points per part (`AZ-900`):** `scoreParts(...)` gives one point for each correct pick, statement or pair, and the score is the share of points.
 - **Per-domain question mix:** `getExamDomainTargets(cert)` multiplies `examQuestionCount` by each domain's `examProportion` (rounded) and assigns any remainder to the last domain so the exam total is exact.

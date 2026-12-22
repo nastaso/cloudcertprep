@@ -42,26 +42,18 @@ export function llmsFaqEntries(exam) {
 const providers = readProviders()
 
 export function formatCertBlock(cert, siteUrl, provider = providers[cert.provider]) {
-  const { guideNoun, docsName, partName, disclaimer } = provider
-  const home = cert.provider === HOME_PROVIDER
+  const { guideNoun, partName, disclaimer } = provider
   const path = `${siteUrl}/${cert.provider}/${cert.code}`
   const minutes = Math.round(cert.examTimeSeconds / 60)
-  const questions = home ? ' questions' : '-question practice mock'
-  const scoring = cert.scoreIsBenchmark
-    ? `scored 100 to 1000 with ${cert.passingScore} shown as a practice benchmark`
-    : `scaled scoring (${cert.passingScore}/1000 to pass)`
-  const why = home
-    ? 'realistic exam simulation, detailed explanations for every question'
-    : 'original questions, each with an explanation' + (docsName ? ` and a link to ${docsName}` : '')
   const names = cert.domains.map(d => d.name).join(', ')
   return [
     `**${cert.name} (${cert.shortName})**`,
-    `- [Certification Home](${path}): ${cert.examQuestionCount}${questions}, ${minutes} minutes, ${scoring}`,
-    `- Why practice here: ${why}, aligned to the current ${cert.shortName} ${guideNoun}.`,
+    `- [Certification Home](${path}): ${cert.examQuestionCount} questions, ${minutes} minutes, scaled scoring (${cert.passingScore}/1000 to pass)`,
+    `- Why practice here: realistic exam simulation, detailed explanations for every question, aligned to the current ${cert.shortName} ${guideNoun}.`,
     ...cert.domains.map(d =>
       `- [${d.name}](${path}/${slugifyDomain(d.name)}): ${d.name} free practice questions with explanations`,
     ),
     `- Question Bank: ${cert.totalQuestions} questions across ${cert.domains.length} ${partName}s (${names})`,
-    ...(home ? [] : [`- ${disclaimer}`]),
+    `- ${disclaimer}`,
   ].join('\n')
 }

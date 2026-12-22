@@ -134,16 +134,16 @@ describe('build script helpers (scripts/lib/public-certs.mjs)', () => {
     expect(entries[0]).toEqual({ question: site.faq[0].question, answer: site.faq[0].answer })
   })
 
-  it('the AZ-900 llms.txt entry says study guide, skill areas and practice benchmark, never a pass mark', () => {
+  it('the AZ-900 llms.txt entry says study guide and skill areas, with the pass mark in the words of every exam', () => {
     const totalQuestions = getCertTotalQuestions(az.code)
     const entry = publicCerts.formatCertBlock({ ...az, totalQuestions }, 'https://www.cloudcertprep.io')
     expect(entry).toContain('**Microsoft Azure Fundamentals (AZ-900)**')
-    expect(entry).toContain('(https://www.cloudcertprep.io/azure/az-900): 36-question practice mock, 45 minutes, scored 100 to 1000 with 700 shown as a practice benchmark')
+    expect(entry).toContain('(https://www.cloudcertprep.io/azure/az-900): 36 questions, 45 minutes, scaled scoring (700/1000 to pass)')
     expect(entry).toContain('aligned to the current AZ-900 study guide')
     expect(entry).toContain('[Cloud Concepts](https://www.cloudcertprep.io/azure/az-900/cloud-concepts)')
     expect(entry).toContain(`${totalQuestions} questions across 3 skill areas`)
     expect(entry).toContain(providerOf(az).disclaimer)
-    expect(entry).not.toMatch(/to pass|exam guide|domains/)
+    expect(entry).not.toMatch(/exam guide|domains/)
   })
 })
 
