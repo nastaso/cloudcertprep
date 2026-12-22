@@ -26,6 +26,24 @@ import { authErrorMessage } from '../lib/authErrors'
 // attempts").
 const RESEND_COOLDOWN_SECONDS = 60
 
+// The two links a person can ask for by email, on one shared screen.
+// Both answers read the same for every address, so they never tell whether an account exists.
+const EMAIL_LINK = {
+  reset: {
+    title: 'Reset password',
+    intro: "We'll send you a link to reset it",
+    submit: 'Send reset link',
+    sent: 'Check your email for a reset link. It comes only if an account with this address exists.',
+  },
+  confirm: {
+    title: 'Confirm your email',
+    intro: "We'll send you a new confirmation link",
+    submit: 'Send new link',
+    sent: 'Check your email for a new link. It comes only if an account with this address exists and is not confirmed yet. If it is already confirmed, you can sign in.',
+  },
+}
+const NO_EMAIL_HELP = 'No email after a few minutes? Check the spelling and your spam folder. If you joined with Google or GitHub, go back to sign in and use that button.'
+
 const companies = new Intl.ListFormat('en-US').format(getActiveProviders().map(code => PROVIDERS[code].label))
 
 export function Login() {
@@ -40,7 +58,12 @@ export function Login() {
     if (!authLoading && authedUser) window.location.replace(from)
   }, [authLoading, authedUser, from])
   const [isSignUp, setIsSignUp] = useState(false)
-  const [isForgotPassword, setIsForgotPassword] = useState(false)
+  // Which email link is being asked for, if any. Notices about dead links open
+  // this screen directly with /login?link=confirm or ?link=reset.
+  const [emailLink, setEmailLink] = useState<keyof typeof EMAIL_LINK | null>(() => {
+    const link = new URLSearchParams(window.location.search).get('link')
+    return link === 'confirm' || link === 'reset' ? link : null
+  })
   const [signUpSuccess, setSignUpSuccess] = useState(false)
   // Resend-confirmation state for the "Check your email" card (P0-1). The
   // cooldown throttles repeat sends to match Supabase's resend rate limit.
@@ -58,7 +81,7 @@ export function Login() {
 
   // Title varies by auth mode; canonical=null since auth pages are noindex.
   useSEO({
-    title: isForgotPassword ? 'Reset password · CloudCertPrep'
+    title: emailLink === 'reset' ? 'Reset password · CloudCertPrep'
       : isSignUp ? 'Sign up · CloudCertPrep'
       : 'Sign in · CloudCertPrep',
     description: 'Sign in to CloudCertPrep to track your cloud certification practice exam history and progress.',
@@ -121,7 +144,7 @@ export function Login() {
     return () => window.clearInterval(id)
   }, [resendCooldown])
 
-  // Same, for the forgot-password "Send reset link" button.
+  // Same, for the button that sends a reset or confirmation link.
   useEffect(() => {
     if (resetCooldown <= 0) return
     const id = window.setInterval(() => setResetCooldown(s => Math.max(0, s - 1)), 1000)
@@ -129,17 +152,17 @@ export function Login() {
   }, [resetCooldown])
 
   // Re-arm the captcha when the reset cooldown ends (transition to 0), so a
-  // follow-up "Send reset link" has a fresh single-use token. This keeps the
+  // follow-up send has a fresh single-use token. This keeps the
   // challenge hidden DURING the wait (bug 3: no second Turnstile on the normal
-  // single send) while still allowing a working resend. Gated on the forgot
-  // mode so it never re-challenges the sign-in form.
+  // single send) while still allowing a working resend. Gated on the
+  // email-link screen so it never re-challenges the sign-in form.
   const prevResetCooldownRef = useRef(0)
   useEffect(() => {
-    if (prevResetCooldownRef.current > 0 && resetCooldown === 0 && isForgotPassword) {
+    if (prevResetCooldownRef.current > 0 && resetCooldown === 0 && emailLink) {
       resetCaptcha()
     }
     prevResetCooldownRef.current = resetCooldown
-  }, [resetCooldown, isForgotPassword])
+  }, [resetCooldown, emailLink])
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -254,7 +277,13 @@ export function Login() {
     }
   }
 
-  const handlePasswordReset = async (e: React.FormEvent) => {
+  const resendConfirmation = async () => (await getSupabase()).auth.resend({
+    type: 'signup',
+    email,
+    options: { captchaToken: captchaToken ?? undefined, emailRedirectTo: `${window.location.origin}/?verified=1` },
+  })
+
+  const handleEmailLink = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
     setSuccess('')
@@ -264,24 +293,28 @@ export function Login() {
       return
     }
 
+    if (!emailLink) return
     setLoading(true)
 
     try {
-      const supabase = await getSupabase()
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        captchaToken: captchaToken ?? undefined,
-        redirectTo: `${window.location.origin}/reset-password`,
-      })
+      const { error } = emailLink === 'confirm'
+        ? await resendConfirmation()
+        : await (await getSupabase()).auth.resetPasswordForEmail(email, {
+          captchaToken: captchaToken ?? undefined,
+          redirectTo: `${window.location.origin}/reset-password`,
+        })
 
-      if (error) throw error
-      setSuccess('Check your email for a reset link')
+      // "For security purposes..." = asked twice within 60s. Only a real account
+      // gets that answer, so it must read the same as a sent link.
+      if (error && !error.message.includes('security purposes')) throw error
+      setSuccess(`${EMAIL_LINK[emailLink].sent} ${NO_EMAIL_HELP}`)
       setResetCooldown(RESEND_COOLDOWN_SECONDS)
       // Do NOT re-arm the captcha here. The token is now consumed, but the
       // button is on its cooldown so no token is needed until it ends -
       // re-challenging now is the visible "Turnstile twice" bug (bug 3). A fresh
       // token is re-armed when the cooldown expires (effect below).
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'An error occurred')
+      setError(authErrorMessage(err, 'email-link'))
       resetCaptcha() // re-arm so the user can retry after a failed send
     } finally {
       setLoading(false)
@@ -294,12 +327,7 @@ export function Login() {
     setError('')
     setResendState('sending')
     try {
-      const supabase = await getSupabase()
-      const { error } = await supabase.auth.resend({
-        type: 'signup',
-        email,
-        options: { captchaToken: captchaToken ?? undefined },
-      })
+      const { error } = await resendConfirmation()
       if (error) throw error
       setResendState('sent')
       setResendChallenge(false)
@@ -429,14 +457,14 @@ export function Login() {
               them floating high; `md:self-center` centers ONLY those against the
               marketing height. Sign-in / sign-up stay top-aligned so toggling
               between them does not move the card (bug 4). */}
-          <Card padding="lg" className={`flex flex-col${isForgotPassword || signUpSuccess ? ' md:self-center' : ''}`} style={{ boxShadow: 'var(--shadow-card-hover)' }}>
+          <Card padding="lg" className={`flex flex-col${emailLink || signUpSuccess ? ' md:self-center' : ''}`} style={{ boxShadow: 'var(--shadow-card-hover)' }}>
 
           {signUpSuccess ? (
             <div className="text-center">
               <Mail className="w-12 h-12 text-brand mx-auto mb-4" aria-hidden="true" />
               <h2 className="text-2xl font-semibold tracking-[-0.01em] text-text-primary mb-2">Check your email</h2>
               <p className="text-text-muted text-sm leading-relaxed mb-6">
-                We sent a verification link to <span className="text-text-primary font-medium">{email}</span>. Check your spam folder if you don't see it.
+                We sent a verification link to <span className="text-text-primary font-medium">{email}</span>. Check your spam folder if you don't see it. If you already have an account, go back and sign in.
               </p>
 
               {resendState === 'sent' && (
@@ -491,16 +519,16 @@ export function Login() {
           <>
           <div className="text-center mb-6">
             <h2 className="text-2xl font-semibold tracking-[-0.01em] text-text-primary mb-2">
-              {isForgotPassword ? 'Reset password' : isSignUp ? 'Sign up' : 'Sign in'}
+              {emailLink ? EMAIL_LINK[emailLink].title : isSignUp ? 'Sign up' : 'Sign in'}
             </h2>
-            {isForgotPassword && (
+            {emailLink && (
               <p className="text-text-muted text-sm">
-                We'll send you a link to reset it
+                {EMAIL_LINK[emailLink].intro}
               </p>
             )}
           </div>
 
-          <form onSubmit={isForgotPassword ? handlePasswordReset : handleEmailAuth} className="space-y-4">
+          <form onSubmit={emailLink ? handleEmailLink : handleEmailAuth} className="space-y-4">
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-text-primary mb-2">
               Email
@@ -522,7 +550,7 @@ export function Login() {
             />
           </div>
 
-          {!isForgotPassword && (
+          {!emailLink && (
             <>
               <div>
                 <div className="flex items-baseline justify-between mb-2 gap-3">
@@ -535,7 +563,7 @@ export function Login() {
                   {!isSignUp && (
                     <button
                       type="button"
-                      onClick={() => { setIsForgotPassword(true); setError(''); setSuccess('') }}
+                      onClick={() => { setEmailLink('reset'); setError(''); setSuccess('') }}
                       className="text-sm text-text-muted hover:text-text-primary transition-colors"
                     >
                       Forgot password?
@@ -615,11 +643,11 @@ export function Login() {
               (isSignUp && !acceptedTerms) ||
               (isSignUp && !isPasswordStrongEnough(password)) ||
               (isSignUp && password !== confirmPassword) ||
-              (isForgotPassword && resetCooldown > 0)
+              (emailLink !== null && resetCooldown > 0)
             }
           >
-            {isForgotPassword
-              ? (resetCooldown > 0 ? `Resend in ${resetCooldown}s` : 'Send reset link')
+            {emailLink
+              ? (resetCooldown > 0 ? `Resend in ${resetCooldown}s` : EMAIL_LINK[emailLink].submit)
               : isSignUp ? 'Sign up' : 'Sign in'}
           </Button>
 
@@ -630,13 +658,23 @@ export function Login() {
               <span id="auth-error">{error}</span>
             </Alert>
           )}
+          {error && !emailLink && !isSignUp && (
+            <button
+              type="button"
+              onClick={() => { setEmailLink('confirm'); setError('') }}
+              className="block w-full text-sm text-text-primary underline"
+            >
+              Email not confirmed? Get a new link
+            </button>
+          )}
         </form>
 
         <div className="mt-6 text-center">
           <button
             onClick={() => {
-              if (isForgotPassword) {
-                setIsForgotPassword(false)
+              if (emailLink) {
+                setEmailLink(null)
+                if (success) resetCaptcha() // the send used the token; signing in needs a fresh one
               } else {
                 setIsSignUp(!isSignUp)
               }
@@ -647,14 +685,14 @@ export function Login() {
             }}
             className="text-text-muted hover:text-text-primary transition-colors text-sm"
           >
-            {isForgotPassword 
+            {emailLink
               ? 'Back to sign in' 
               : isSignUp 
               ? 'Already have an account? Sign in' 
               : "Don't have an account? Sign up"}
           </button>
 
-          {!isForgotPassword && (
+          {!emailLink && (
             <>
               <div className="my-4 flex items-center">
                 <div className="flex-1 border-t border-text-muted/30"></div>

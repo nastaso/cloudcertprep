@@ -46,7 +46,7 @@ type Notice = { kind: 'verified' } | { kind: 'expired' } | { kind: 'error' } | {
  * so they do not run during render, which is StrictMode-safe). Two cases land
  * on home (the Supabase Site URL):
  *   - ?verified=1                              -> post-confirm welcome (P0-2)
- *   - ?error=...&error_code=otp_expired (or access_denied) -> dead link (P0-3)
+ *   - ?error=...&error_code=otp_expired        -> dead link (P0-3)
  * `email_unverified` is the OAuth refusal handled on /login, so it is ignored
  * here. Bails early for the ~99.9% of visits with no auth param.
  */
@@ -57,10 +57,9 @@ function readNoticeOnce(): Notice {
   const deleted = params.get('account_deleted') === '1'
   const errorCode = params.get('error_code') || ''
   const errorVal = params.get('error') || ''
-  const isExpired = errorCode === 'otp_expired' || errorVal === 'access_denied'
-  // Any OTHER non-empty error (server_error, validation_failed, provider
-  // misconfig) is not an expired link, so it gets neutral copy instead of
-  // telling the user to re-request a link that may have been fine.
+  const isExpired = errorCode === 'otp_expired'
+  // Any OTHER non-empty error (a cancelled Google or GitHub sign-in, server_error,
+  // provider misconfig) is not an expired link, so it gets neutral copy.
   // email_unverified is the OAuth refusal handled on /login, so it is ignored.
   const isOtherError = !isExpired && errorVal !== '' && errorVal !== 'email_unverified'
 
@@ -109,13 +108,18 @@ export default function AuthLinkNotice() {
   if (!notice) return null
 
   if (notice.kind === 'expired') {
+    // Signed in already: the first click worked, so there is nothing to repair.
+    if (authLoading || user) return null
     return (
       <TopNotice role="alert" borderClass="border-warning/40">
         <AlertTriangle className="h-5 w-5 shrink-0 text-warning" aria-hidden="true" />
-        <span className="min-w-0 flex-1 text-sm text-text-primary">
-          That link has expired or was already used.{' '}
-          <a href="/login" className="font-semibold underline">Request a new one</a>.
-        </span>
+        <div className="min-w-0 flex-1 text-sm text-text-primary">
+          <p>That link has expired or was already used. Your account may already be confirmed, so try to sign in first.</p>
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <a href="/login" className={buttonClass({ variant: 'brand', size: 'sm' })}>Sign in</a>
+            <a href="/login?link=confirm" className="inline-flex min-h-[36px] items-center font-semibold underline">Get a new link</a>
+          </div>
+        </div>
         <DismissButton onClick={() => setNotice(null)} />
       </TopNotice>
     )
@@ -126,9 +130,11 @@ export default function AuthLinkNotice() {
       <TopNotice role="alert" borderClass="border-warning/40">
         <AlertTriangle className="h-5 w-5 shrink-0 text-warning" aria-hidden="true" />
         <span className="min-w-0 flex-1 text-sm text-text-primary">
-          We could not complete that sign-in link.{' '}
-          <a href="/login" className="font-semibold underline">Request a new one</a> or try again.
+          Sign-in did not finish. Please try again.
         </span>
+        <a href="/login" className={`${buttonClass({ variant: 'brand', size: 'sm' })} shrink-0`}>
+          Sign in
+        </a>
         <DismissButton onClick={() => setNotice(null)} />
       </TopNotice>
     )

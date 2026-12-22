@@ -52,12 +52,12 @@ export function ResetPassword() {
           <div className="text-center mb-6">
             <h1 className="text-2xl font-semibold tracking-[-0.01em] text-text-primary mb-2">Reset link invalid or expired</h1>
             <p className="text-text-muted text-sm leading-relaxed">
-              Password reset links are single-use and expire after a short time.
-              Request a new one from the sign-in page.
+              A reset link works once, for a short time, and only in the browser where you asked for it.
+              Ask for a new link here, then open it in this same browser.
             </p>
           </div>
-          <Button onClick={() => navigate('/login')} fullWidth>
-            Back to sign in
+          <Button onClick={() => navigate('/login?link=reset')} fullWidth>
+            Get a new link
           </Button>
         </Card>
       </div>
@@ -113,7 +113,8 @@ export function ResetPassword() {
       <Card padding="lg" className="max-w-md w-full" style={{ boxShadow: 'var(--shadow-card-hover)' }}>
         <div className="text-center mb-6">
           <h1 className="text-2xl font-semibold tracking-[-0.01em] text-text-primary mb-2">Reset your password</h1>
-          <p className="text-text-muted text-sm">Choose a new password</p>
+          {/* Name the account: a link that failed leaves whoever was signed in here. */}
+          <p className="text-text-muted text-sm break-words">{user?.email ? `Choose a new password for ${user.email}` : 'Choose a new password'}</p>
         </div>
 
         <form onSubmit={handleResetPassword} className="space-y-4">

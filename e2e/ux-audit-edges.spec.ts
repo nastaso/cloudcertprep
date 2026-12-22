@@ -39,9 +39,10 @@ test('P0-3 edge: otp_expired alone (no error param) shows the banner', async ({ 
   await expect(page.getByText('That link has expired')).toBeVisible({ timeout: 10000 })
 })
 
-test('P0-3 edge: access_denied alone shows the banner', async ({ page }) => {
+test('P0-3 edge: access_denied alone is a cancelled sign-in, not a dead link', async ({ page }) => {
   await page.goto('/?error=access_denied')
-  await expect(page.getByText('That link has expired')).toBeVisible({ timeout: 10000 })
+  await expect(page.getByText('Sign-in did not finish. Please try again.')).toBeVisible({ timeout: 10000 })
+  await expect(page.getByText('That link has expired')).toHaveCount(0)
 })
 
 test('P1-6 edge: cert mismatch does NOT rehydrate', async ({ page }) => {
