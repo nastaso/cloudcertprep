@@ -91,17 +91,17 @@ test('AZ-900 exam page prints ten answers and the exact custom FAQ without scrip
   await expect(stage.getByText('Fundamentals', { exact: true })).toBeVisible()
   await expect(page.locator('#samples')).toContainText(`${total} open-source questions based on Microsoft Learn`)
   await expect(stage.locator('ul').first().locator('li')).toHaveText([
-    '36-question mock', '45 minutes', 'benchmark 700', `${total}+ question bank`,
+    '36 questions', '45 minutes', 'pass 700/1000', `${total}+ question bank`,
   ])
   await expect(stage.locator('ul:visible li')).toHaveText([
-    '36-question mock', '45 min', 'practice benchmark 700', `${total}+ bank`,
+    '36 questions', '45 min', 'pass 700/1000', `${total}+ bank`,
   ])
   // What Microsoft does not publish is said in the table, never guessed.
   await expect(page.locator('section[aria-labelledby=exam-realism-heading] tbody tr')).toHaveText([
     /Exam length\s*Varies\. Most Fundamentals exams: 35 to 50 questions\s*36-question timed mock exam/,
     /Time limit\s*45 minutes\s*45 minutes/,
-    /Passing score\s*700 \/ 1000\s*700 \/ 1000 as a practice benchmark/,
-    /Scoring scale\s*1-1000 scaled\s*100-1000, in a straight line from your points/,
+    /Passing score\s*700 \/ 1000\s*700 \/ 1000$/,
+    /Scoring scale\s*1-1000 scaled\s*1-1000 scaled/,
     /Question types\s*Not listed in advance\. Samples show multiple choice, drag and drop, hot area\s*Multiple choice, Multiple response, Yes\/no, Dropdown, Matching/,
     /Question pool\s*One timed sitting\s*454\+ questions, unlimited free attempts/,
   ])
@@ -133,7 +133,7 @@ for (const [i, [slug, name, label, range]] of areas.entries()) {
     await expect(page.locator('main header')).toContainText(`${n}+ questions`)
     await checkSamples(page, path)
     expect(entries).toHaveLength(5)
-    expect(entries[0].answer).toBe(`This skill area has ${n} practice questions. Each comes with an explanation.`)
+    expect(entries[0].answer).toBe(`There are ${n} free practice questions for the ${name} skill area of the Microsoft Azure Fundamentals (AZ-900) exam. They are part of a pool of ${total}+ questions across the whole bank. Every question comes with a full explanation.`)
     const intro = page.locator('main section').filter({ has: page.locator('h2', { hasText: 'How to use these' }) })
     await expect(intro.locator('a')).toHaveText(['AZ-900 practice test', 'AZ-900 sample questions'])
     await expect(intro.locator('a').first()).toHaveAttribute('href', hub)

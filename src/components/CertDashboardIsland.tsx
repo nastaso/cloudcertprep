@@ -28,7 +28,7 @@ import { useAuth } from '../hooks/useAuth'
 import { trackEvent } from '../lib/analytics'
 import { getSupabase } from '../lib/supabase'
 import { formatRelativeDate } from '../lib/formatting'
-import { benchmarkLabel, formatTime } from '../lib/scoring'
+import { formatTime, percentCorrect } from '../lib/scoring'
 import { logError } from '../lib/logger'
 import { CERTIFICATIONS, getLevelLabel, hasPublishedLength, partTitle, providerOf } from '../data/certifications'
 import { LEVEL_ACCENT_UI_HEX, LEVEL_ACCENT_UI_RGB } from '../lib/levelAccent'
@@ -59,7 +59,8 @@ export interface CertDashboardCert {
 interface RecentAttempt {
   id: string
   attempted_at: string
-  score_percent: number
+  correct_answers: number
+  total_questions: number
   scaled_score: number
   passed: boolean
   time_taken_seconds: number
@@ -149,7 +150,7 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
           .from('exam_attempts')
           // Only the columns RecentAttempt renders — keeps the domain_scores
           // JSONB out of the list-view egress.
-          .select('id, attempted_at, score_percent, scaled_score, passed, time_taken_seconds', { count: 'exact' })
+          .select('id, attempted_at, correct_answers, total_questions, scaled_score, passed, time_taken_seconds', { count: 'exact' })
           .eq('user_id', user.id)
           .eq('cert_code', cert.code)
           .order('attempted_at', { ascending: false })
@@ -334,7 +335,7 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
                   : `Timed, with a score for each ${partName}.`}
               </p>
               <p className="mt-3 font-mono text-[12px] tracking-wide text-text-muted">
-                {cert.examQuestionCount} questions · {examMinutes} min · {exam.scoreIsBenchmark ? `benchmark ${cert.passingScore}` : `pass ${cert.passingScore}/1000`}
+                {cert.examQuestionCount} questions · {examMinutes} min · pass {cert.passingScore}/1000
               </p>
             </a>
 
@@ -537,7 +538,7 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
                     <span
                       className={`inline-flex flex-shrink-0 items-center rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ${attempt.passed ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger'}`}
                     >
-                      {exam.scoreIsBenchmark ? benchmarkLabel(attempt.scaled_score, exam.passingScore) : attempt.passed ? 'Pass' : 'Fail'}
+                      {attempt.passed ? 'Pass' : 'Fail'}
                     </span>
                     <div className="min-w-0">
                       <p className="font-mono text-sm text-text-primary tabular-nums">
@@ -551,7 +552,7 @@ function CertDashboard({ cert }: { cert: CertDashboardCert }) {
                   </div>
                   <div className="flex items-center gap-3">
                     <p className="font-mono text-lg md:text-xl font-semibold text-text-primary tabular-nums">
-                      {Math.round(attempt.score_percent)}<span className="text-sm text-text-muted">%</span>
+                      {Math.round(percentCorrect(attempt.correct_answers, attempt.total_questions))}<span className="text-sm text-text-muted">%</span>
                     </p>
                     <ArrowRight className="w-4 h-4 flex-shrink-0 text-text-muted transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
                   </div>

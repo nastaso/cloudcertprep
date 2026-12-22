@@ -107,7 +107,6 @@ function parseCertRegistry() {
         examQuestionCount,
         examTimeSeconds,
         passingScore,
-        scoreIsBenchmark: /\bscoreIsBenchmark:\s*true\b/.test(body),
         domains,
         totalQuestions,
       })

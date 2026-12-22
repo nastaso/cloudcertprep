@@ -1,20 +1,22 @@
 import type { Question, QuestionType } from '../types'
-import type { Certification } from '../data/certifications'
+import { providerOf, type Certification } from '../data/certifications'
 import { fisherYatesShuffle, getQuestionType, matchesToTokens, yesNoToTokens } from './utils'
 import { MIN_VALID_EXAM_SECONDS } from './constants'
 
+/** Lowest and highest score of an exam: its company's `scoringScale` in providers.json. */
+export function scoreRange(cert: Pick<Certification, 'provider'>): [number, number] {
+  const [min, max] = providerOf(cert).scoringScale.split('-').map(Number)
+  return [min, max]
+}
+
 /**
- * Calculate AWS scaled score (100-1000 range)
- * AWS uses a scaled scoring system where:
- * - Minimum score: 100
- * - Maximum score: 1000
+ * Calculate the scaled score: a straight line over the exam's own scale.
  * The passing threshold is per-cert (see `Certification.passingScore`); use
  * `isPassed` to test against it.
  */
-export function calculateScaledScore(correct: number, total: number): number {
-  const rawPercent = correct / total
-  const scaled = Math.round(100 + rawPercent * 900)
-  return Math.min(1000, Math.max(100, scaled))
+export function calculateScaledScore(correct: number, total: number, [min, max]: [number, number]): number {
+  const scaled = Math.round(min + (correct / total) * (max - min))
+  return Math.min(max, Math.max(min, scaled))
 }
 
 /**
@@ -348,9 +350,13 @@ export function questionPoints(
   return { earned: correct ? 1 : 0, possible: 1 }
 }
 
-/** Result of an exam whose pass mark is only a practice benchmark (`scoreIsBenchmark`): "Above 700". */
-export function benchmarkLabel(scaledScore: number, benchmark: number): string {
-  return `${scaledScore > benchmark ? 'Above' : scaledScore === benchmark ? 'At' : 'Below'} ${benchmark}`
+/**
+ * The percent beside "x/y correct", for every exam: questions fully right of
+ * all questions, never the share of points. Attempts saved before December
+ * 2026 can hold the share of points in `score_percent`, so no page shows it.
+ */
+export function percentCorrect(correct: number, total: number): number {
+  return total > 0 ? (correct / total) * 100 : 0
 }
 
 /**

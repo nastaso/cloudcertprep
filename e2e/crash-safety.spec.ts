@@ -103,7 +103,7 @@ test('practice exam starts and advances after Google Translate DOM changes', asy
   await expect(page.getByText(/something went wrong/i)).toHaveCount(0)
 })
 
-test('AZ-900 formats (yes/no, dropdown, reusable matching, points, benchmark) survive Google Translate DOM changes', async ({ page }) => {
+test('AZ-900 formats (yes/no, dropdown, reusable matching, points) survive Google Translate DOM changes', async ({ page }) => {
   const pageErrors: Error[] = []
   page.on('pageerror', error => pageErrors.push(error))
   await routeAz900Bank(page)
@@ -159,8 +159,8 @@ test('AZ-900 formats (yes/no, dropdown, reusable matching, points, benchmark) su
   await emulateGoogleTranslate(page)
   await summary.getByRole('button', { name: 'Submit for grading' }).click()
 
-  // Results: the benchmark badge, the points tile and the score explainer.
-  await expect(page.getByText('BELOW 700', { exact: true })).toBeVisible({ timeout: 15000 })
+  // Results: the badge and the score explainer.
+  await expect(page.getByText('FAILED', { exact: true })).toBeVisible({ timeout: 15000 })
   await emulateGoogleTranslate(page)
   await page.getByRole('button', { name: 'Review questions' }).click()
 
@@ -280,9 +280,9 @@ test('AZ-900 domain practice feedback (yes/no result, points, Learn link) surviv
   await emulateGoogleTranslate(page)
   await page.getByRole('button', { name: 'Submit answer' }).click()
 
-  // Row 2 and row 3 wrong: 1 of 3 points, partly right, the key per row.
+  // Row 2 and row 3 wrong: 1 of 3 points, partly correct, the key per row.
   await expect(page.getByText('1 of 3 points', { exact: true })).toBeVisible()
-  await expect(page.getByText('Partly right', { exact: true })).toBeVisible()
+  await expect(page.getByText('Partly correct', { exact: true })).toBeVisible()
   await expect(page.getByText('Correct: No', { exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Learn more at Microsoft' })).toHaveAttribute('href', YESNO.learnUrl)
 
