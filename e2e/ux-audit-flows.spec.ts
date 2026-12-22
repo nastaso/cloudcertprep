@@ -121,6 +121,21 @@ for (const url of ['/reset-password?error=access_denied&error_code=otp_expired',
   })
 }
 
+test('a good reset link opens the form for its own account, also when another person is signed in here', async ({ page }) => {
+  await seedSession(page)
+  const jwt = (claims: object) => ['{"alg":"HS256"}', JSON.stringify(claims), 'sig'].map(part => Buffer.from(part).toString('base64url')).join('.')
+  const owner = { id: '00000000-0000-4000-8000-0000000000b2', email: 'owner@example.com', aud: 'authenticated', app_metadata: { provider: 'email' }, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' }
+  const exp = Math.floor(Date.now() / 1000) + 3600
+  await stubAuth(page, { token: [200, { access_token: jwt({ sub: owner.id, exp, session_id: 'new' }), refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: exp, user: owner }] })
+  await page.addInitScript(() => {
+    for (const key of Object.keys(localStorage)) if (key.endsWith('-auth-token')) localStorage.setItem(`${key}-code-verifier`, JSON.stringify('verifier/recovery'))
+  })
+  await page.goto('/reset-password?code=made-in-this-browser')
+  await expect(page.getByText('Choose a new password for owner@example.com')).toBeVisible({ timeout: 15000 })
+  await page.waitForTimeout(800) // the header cleans the address now
+  await expect(page.locator('#password')).toBeVisible()
+})
+
 test('a dead confirm link with the error only after the # is a dead link, and the address is cleaned', async ({ page }) => {
   await page.goto('/?verified=1#error=access_denied&error_code=otp_expired')
   await expect(page.getByText('That link has expired')).toBeVisible({ timeout: 10000 })

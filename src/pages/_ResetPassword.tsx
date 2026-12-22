@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { getSupabase } from '../lib/supabase'
 import { validatePassword, isPasswordStrongEnough } from '../lib/validation'
 import { authCallbackParams } from '../lib/authErrors'
-import { useAuth } from '../hooks/useAuth'
+import { emailLinkFailed, useAuth } from '../hooks/useAuth'
 import { useSEO } from '../hooks/useSEO'
 import { LoadingSpinner } from '../components/LoadingSpinner'
 import { PasswordInput } from '../components/PasswordInput'
@@ -47,11 +47,8 @@ export function ResetPassword() {
   // would swap the "updated successfully" card for the invalid-link card during
   // the brief redirect window. The success branch below owns that interval.
   // A failed link must not fall back to whoever is signed in here: the form would
-  // change the wrong account's password. supabase-js removes `code` only when the
-  // exchange worked, so a code or an error in the URL means the link failed
-  // (HeaderInteractive turns a failed code into an error).
-  const callback = authCallbackParams()
-  const linkFailed = callback.has('error') || callback.has('code')
+  // change the wrong account's password.
+  const linkFailed = authCallbackParams().has('error') || emailLinkFailed()
   if ((!user || linkFailed) && !success) {
     const getNewLink = async () => {
       // /login sends a signed-in visitor away, so sign out first (this browser only).
