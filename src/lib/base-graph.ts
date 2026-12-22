@@ -83,14 +83,22 @@ export const personNode = {
     'https://www.credly.com/badges/a67cce3e-4833-4682-8e9e-314454333667',
     'https://www.linkedin.com/in/alex-santonastaso/',
   ],
-  // Verified credential behind the E-E-A-T signal: the CLF-C02 pass, evidenced
-  // by the public Credly badge (same URL as the sameAs entry). Additive only.
-  hasCredential: {
-    '@type': 'EducationalOccupationalCredential',
-    name: 'AWS Certified Cloud Practitioner',
-    credentialCategory: 'certification',
-    url: 'https://www.credly.com/badges/a67cce3e-4833-4682-8e9e-314454333667',
-  },
+  // Verified credentials behind the E-E-A-T signal: the CLF-C02 and AIF-C01
+  // passes, each evidenced by its public Credly badge. Additive only.
+  hasCredential: [
+    {
+      '@type': 'EducationalOccupationalCredential',
+      name: 'AWS Certified Cloud Practitioner',
+      credentialCategory: 'certification',
+      url: 'https://www.credly.com/badges/a67cce3e-4833-4682-8e9e-314454333667',
+    },
+    {
+      '@type': 'EducationalOccupationalCredential',
+      name: 'AWS Certified AI Practitioner',
+      credentialCategory: 'certification',
+      url: 'https://www.credly.com/badges/b82e2658-aa21-4b12-9c56-1ba0031e1fc2',
+    },
+  ],
   // Topical-authority signal for E-E-A-T (audit W4/G5), expressed as linked
   // Thing entities (name + optional sameAs to a canonical reference) so the
   // topics resolve to real entities instead of bare strings. Additive only; it

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
-  benchmarkLabel,
   calculateScaledScore,
+  scoreRange,
   isPassed,
   getDomainScore,
   formatTime,
@@ -12,32 +12,43 @@ import {
   selectExamQuestions,
   computeExamTiming,
   scoreParts,
+  percentCorrect,
   questionPoints,
 } from './scoring'
 import { MIN_VALID_EXAM_SECONDS } from './constants'
 import { CERTIFICATIONS, type Certification } from '../data/certifications'
 import type { Question } from '../types'
 
+const AWS = scoreRange(CERTIFICATIONS['clf-c02'])
+
+describe('scoreRange', () => {
+  it('gives every exam in the registry the scale of its company', () => {
+    for (const cert of Object.values(CERTIFICATIONS)) {
+      expect(scoreRange(cert), cert.code).toEqual(cert.provider === 'aws' ? [100, 1000] : [1, 1000])
+    }
+  })
+})
+
 describe('calculateScaledScore', () => {
   it('returns 100 when no questions are answered correctly', () => {
-    expect(calculateScaledScore(0, 65)).toBe(100)
+    expect(calculateScaledScore(0, 65, AWS)).toBe(100)
   })
 
   it('returns 1000 when all questions are answered correctly', () => {
-    expect(calculateScaledScore(65, 65)).toBe(1000)
+    expect(calculateScaledScore(65, 65, AWS)).toBe(1000)
   })
 
   it('scales linearly between 100 and 1000', () => {
     // 50% correct -> roughly midpoint of the 100-1000 scale
-    expect(calculateScaledScore(33, 65)).toBeCloseTo(557, 0)
+    expect(calculateScaledScore(33, 65, AWS)).toBeCloseTo(557, 0)
   })
 
   it('clamps to 100 floor even with negative inputs (defensive)', () => {
-    expect(calculateScaledScore(-5, 65)).toBe(100)
+    expect(calculateScaledScore(-5, 65, AWS)).toBe(100)
   })
 
   it('clamps to 1000 ceiling even with overflowing inputs (defensive)', () => {
-    expect(calculateScaledScore(70, 65)).toBe(1000)
+    expect(calculateScaledScore(70, 65, AWS)).toBe(1000)
   })
 })
 
@@ -472,16 +483,20 @@ describe('questionPoints', () => {
     }
   })
 
-  it('an AZ-900 score maps points in a straight line to 100 to 1,000 against the 700 benchmark', () => {
+  it('an AZ-900 score maps points in a straight line to 1 to 1,000 against the 700 pass mark', () => {
+    const range = scoreRange(CERTIFICATIONS['az-900'])
     // 5 of 7 points (yesno 1 of 3, dropdown 1 of 1, matching 3 of 3), the e2e exam.
-    expect(calculateScaledScore(5, 7)).toBe(743)
-    expect(isPassed(calculateScaledScore(5, 7), CERTIFICATIONS['az-900'].passingScore)).toBe(true)
-    expect(calculateScaledScore(0, 7)).toBe(100)
-    expect(isPassed(calculateScaledScore(4, 7), CERTIFICATIONS['az-900'].passingScore)).toBe(false)
+    expect(calculateScaledScore(5, 7, range)).toBe(715)
+    expect(isPassed(calculateScaledScore(5, 7, range), CERTIFICATIONS['az-900'].passingScore)).toBe(true)
+    expect(calculateScaledScore(0, 7, range)).toBe(1)
+    expect(calculateScaledScore(7, 7, range)).toBe(1000)
+    expect(isPassed(calculateScaledScore(4, 7, range), CERTIFICATIONS['az-900'].passingScore)).toBe(false)
   })
 
-  it('names a benchmark result above, at or below, never passed or failed', () => {
-    expect([743, 700, 699].map(score => benchmarkLabel(score, 700))).toEqual(['Above 700', 'At 700', 'Below 700'])
+  it('the percent beside "x/y correct" counts questions, never points', () => {
+    expect(Math.round(percentCorrect(4, 36))).toBe(11)
+    expect(Math.round(percentCorrect(58, 65))).toBe(89)
+    expect(percentCorrect(0, 0)).toBe(0)
   })
 
   it('summed over an AWS exam, gives exactly the old correct count and scaled score', () => {
@@ -489,7 +504,7 @@ describe('questionPoints', () => {
     const earned = answers.reduce((sum, a) => sum + questionPoints(multi, a, {}).earned, 0)
     const correct = answers.filter(a => isAnswerCorrect(a || [], correctAnswerFor(multi), 'multi')).length
     expect(earned).toBe(correct)
-    expect(calculateScaledScore(earned, answers.length)).toBe(calculateScaledScore(correct, answers.length))
+    expect(calculateScaledScore(earned, answers.length, AWS)).toBe(calculateScaledScore(correct, answers.length, AWS))
   })
 })
 

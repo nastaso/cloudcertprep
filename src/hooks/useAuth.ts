@@ -84,16 +84,37 @@ export function isRedundantTokenRefresh(
 // SYNC: same scan also lives at window.__ccHasSession (BaseLayout.astro
 // inline pre-paint script). The two implementations must stay in lockstep.
 // Inline scripts can't import TS modules, so this duplication is forced.
-function hasStoredToken(): boolean {
+function storedTokenKey(): string | null {
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i)
-      if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
-        return true
-      }
+      if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) return k
     }
   } catch { /* localStorage unavailable */ }
-  return false
+  return null
+}
+
+function hasStoredToken(): boolean {
+  return storedTokenKey() !== null
+}
+
+/** The session stored in this browser: stays the same when a token is refreshed, changes with every new sign-in. */
+function storedSessionId(): string | undefined {
+  try {
+    const { access_token } = JSON.parse(localStorage.getItem(storedTokenKey()!)!)
+    return JSON.parse(atob(access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).session_id
+  } catch { return undefined }
+}
+
+let callbackFrom: { sessionId: string | undefined } | null = null
+
+/**
+ * True when this page was opened by an emailed link (`?code=`) that started no
+ * new session. supabase-js then keeps whoever was signed in here. Ask only
+ * after `loading` is false.
+ */
+export function emailLinkFailed(): boolean {
+  return callbackFrom !== null && storedSessionId() === callbackFrom.sessionId
 }
 
 function init() {
@@ -127,6 +148,7 @@ function init() {
   // exchange runs when the Supabase client is constructed (detectSessionInUrl),
   // so we MUST load Supabase to complete sign-in even with no persisted token.
   const hasAuthCallback = /[?&]code=/.test(window.location.search)
+  if (hasAuthCallback) callbackFrom = { sessionId: storedSessionId() }
 
   // Logged-out with nothing to exchange: paint the logged-out chrome and skip
   // loading the Supabase client entirely. This is what keeps ~53 KB gz of auth

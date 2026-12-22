@@ -9,7 +9,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro'
 import AppIsland from '../../../components/AppIsland.tsx'
 import Breadcrumb from '../../../components/Breadcrumb.astro'
-import { getExamStaticPaths, providerOf, type Certification } from '../../../data/certifications'
+import { getExamStaticPaths, hasPublishedLength, providerOf, type Certification } from '../../../data/certifications'
 import { canonicalFor } from '../../../lib/seo-data'
 
 export const getStaticPaths = () => getExamStaticPaths()
@@ -23,10 +23,8 @@ const certPath = `/${cert.provider}/${cert.code}`
 const { tagline } = providerOf(cert)
 const title = `${cert.shortName} Practice Exam · CloudCertPrep`
 const minutes = Math.round(cert.examTimeSeconds / 60)
-// With a benchmark score there is no "real exam format" and no pass claim.
-const description = cert.scoreIsBenchmark
-  ? `Take a free ${cert.name} practice exam with a ${minutes}-minute timer. Points are shown on a 100 to 1000 scale with ${cert.passingScore} as a practice benchmark, not a pass prediction.`
-  : `Take a free ${cert.name} practice exam. ${cert.examQuestionCount} questions in ${minutes} minutes, matching the real exam format.`
+// The real exam format is only claimed when the vendor publishes one.
+const description = `Take a free ${cert.name} practice exam. ${cert.examQuestionCount} questions in ${minutes} minutes${hasPublishedLength(cert) ? ', matching the real exam format' : ''}.`
 const canonical = canonicalFor(`${certPath}/practice-exam`)
 
 // Orientation breadcrumb (UX only: the page is noindex, so no SEO weight).

@@ -35,7 +35,7 @@ describe('reviewCellClass', () => {
     expect(reviewCellClass({ correct: false })).toContain('text-danger')
   })
 
-  it('tints a partly right cell (per-part scoring) in warning, never in danger', () => {
+  it('tints a partly correct cell (per-part scoring) in warning, never in danger', () => {
     const cls = reviewCellClass({ correct: false, partial: true })
     expect(cls).toContain('text-warning')
     expect(cls).not.toContain('text-danger')

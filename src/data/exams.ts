@@ -36,7 +36,6 @@ export interface ExamData {
     domains?: Record<string, string[]>
   }
   domains?: Record<string, { officialName?: string; keyword?: string }>
-  domainFaq?: { question: string; answer: string }[]
   /** Links from a domain page to the exam page; `anchor` is '' or '#samples'. */
   hubLinks?: { text: string; anchor: string }[]
   /** Addresses of the vendor's pages, by key. */

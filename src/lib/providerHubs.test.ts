@@ -63,7 +63,7 @@ describe('public exam text', () => {
     try {
       const cert = {
         ...activeAz, provider: 'nimbus', code: 'nb-100', name: 'Nimbus Basics', shortName: 'NB-100',
-        domains: [{ name: 'Core Ideas' }, { name: 'Compute' }], totalQuestions: 10, scoreIsBenchmark: false,
+        domains: [{ name: 'Core Ideas' }, { name: 'Compute' }], totalQuestions: 10,
       }
       const nimbus = { guideNoun: 'study plan', partName: 'module', disclaimer: 'Independent of Nimbus.' }
       writeFileSync(join(dir, 'providers.json'), JSON.stringify({ nimbus }))
@@ -80,17 +80,9 @@ describe('public exam text', () => {
       expect(text).toContain('aligned to the current NB-100 study plan.')
       expect(text).toContain('10 questions across 2 modules (Core Ideas, Compute)')
       expect(text).toContain(nimbus.disclaimer)
-      expect(text).not.toMatch(/practice benchmark|a link to/)
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
-  })
-
-  it('keeps the Azure benchmark and documentation wording', () => {
-    const text = formatCertBlock({ ...activeAz, totalQuestions: 454 }, 'https://example.org')
-    expect(text).toContain('scored 100 to 1000 with 700 shown as a practice benchmark')
-    expect(text).toContain('a link to Microsoft documentation, aligned to the current AZ-900 study guide.')
-    expect(text).toContain('454 questions across 3 skill areas')
   })
 })
 

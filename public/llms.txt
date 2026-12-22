@@ -23,6 +23,7 @@
 - [Cloud Technology & Services](https://www.cloudcertprep.io/aws/clf-c02/cloud-technology-and-services): Cloud Technology & Services free practice questions with explanations
 - [Billing, Pricing & Support](https://www.cloudcertprep.io/aws/clf-c02/billing-pricing-and-support): Billing, Pricing & Support free practice questions with explanations
 - Question Bank: 1050 questions across 4 domains (Cloud Concepts, Security & Compliance, Cloud Technology & Services, Billing, Pricing & Support)
+- Not affiliated with Amazon Web Services or Amazon.com, Inc. AWS and related trademarks belong to Amazon.
 
 **AWS Certified AI Practitioner (AIF-C01)**
 - [Certification Home](https://www.cloudcertprep.io/aws/aif-c01): 65 questions, 90 minutes, scaled scoring (700/1000 to pass)
@@ -33,10 +34,11 @@
 - [Guidelines for Responsible AI](https://www.cloudcertprep.io/aws/aif-c01/guidelines-for-responsible-ai): Guidelines for Responsible AI free practice questions with explanations
 - [Security, Compliance, and Governance](https://www.cloudcertprep.io/aws/aif-c01/security-compliance-and-governance): Security, Compliance, and Governance free practice questions with explanations
 - Question Bank: 419 questions across 5 domains (Fundamentals of AI and ML, Fundamentals of Generative AI, Applications of Foundation Models, Guidelines for Responsible AI, Security, Compliance, and Governance)
+- Not affiliated with Amazon Web Services or Amazon.com, Inc. AWS and related trademarks belong to Amazon.
 
 **Microsoft Azure Fundamentals (AZ-900)**
-- [Certification Home](https://www.cloudcertprep.io/azure/az-900): 36-question practice mock, 45 minutes, scored 100 to 1000 with 700 shown as a practice benchmark
-- Why practice here: original questions, each with an explanation and a link to Microsoft documentation, aligned to the current AZ-900 study guide.
+- [Certification Home](https://www.cloudcertprep.io/azure/az-900): 36 questions, 45 minutes, scaled scoring (700/1000 to pass)
+- Why practice here: realistic exam simulation, detailed explanations for every question, aligned to the current AZ-900 study guide.
 - [Cloud Concepts](https://www.cloudcertprep.io/azure/az-900/cloud-concepts): Cloud Concepts free practice questions with explanations
 - [Architecture and Services](https://www.cloudcertprep.io/azure/az-900/architecture-and-services): Architecture and Services free practice questions with explanations
 - [Management and Governance](https://www.cloudcertprep.io/azure/az-900/management-and-governance): Management and Governance free practice questions with explanations
@@ -248,7 +250,7 @@ Yes. Each AZ-900 question has an explanation and a link to Microsoft documentati
 
 ### How are AZ-900 practice exams scored here?
 
-Our AZ-900 mock gives you 45 minutes for 36 questions. You earn one point for each correct part. We show your score on a scale of 100 to 1000. We use 700 as a practice benchmark. It does not predict whether you will pass.
+Our AZ-900 mock gives you 45 minutes for 36 questions. You earn one point for each correct part. We show your score on Microsoft’s scale of 1 to 1,000. You need 700 to pass. Microsoft does not publish how points become a score, so this is a practice result.
 
 ## Articles
 

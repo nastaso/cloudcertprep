@@ -38,7 +38,7 @@ export function QuestionReviewCard({
   // the old `.split(',') + includes(key)` membership test would mis-handle).
   const userAnswerArray = Array.isArray(userAnswer) ? userAnswer : userAnswer ? userAnswer.split(',') : []
   const correctAnswerArray = Array.isArray(question.answer) ? question.answer : [question.answer]
-  // Blank and partly right answers say so in words (#204: an all-green card
+  // Blank and partly correct answers say so in words (#204: an all-green card
   // under INCORRECT read as "right answers marked wrong").
   const notAnswered = userAnswerArray.length === 0
   // Certs with per-part scoring (AZ-900) show the points this
@@ -80,14 +80,14 @@ export function QuestionReviewCard({
             isCorrect ? 'bg-success/20 text-success' : notAnswered ? 'bg-text-muted/10 text-text-muted' : partPoints ? 'bg-warning/20 text-warning' : 'bg-danger/20 text-danger'
           }`}>
             {isCorrect ? <Check className="w-3 h-3" /> : notAnswered ? <Minus className="w-3 h-3" /> : partPoints ? <Minus className="w-3 h-3" /> : <X className="w-3 h-3" />}
-            <span>{isCorrect ? 'CORRECT' : notAnswered ? 'NOT ANSWERED' : partPoints ? 'PARTLY RIGHT' : 'INCORRECT'}</span>
+            <span>{isCorrect ? 'CORRECT' : notAnswered ? 'NOT ANSWERED' : partPoints ? 'PARTLY CORRECT' : 'INCORRECT'}</span>
           </div>
         </div>
       </div>
 
       {partlyRight && (
         <p className="text-xs md:text-sm text-text-muted mb-2">
-          {`Partly right: ${userAnswerArray.length} of ${correctAnswerArray.length}. No points for part of an answer.`}
+          {`Partly correct: ${userAnswerArray.length} of ${correctAnswerArray.length}. No points for part of an answer.`}
         </p>
       )}
 

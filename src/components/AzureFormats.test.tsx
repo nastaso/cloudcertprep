@@ -4,7 +4,6 @@ import { YesNoInput } from './YesNoInput'
 import { DropdownStem } from './DropdownStem'
 import { MatchingInput } from './MatchingInput'
 import { QuestionReviewCard } from './QuestionReviewCard'
-import { PassFailBanner } from './PassFailBanner'
 import type { Question } from '../types'
 import azDomain1 from '../data/az-900/domain1.json'
 import azDomain2 from '../data/az-900/domain2.json'
@@ -123,12 +122,12 @@ describe('Reusable matching values (reuseTargets)', () => {
 })
 
 describe('QuestionReviewCard on AZ-900 (partial credit)', () => {
-  it('shows points, a PARTLY RIGHT badge, the statements and the Learn more link', () => {
+  it('shows points, a PARTLY CORRECT badge, the statements and the Learn more link', () => {
     const html = renderToStaticMarkup(
       <QuestionReviewCard question={yesno} userAnswer="1:Y,2:Y,3:Y" isCorrect={false} questionNumber={1} totalQuestions={36} certCode="az-900" />,
     )
     expect(html).toContain('2 of 3 points')
-    expect(html).toContain('PARTLY RIGHT')
+    expect(html).toContain('PARTLY CORRECT')
     expect(html).toContain('Statement two.')
     expect(html).toContain('href="https://learn.microsoft.com/en-us/azure/"')
     expect(html).toContain('Learn more at Microsoft')
@@ -155,26 +154,5 @@ describe('QuestionReviewCard on AZ-900 (partial credit)', () => {
     )
     const buttons = (h: string) => (h.match(/<button/g) ?? []).length
     expect(buttons(withFour) - buttons(html)).toBe(1)
-  })
-})
-
-describe('PassFailBanner benchmark', () => {
-  it('reads ABOVE/BELOW the benchmark instead of PASSED/FAILED', () => {
-    const above = renderToStaticMarkup(<PassFailBanner passed scaledScore={760} percent={73} benchmark={700} />)
-    expect(above).toContain('ABOVE 700')
-    expect(above).toContain('practice benchmark')
-    expect(above).not.toContain('PASSED')
-    const below = renderToStaticMarkup(<PassFailBanner passed={false} scaledScore={500} percent={44} benchmark={700} />)
-    expect(below).toContain('BELOW 700')
-  })
-  it('reads AT 700 for a score of exactly 700 (42 of 63 points), not ABOVE', () => {
-    const at = renderToStaticMarkup(<PassFailBanner passed scaledScore={700} percent={66.7} benchmark={700} />)
-    expect(at).toContain('AT 700')
-    expect(at).not.toContain('ABOVE')
-  })
-  it('AWS banner unchanged', () => {
-    const html = renderToStaticMarkup(<PassFailBanner passed scaledScore={760} percent={73} />)
-    expect(html).toContain('PASSED')
-    expect(html).toContain('% correct')
   })
 })
