@@ -54,6 +54,10 @@ describe('authErrorMessage', () => {
     )
   })
 
+  it('hides the server words when an email link could not be sent', () => {
+    expect(authErrorMessage(new Error('Error sending recovery email'), 'email-link')).toMatch(/could not send the link/i)
+  })
+
   it('falls back to generic copy for unknown values', () => {
     expect(authErrorMessage('not-an-error', 'sign-in')).toMatch(/incorrect email or password/i)
     expect(authErrorMessage(undefined, 'sign-up')).toMatch(/could not create an account/i)

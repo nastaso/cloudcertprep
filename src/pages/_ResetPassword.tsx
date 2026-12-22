@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSupabase } from '../lib/supabase'
 import { validatePassword, isPasswordStrongEnough } from '../lib/validation'
-import { useAuth } from '../hooks/useAuth'
+import { authCallbackParams } from '../lib/authErrors'
+import { emailLinkFailed, useAuth } from '../hooks/useAuth'
 import { useSEO } from '../hooks/useSEO'
 import { LoadingSpinner } from '../components/LoadingSpinner'
 import { PasswordInput } from '../components/PasswordInput'
@@ -45,19 +46,32 @@ export function ResetPassword() {
   // session, which flips `user` to null. Without this, the post-reset render
   // would swap the "updated successfully" card for the invalid-link card during
   // the brief redirect window. The success branch below owns that interval.
-  if (!user && !success) {
+  // A failed link must not fall back to whoever is signed in here: the form would
+  // change the wrong account's password.
+  const linkFailed = authCallbackParams().has('error') || emailLinkFailed()
+  if ((!user || linkFailed) && !success) {
+    const getNewLink = async () => {
+      // /login sends a signed-in visitor away, so sign out first (this browser only).
+      if (user) await (await getSupabase()).auth.signOut({ scope: 'local' }).catch(() => {})
+      navigate('/login?link=reset')
+    }
     return (
       <div className="flex-1 flex items-center justify-center px-4 py-10 md:py-16">
         <Card padding="lg" className="max-w-md w-full" style={{ boxShadow: 'var(--shadow-card-hover)' }}>
           <div className="text-center mb-6">
             <h1 className="text-2xl font-semibold tracking-[-0.01em] text-text-primary mb-2">Reset link invalid or expired</h1>
             <p className="text-text-muted text-sm leading-relaxed">
-              Password reset links are single-use and expire after a short time.
-              Request a new one from the sign-in page.
+              A reset link works once, for a short time, and only in the browser where you asked for it.
+              Ask for a new link here, then open it in this same browser.
             </p>
+            {user && (
+              <p className="mt-3 text-text-muted text-sm leading-relaxed break-words">
+                {`You are signed in as ${user.email}. Your password has not changed.`}
+              </p>
+            )}
           </div>
-          <Button onClick={() => navigate('/login')} fullWidth>
-            Back to sign in
+          <Button onClick={() => { void getNewLink() }} fullWidth>
+            {user ? 'Sign out and get a new link' : 'Get a new link'}
           </Button>
         </Card>
       </div>
@@ -113,7 +127,8 @@ export function ResetPassword() {
       <Card padding="lg" className="max-w-md w-full" style={{ boxShadow: 'var(--shadow-card-hover)' }}>
         <div className="text-center mb-6">
           <h1 className="text-2xl font-semibold tracking-[-0.01em] text-text-primary mb-2">Reset your password</h1>
-          <p className="text-text-muted text-sm">Choose a new password</p>
+          {/* Name the account: a link that failed leaves whoever was signed in here. */}
+          <p className="text-text-muted text-sm break-words">{user?.email ? `Choose a new password for ${user.email}` : 'Choose a new password'}</p>
         </div>
 
         <form onSubmit={handleResetPassword} className="space-y-4">
