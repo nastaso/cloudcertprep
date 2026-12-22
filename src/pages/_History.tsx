@@ -404,6 +404,8 @@ export function History() {
       // Drop the relevant attempts client-side. For a scoped reset we filter;
       // for a full reset we clear everything.
       setAttempts(prev => (scopedCert ? prev.filter(a => a.cert_code !== scopedCert) : []))
+      // A scoped reset can empty the selected cert, so return to the full list.
+      setCertFilter(CERT_FILTER_ALL)
       setShowResetModal(false)
       setResetSuccess(true)
       setTimeout(() => setResetSuccess(false), 3000)
