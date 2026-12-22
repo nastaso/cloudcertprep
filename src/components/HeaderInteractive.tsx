@@ -82,12 +82,13 @@ export default function HeaderInteractive({ initialPathname }: { initialPathname
     // re-plays authed-looking chrome for a guest on every bfcache restore /
     // Back visit after a FAILED exchange (supabase-js leaves the URL alone on
     // failure), and a bookmarked `?code=` URL repeats the doomed exchange.
-    // No consumer reads `code` after resolve (_ResetPassword exchanges during
-    // client init and only checks `user`).
+    // A code that worked is already gone (supabase-js removes it), so one that is
+    // still here failed: tell the reset page, which must not show its form then.
     if (/[?&]code=/.test(window.location.search)) {
       const params = new URLSearchParams(window.location.search)
       params.delete('code')
       params.delete('state')
+      if (window.location.pathname === '/reset-password') params.set('error', 'link_failed')
       const qs = params.toString()
       window.history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash)
     }

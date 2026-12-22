@@ -105,6 +105,29 @@ test('dead reset link: the button opens the form for a new reset link', async ({
   if (token(0)) expect(token(1)).not.toBe(token(0))
 })
 
+for (const url of ['/reset-password?error=access_denied&error_code=otp_expired', '/reset-password#error=access_denied&error_code=otp_expired', '/reset-password?code=made-in-another-browser']) {
+  test(`a dead reset link never offers the password form to the person signed in here: ${url}`, async ({ page }) => {
+    await seedSession(page)
+    await page.goto(url)
+    await expect(page.getByRole('heading', { name: 'Reset link invalid or expired' })).toBeVisible({ timeout: 15000 })
+    await expect(page.getByText('Your password has not changed.')).toBeVisible()
+    await expect(page.locator('input[type="password"]')).toHaveCount(0)
+    await page.waitForTimeout(800) // the header cleans the address now
+    await expect(page.locator('input[type="password"]')).toHaveCount(0)
+    // The seeded session comes back on every page load, so only the way out is checked here.
+    const signOut = page.waitForRequest(/auth\/v1\/logout\?scope=local/)
+    await page.getByRole('button', { name: 'Sign out and get a new link' }).click()
+    await signOut
+  })
+}
+
+test('a dead confirm link with the error only after the # is a dead link, and the address is cleaned', async ({ page }) => {
+  await page.goto('/?verified=1#error=access_denied&error_code=otp_expired')
+  await expect(page.getByText('That link has expired')).toBeVisible({ timeout: 10000 })
+  await expect(page.getByText('Your email is confirmed')).toHaveCount(0)
+  await expect.poll(() => new URL(page.url()).hash + new URL(page.url()).search).toBe('')
+})
+
 for (const link of ['reset', 'confirm']) {
   test(`asking twice for a ${link} link reads like a sent one (only a real account is refused)`, async ({ page }) => {
     const refused: [number, object] = [429, { code: 'over_email_send_rate_limit', msg: 'For security purposes, you can only request this after 51 seconds.' }]

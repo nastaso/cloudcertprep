@@ -326,16 +326,16 @@ export function Login() {
   const sendResend = async () => {
     setError('')
     setResendState('sending')
+    setResendChallenge(false) // one click, one request: a later captcha token must not send again
     try {
       const { error } = await resendConfirmation()
-      if (error) throw error
+      // Same rule as the form below: this answer tells a real account, so it reads like a sent link.
+      if (error && !error.message.includes('security purposes')) throw error
       setResendState('sent')
-      setResendChallenge(false)
       setResendCooldown(RESEND_COOLDOWN_SECONDS)
     } catch (err: unknown) {
       setError(authErrorMessage(err, 'email-link'))
       setResendState('idle')
-      setResendChallenge(false) // else the next captcha token sends again by itself
     } finally {
       resetCaptcha() // token is single-use; re-arm for the next attempt
     }

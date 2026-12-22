@@ -46,3 +46,8 @@ export function authErrorMessage(err: unknown, mode: AuthMode): string {
   }
   return GENERIC_COPY[mode]
 }
+
+/** What an emailed or Google/GitHub link brought back: the server writes it in the query, after the #, or both. */
+export function authCallbackParams(): URLSearchParams {
+  return new URLSearchParams(`${window.location.search.slice(1)}&${window.location.hash.slice(1)}`)
+}

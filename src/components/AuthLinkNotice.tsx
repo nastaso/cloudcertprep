@@ -2,6 +2,7 @@ import { useState, useEffect, type ReactNode } from 'react'
 import { CheckCircle, AlertTriangle, X } from 'lucide-react'
 import { buttonClass } from '../lib/buttonStyles'
 import { useAuth } from '../hooks/useAuth'
+import { authCallbackParams } from '../lib/authErrors'
 import { trackEvent } from '../lib/analytics'
 
 /**
@@ -52,7 +53,7 @@ type Notice = { kind: 'verified' } | { kind: 'expired' } | { kind: 'error' } | {
  */
 function readNoticeOnce(): Notice {
   if (typeof window === 'undefined') return null
-  const params = new URLSearchParams(window.location.search)
+  const params = authCallbackParams()
   const verified = params.get('verified') === '1'
   const deleted = params.get('account_deleted') === '1'
   const errorCode = params.get('error_code') || ''
@@ -88,7 +89,7 @@ export default function AuthLinkNotice() {
     const params = new URLSearchParams(window.location.search)
     ;['verified', 'account_deleted', 'error', 'error_code', 'error_description'].forEach(k => params.delete(k))
     const qs = params.toString()
-    window.history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash)
+    window.history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : '') + (/[#&]error=/.test(window.location.hash) ? '' : window.location.hash))
     if (notice.kind === 'verified') {
       // Closes the funnel's verification-completion blind spot: fired once
       // here, gated on the same one-shot ack written right below, so a
