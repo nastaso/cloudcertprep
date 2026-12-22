@@ -105,6 +105,36 @@ test('zero-data dashboard: Best score N/A + baseline hint, NEXT UP points at the
   await expect(cta).toHaveAttribute('href', '/aws/clf-c02/domain-practice?domain=1')
 })
 
+for (const bestReadFails of [false, true]) {
+  test(`dashboard Best score ${bestReadFails ? 'falls back to the recent exams when its read fails' : 'counts exams older than the last five'}`, async ({ page }) => {
+    const recent = [640, 690, 610, 655, 630].map((scaled_score, i) => ({
+      id: `attempt-${i}`,
+      attempted_at: `2026-12-0${5 - i}T12:00:00.000Z`,
+      correct_answers: 38,
+      total_questions: 65,
+      scaled_score,
+      passed: false,
+      time_taken_seconds: 1800,
+    }))
+    await seedSession(page, {
+      rest: route => {
+        const url = route.request().url()
+        const best = url.includes('exam_attempts') && url.includes('order=scaled_score')
+        const body = best ? [{ scaled_score: 850 }] : url.includes('exam_attempts') ? recent : []
+        return route.fulfill({
+          status: best && bestReadFails ? 500 : 200,
+          contentType: 'application/json',
+          body: JSON.stringify(best && bestReadFails ? { message: 'Internal server error' } : body),
+        })
+      },
+    })
+    await page.goto(CERT_URL)
+
+    await expect(page.getByText(bestReadFails ? '690/ 1,000' : '850/ 1,000')).toBeVisible({ timeout: 15000 })
+    await expect(page.getByText('Take your first practice exam to set a baseline')).toHaveCount(0)
+  })
+}
+
 test('signed-in FAIL results link "Practice your weakest domain" into domain practice', async ({ page }) => {
   await seedSession(page)
   await page.goto(EXAM_URL)
