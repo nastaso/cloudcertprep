@@ -333,8 +333,9 @@ export function Login() {
       setResendChallenge(false)
       setResendCooldown(RESEND_COOLDOWN_SECONDS)
     } catch (err: unknown) {
-      setError(authErrorMessage(err, 'sign-up'))
+      setError(authErrorMessage(err, 'email-link'))
       setResendState('idle')
+      setResendChallenge(false) // else the next captcha token sends again by itself
     } finally {
       resetCaptcha() // token is single-use; re-arm for the next attempt
     }
@@ -658,7 +659,7 @@ export function Login() {
               <span id="auth-error">{error}</span>
             </Alert>
           )}
-          {error && !emailLink && !isSignUp && (
+          {error.includes('not confirmed') && !emailLink && !isSignUp && (
             <button
               type="button"
               onClick={() => { setEmailLink('confirm'); setError('') }}
