@@ -79,7 +79,7 @@
     "tsx": "^4.22.4",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.62.1",
-    "vite": "^7.3.7",
+    "vite": "^7.3.8",
     "vitest": "^4.1.11"
   }
 }
