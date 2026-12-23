@@ -4486,7 +4486,7 @@
       "D": "AWS X-Ray"
     },
     "answer": "B",
-    "explanation": "AWS CodeCommit is a fully managed source control service that hosts private Git repositories, providing secure storage and version management for source code.\nAWS CodeBuild is a fully managed build service that compiles source code, runs tests, and produces deployment-ready packages, but does not store or manage source code repositories. AWS CodePipeline is a continuous delivery service that automates the stages of a release pipeline, orchestrating build, test, and deploy steps rather than storing or versioning source code. AWS X-Ray is a unified interface for managing software development projects that brings together multiple developer tools, but is a project management layer rather than a dedicated source code repository service.",
+    "explanation": "AWS CodeCommit is a fully managed source control service that hosts private Git repositories, providing secure storage and version management for source code.\nAWS CodeBuild is a fully managed build service that compiles source code, runs tests, and produces deployment-ready packages, but does not store or manage source code repositories. AWS CodePipeline is a continuous delivery service that automates the stages of a release pipeline, orchestrating build, test, and deploy steps rather than storing or versioning source code. AWS X-Ray collects data about the requests an application serves so that developers can find issues and opportunities for optimization, but it does not store or version source code.",
     "isMultiAnswer": false
   },
   {
