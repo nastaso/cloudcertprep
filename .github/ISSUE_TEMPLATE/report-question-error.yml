@@ -7,8 +7,8 @@ body:
     id: question_id
     attributes:
       label: Question ID
-      description: The ID shown in the bottom-left of the question card (e.g. q142 or aif-q457). The "Report on GitHub" link from inside the app pre-fills this.
-      placeholder: q142 or aif-q457
+      description: The ID shown in the bottom-left of the question card (e.g. q142, aif-q457 or az-q066). The "Report on GitHub" link from inside the app pre-fills this.
+      placeholder: q142, aif-q457 or az-q066
     validations:
       required: true
   - type: dropdown
@@ -27,7 +27,7 @@ body:
     id: description
     attributes:
       label: Description
-      description: What is wrong, what the correct version should be, and (optionally) a link to AWS docs or another authoritative source.
+      description: What is wrong, what the correct version should be, and (optionally) a link to AWS docs, Microsoft Learn or another authoritative source.
       placeholder: |
         The marked answer is "C", but according to https://docs.aws.amazon.com/... the correct answer is "B" because ...
     validations:
@@ -36,5 +36,5 @@ body:
     id: source
     attributes:
       label: Authoritative source (optional)
-      description: AWS docs URL, AWS whitepaper, or AWS exam guide reference.
-      placeholder: https://docs.aws.amazon.com/...
+      description: AWS docs or Microsoft Learn URL, AWS whitepaper, or AWS or Microsoft exam guide reference.
+      placeholder: https://docs.aws.amazon.com/... or https://learn.microsoft.com/...
