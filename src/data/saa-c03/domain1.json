@@ -63,5 +63,389 @@
     "answer": "B",
     "explanation": "AWS CloudTrail records API calls made to AWS services. CloudWatch monitors metrics and logs. AWS Config tracks resource configurations. GuardDuty is a threat detection service.",
     "isMultiAnswer": false
+  },
+  {
+    "id": "saa-d1-006",
+    "question": "A media company manages 40 AWS accounts in AWS Organizations. The security team must make sure that nobody in the member accounts, including administrators and the root user, can stop or delete the AWS CloudTrail trails in those accounts. New accounts must get the same protection when they join the production organizational unit (OU). Which solution meets these requirements with the LEAST operational overhead?",
+    "options": {
+      "A": "Attach an IAM policy that denies the CloudTrail actions to every administrator role in each account.",
+      "B": "Set a permissions boundary that denies the CloudTrail actions on every IAM user and role.",
+      "C": "Use an AWS Config rule to detect stopped trails and notify the security team.",
+      "D": "Attach a service control policy (SCP) that denies the CloudTrail actions to the production OU."
+    },
+    "answer": "D",
+    "explanation": "A service control policy (SCP) limits what every IAM user and role in a member account can do, and it also applies to the root user of that account. Attaching the SCP to the production OU covers all accounts in it, and an account that joins the OU later inherits the same restriction with no extra work.\nAn IAM policy that denies the actions must be attached and maintained in every account, and it cannot be attached to the root user. A permissions boundary has the same limits, because it is set on individual IAM users and roles and does not restrict the root user. An AWS Config rule can report that a trail was stopped, but it evaluates the configuration after the change and does not block the action.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.1",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "AWS Organizations",
+      "AWS CloudTrail"
+    ]
+  },
+  {
+    "id": "saa-d1-007",
+    "question": "A company hires a SaaS vendor to analyze its AWS costs. The vendor serves many customers from a single AWS account and needs read-only access to the company's account. The company wants to avoid long-term credentials and wants to prevent another customer of the vendor from tricking the vendor into accessing the company's resources. Which solution meets these requirements?",
+    "options": {
+      "A": "Create an IAM user with read-only permissions and send its access keys to the vendor through an encrypted channel.",
+      "B": "Create an IAM role that trusts the vendor's account and requires a unique external ID in the trust policy.",
+      "C": "Create an IAM role that trusts all AWS principals and limits the role to read-only permissions.",
+      "D": "Create a user for the vendor in an Amazon Cognito user pool and attach a read-only policy to the user pool."
+    },
+    "answer": "B",
+    "explanation": "The vendor assumes an IAM role and receives temporary credentials, so no long-term keys are shared. The external ID is a value that the vendor assigns to each customer and sends when it assumes the role. If another customer gives the vendor this company's role ARN, the external ID does not match and the request fails, which prevents the confused deputy problem.\nAn IAM user with access keys relies on long-term credentials that the vendor would have to store and rotate, even if they are sent securely. A role that trusts all AWS principals lets identities from any account try to assume it, and read-only permissions do not fix that. An Amazon Cognito user pool is a user directory that handles sign-in for applications, and it does not give a vendor's AWS account access to resources in another account.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.1",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "AWS Identity and Access Management (IAM)"
+    ]
+  },
+  {
+    "id": "saa-d1-008",
+    "question": "A retailer uses AWS Organizations with a separate account for each of its 18 brands and manages its employees in an external SAML 2.0 identity provider. Employees must sign in with their corporate credentials and get different permissions in different accounts. When an employee is removed from the identity provider, the change must reach AWS automatically. Which solution requires the LEAST administrative effort?",
+    "options": {
+      "A": "Connect the identity provider to AWS IAM Identity Center, turn on SCIM provisioning, and assign permission sets to groups.",
+      "B": "Create an IAM SAML identity provider and a full set of IAM roles in each of the 18 accounts.",
+      "C": "Create IAM users in one central account and let them assume roles in the other accounts.",
+      "D": "Create an Amazon Cognito user pool that federates with the identity provider and share it with all accounts."
+    },
+    "answer": "A",
+    "explanation": "AWS IAM Identity Center connects to an external identity provider once and gives employees one place to sign in to all accounts in the organization. SCIM provisioning keeps users and groups synchronized, so removals in the identity provider reach AWS automatically. Permission sets define the access once and are assigned to groups for each account.\nAn IAM SAML identity provider in each account also supports corporate sign-in, but the team would have to configure and maintain the provider and its roles 18 times. IAM users in a central account are separate identities with their own credentials, so employees would not use their corporate sign-in and removals would be manual. An Amazon Cognito user pool is meant for sign-in to customer applications, and it does not manage workforce permissions across AWS accounts.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.1",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "AWS IAM Identity Center",
+      "AWS Organizations"
+    ]
+  },
+  {
+    "id": "saa-d1-009",
+    "question": "A platform team wants developers to create IAM roles for their own AWS Lambda functions without waiting for approval. The security team requires that no role created by a developer can ever have more permissions than an approved set, even if the developer attaches the AdministratorAccess policy to it. The rule must not affect other roles in the account. What should a solutions architect do?",
+    "options": {
+      "A": "Attach a service control policy (SCP) with the approved set of permissions to the account.",
+      "B": "Put the developers in an IAM group whose policy lists the approved set of permissions.",
+      "C": "Allow developers to create roles only if they attach a specific permissions boundary to each role.",
+      "D": "Use IAM Access Analyzer to review the policies of each new role and remove any permissions that are not approved."
+    },
+    "answer": "C",
+    "explanation": "A permissions boundary sets the maximum permissions that identity-based policies can give to an IAM role. The effective permissions are the intersection of the two, so a role with AdministratorAccess still cannot go beyond the boundary. A condition on the iam:PermissionsBoundary key in the developers' policy lets them create roles only when the approved boundary is attached.\nA service control policy (SCP) on the account would limit every user and role in it, including the roles that must not be affected. An IAM group policy controls what the developers themselves can do, but the roles they create have their own policies and could receive more permissions. IAM Access Analyzer can review policies and report findings, but a review after creation does not stop a role from having excessive permissions in the meantime.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.1",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "AWS Identity and Access Management (IAM)"
+    ]
+  },
+  {
+    "id": "saa-d1-010",
+    "question": "A company runs hundreds of Amazon EC2 instances for 30 project teams in one AWS account. Engineers sign in by assuming an IAM role for their team. Each team must be able to start and stop only its own instances. New projects are added every week, and the company does not want to edit or create IAM policies each time. Which approach should a solutions architect recommend?",
+    "options": {
+      "A": "Create one IAM policy per project that lists the ARNs of the instances of that project.",
+      "B": "Tag roles and instances with the project name, and use one policy that allows the actions when both tags match.",
+      "C": "Move the instances of each project to a separate subnet and restrict access with network ACLs.",
+      "D": "Create one security group per project and allow each team's role in the inbound rules."
+    },
+    "answer": "B",
+    "explanation": "This is attribute-based access control (ABAC). A single policy compares the project tag on the engineer's role with the project tag on the instance and allows the start and stop actions only when they match. When a new project is added, the team tags its role and instances, and the existing policy already covers them.\nOne policy per project with instance ARNs would work at first, but someone must create a policy for every new project and update it whenever instances are replaced. Network ACLs filter network traffic at the subnet boundary and have no effect on who can call the Amazon EC2 API to start or stop an instance. Security groups also control network traffic only, and their rules accept sources such as IP ranges or other security groups, not IAM roles.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.1",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "AWS Identity and Access Management (IAM)",
+      "Amazon EC2"
+    ]
+  },
+  {
+    "id": "saa-d1-011",
+    "question": "A company stores shared reference data in an Amazon S3 bucket in a central account. IAM roles in all accounts of its organization in AWS Organizations, currently 60, must be able to read the data. Accounts are added and removed every month, and roles outside the organization must not get access through this policy. Which solution requires the LEAST maintenance?",
+    "options": {
+      "A": "List the ID of each account in the Principal element of the bucket policy and update it every month.",
+      "B": "Make the bucket public and give the object URLs only to the teams in the organization.",
+      "C": "Create an IAM user in the central account for each member account and distribute the access keys to its team.",
+      "D": "Allow read access in the bucket policy with a condition that aws:PrincipalOrgID equals the organization ID."
+    },
+    "answer": "D",
+    "explanation": "The aws:PrincipalOrgID condition key checks whether the caller belongs to an account in the organization. The bucket policy names only the organization ID, so accounts that join or leave are included or excluded automatically. The roles in the member accounts still need an IAM policy that allows them to read the bucket.\nListing every account ID in the Principal element gives the right access today, but the policy must be edited each time an account is added or removed. A public bucket lets anyone who learns an object URL read the data, so access is not limited to the organization. An IAM user for each member account creates long-term access keys that must be distributed, rotated, and deleted, which adds maintenance and risk.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.1",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "Amazon S3",
+      "AWS Organizations",
+      "AWS Identity and Access Management (IAM)"
+    ]
+  },
+  {
+    "id": "saa-d1-012",
+    "question": "A manufacturer runs a batch application on servers in its own data center. The application uploads files to Amazon S3 with the access keys of an IAM user, and an audit now forbids long-term AWS credentials. The company already has a certificate authority (CA) that issues X.509 certificates to its servers. Which solution meets the audit requirement with the LEAST change to the environment?",
+    "options": {
+      "A": "Use IAM Roles Anywhere with the company's CA as a trust anchor so that servers get temporary credentials.",
+      "B": "Store the access keys in AWS Secrets Manager and have the servers retrieve them before each upload.",
+      "C": "Create an instance profile with an IAM role and attach it to the servers in the data center.",
+      "D": "Set up an AWS Site-to-Site VPN connection and allow the data center IP range in the bucket policy."
+    },
+    "answer": "A",
+    "explanation": "IAM Roles Anywhere lets workloads outside AWS use X.509 certificates to obtain temporary credentials for an IAM role. The company registers its existing CA as a trust anchor, and each server authenticates with the certificate it already has. The IAM user and its long-term access keys can then be deleted.\nStoring the access keys in AWS Secrets Manager protects them better, but they are still long-term credentials, and the servers would also need credentials to call Secrets Manager. An instance profile delivers role credentials to Amazon EC2 instances and cannot be attached to servers in a data center. An AWS Site-to-Site VPN connection encrypts the network path to a VPC, but it does not give the application an AWS identity, and opening the bucket to an IP range would allow requests without one.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.1",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "AWS Identity and Access Management (IAM)"
+    ]
+  },
+  {
+    "id": "saa-d1-013",
+    "question": "An application on Amazon ECS connects to an Amazon RDS for MySQL database with a user name and password stored in environment variables. A new policy requires the password to be encrypted, removed from the task configuration, and changed every 30 days without manual work. Which solution meets these requirements with the LEAST operational overhead?",
+    "options": {
+      "A": "Store the password as a SecureString in AWS Systems Manager Parameter Store and set a reminder for the team to change it every 30 days.",
+      "B": "Encrypt the password with AWS KMS and store the encrypted value in the container image.",
+      "C": "Store the credentials in AWS Secrets Manager with automatic rotation, and have the application retrieve the secret at runtime.",
+      "D": "Store the password in an encrypted Amazon S3 object and replace the object every 30 days."
+    },
+    "answer": "C",
+    "explanation": "AWS Secrets Manager encrypts the credentials with AWS KMS and can rotate them on a schedule, updating both the secret and the password in the Amazon RDS database. The application asks for the current secret at runtime, so the password no longer appears in the task configuration.\nA SecureString in AWS Systems Manager Parameter Store is encrypted, but Parameter Store does not rotate the database password, so a reminder leaves the change as manual work. A password encrypted with AWS KMS inside the container image forces the team to build and deploy a new image for every change. An encrypted Amazon S3 object protects the stored value, but replacing the object does not change the password in the database, and the company would have to build the rotation itself.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.2",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "AWS Secrets Manager",
+      "Amazon RDS"
+    ]
+  },
+  {
+    "id": "saa-d1-014",
+    "question": "Amazon EC2 instances in private subnets process medical images stored in Amazon S3 in the same AWS Region. The traffic currently goes through a NAT gateway, and the bill for data processing is high. A compliance rule says that the traffic to Amazon S3 must not depend on an internet gateway or NAT device, and that the instances can reach only the company's buckets through this path. Which solution is the MOST cost-effective?",
+    "options": {
+      "A": "Replace the NAT gateway with a NAT instance and restrict its security group to Amazon S3 addresses.",
+      "B": "Create a gateway VPC endpoint for Amazon S3 with an endpoint policy that allows only the company's buckets.",
+      "C": "Create an interface VPC endpoint for Amazon S3 in each Availability Zone with the default endpoint policy.",
+      "D": "Move the instances to public subnets and use a bucket policy that allows their public IP addresses."
+    },
+    "answer": "B",
+    "explanation": "A gateway VPC endpoint adds a route to Amazon S3 that does not need an internet gateway or NAT device, and it has no additional charge. The endpoint policy limits the requests that go through the endpoint to the company's buckets, which covers the second part of the compliance rule.\nA NAT instance is still a NAT device, and security group rules cannot tell one Amazon S3 bucket from another. An interface VPC endpoint also keeps the traffic private, but it is charged by the hour and by the amount of data, and the default endpoint policy does not restrict access to the company's buckets. Moving the instances to public subnets makes the traffic depend on an internet gateway and exposes servers that handle medical images.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.2",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "Amazon S3",
+      "Amazon VPC"
+    ]
+  },
+  {
+    "id": "saa-d1-015",
+    "question": "A gaming company runs servers on Amazon EC2 instances behind a Network Load Balancer that preserves client IP addresses. Players connect over a custom UDP protocol from anywhere in the world. The company detects an attack from one known range of IP addresses and must block that range immediately while other players stay connected. What should a solutions architect do?",
+    "options": {
+      "A": "Add a deny rule for the IP range to the security group of the instances.",
+      "B": "Create an AWS WAF web ACL that blocks the IP range and associate it with the Network Load Balancer.",
+      "C": "Remove the route to the internet gateway from the route table of the public subnets.",
+      "D": "Add a deny rule for the IP range to the network ACL of the subnets, numbered lower than the allow rules."
+    },
+    "answer": "D",
+    "explanation": "Network ACLs support both allow and deny rules and filter traffic at the subnet boundary. Rules are evaluated in order from the lowest number, and evaluation stops at the first match. A deny rule with a lower number than the allow rules therefore blocks the attacking range while traffic from all other addresses is still accepted.\nSecurity groups support only allow rules, so a deny rule cannot be added, and the open rule for players would keep accepting the attacker. AWS WAF inspects HTTP and HTTPS requests and cannot be associated with a Network Load Balancer, so it does not help with a custom UDP protocol. Removing the route to the internet gateway stops the attack, but it also disconnects every other player.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.2",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "Amazon VPC"
+    ]
+  },
+  {
+    "id": "saa-d1-016",
+    "question": "A company is deploying a web application with an internet-facing Application Load Balancer (ALB), web servers in an Auto Scaling group, and an Amazon RDS for PostgreSQL database. Users connect to the ALB over HTTPS, and the ALB forwards requests to the web servers on port 8080. The web servers must accept traffic only from the ALB, and the database only from the web servers, even as instances are launched and terminated. Which security group rules should a solutions architect configure?",
+    "options": {
+      "A": "In the web server security group, allow port 8080 from the security group of the ALB.",
+      "B": "In the web server security group, allow port 8080 from 0.0.0.0/0.",
+      "C": "In the database security group, allow port 5432 from the CIDR range of the VPC.",
+      "D": "In the database security group, allow port 5432 from the security group of the web servers.",
+      "E": "In the database security group, allow port 5432 from the current private IP address of each web server."
+    },
+    "answer": [
+      "A",
+      "D"
+    ],
+    "explanation": "A security group rule can use another security group as its source. Allowing port 8080 from the security group of the ALB limits the web servers to traffic from the load balancer, and allowing port 5432 from the security group of the web servers does the same for the database. New instances receive the web server security group at launch, so the rules keep working when the Auto Scaling group changes size.\nAllowing port 8080 from 0.0.0.0/0 accepts any source address, so traffic is not limited to the ALB. Allowing port 5432 from the CIDR range of the VPC lets every resource in the VPC reach the database, including ones that are not web servers. Allowing the current private IP address of each web server is precise today, but the rules become outdated every time the Auto Scaling group replaces an instance.",
+    "isMultiAnswer": true,
+    "taskStatement": "1.2",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "Amazon VPC",
+      "Elastic Load Balancing (ELB)",
+      "Amazon RDS"
+    ]
+  },
+  {
+    "id": "saa-d1-017",
+    "question": "An online store runs behind an Application Load Balancer (ALB). The login page is receiving thousands of requests per minute from a small and constantly changing set of IP addresses that try stolen passwords. The company wants to block any address that sends too many login requests, without manual work and without affecting normal customers. Which solution meets these requirements?",
+    "options": {
+      "A": "Associate an AWS WAF web ACL with the ALB and add a rate-based rule scoped to the login path.",
+      "B": "Turn on AWS Shield Standard for the ALB and configure a request limit for the login path.",
+      "C": "Turn on Amazon GuardDuty and review its findings every day to add the attacking addresses to the network ACL.",
+      "D": "Add more instances behind the ALB with an Auto Scaling policy based on the request count."
+    },
+    "answer": "A",
+    "explanation": "A rate-based rule in AWS WAF counts the requests from each IP address and blocks an address while it goes over the limit. A scope-down statement makes the rule count only requests to the login path. New attacking addresses are handled automatically, and customers who stay under the limit are not affected.\nAWS Shield Standard is already active for all AWS customers at no extra cost and protects against common network and transport layer DDoS attacks, but it has no request limits for a specific path. Amazon GuardDuty detects threats and creates findings, and a daily review would leave the attackers free to change addresses in the meantime. More instances behind the ALB would only give the attackers more capacity to test passwords, because nothing blocks their requests.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.2",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "AWS WAF",
+      "Elastic Load Balancing (ELB)"
+    ]
+  },
+  {
+    "id": "saa-d1-018",
+    "question": "A publisher delivers paid reports from an Amazon S3 bucket through an Amazon CloudFront distribution. An audit finds that some reports can also be downloaded directly with their Amazon S3 URLs. The objects are encrypted with a customer managed AWS KMS key (SSE-KMS). Readers must be able to reach the reports only through CloudFront. Which solution meets these requirements?",
+    "options": {
+      "A": "Configure the bucket as a static website and use the website endpoint as the CloudFront origin.",
+      "B": "Keep the bucket public and add a bucket policy that allows requests only when the Referer header has the CloudFront domain.",
+      "C": "Use origin access control (OAC), allow only the distribution in the bucket policy, and give it access to the KMS key.",
+      "D": "Create a gateway VPC endpoint for Amazon S3 and add it to the CloudFront distribution as the origin."
+    },
+    "answer": "C",
+    "explanation": "With origin access control (OAC), CloudFront signs its requests to Amazon S3. The bucket can stay private, with a bucket policy that allows only this distribution, so direct Amazon S3 URLs stop working. Because the objects use SSE-KMS, the key policy must also let the distribution use the KMS key to decrypt them.\nAn Amazon S3 website endpoint must be set up in CloudFront as a custom origin, which does not support OAC, and it needs objects that are publicly readable. The Referer header is sent by the client and is easy to fake, so a public bucket with that check does not reliably stop direct downloads. A gateway VPC endpoint gives resources inside a VPC a route to Amazon S3, and it cannot be used as a CloudFront origin.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.2",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "Amazon CloudFront",
+      "Amazon S3",
+      "AWS Key Management Service (AWS KMS)"
+    ]
+  },
+  {
+    "id": "saa-d1-019",
+    "question": "A bank runs Linux instances on Amazon EC2 in private subnets. Administrators connect with SSH through a bastion host that has a public IP address and share the same key pair. The security team wants to close all inbound ports, stop managing SSH keys, control access with IAM, and keep a record of the commands that administrators run. Which solution meets these requirements?",
+    "options": {
+      "A": "Move the bastion host to a private subnet and connect to it through an AWS Client VPN endpoint.",
+      "B": "Use AWS Systems Manager Session Manager and send the session logs to Amazon CloudWatch Logs or Amazon S3.",
+      "C": "Replace the bastion host with an EC2 Instance Connect Endpoint and turn on VPC Flow Logs.",
+      "D": "Store the SSH key in AWS Secrets Manager, rotate it every day, and turn on AWS CloudTrail in the account."
+    },
+    "answer": "B",
+    "explanation": "AWS Systems Manager Session Manager opens a shell on managed instances without inbound ports, bastion hosts, or SSH keys. IAM policies decide who can start a session and on which instances. Session logging can send the content of each session to Amazon CloudWatch Logs or Amazon S3, which gives the bank its record of commands.\nA bastion host behind AWS Client VPN is no longer public, but it still needs inbound SSH and key management. An EC2 Instance Connect Endpoint removes the public bastion host and uses IAM, but the instances must still accept inbound SSH from the endpoint, and VPC Flow Logs record connection details such as addresses and ports, not commands. Rotating the key in AWS Secrets Manager leaves the SSH ports and the bastion host in place, and AWS CloudTrail records AWS API calls instead of commands typed in a shell.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.2",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "AWS Systems Manager"
+    ]
+  },
+  {
+    "id": "saa-d1-020",
+    "question": "A company needs to share an Amazon EBS snapshot with a separate AWS account that belongs to its auditors. The snapshot is encrypted with the AWS managed key for Amazon EBS (aws/ebs). The data must stay encrypted, and only the auditors' account can receive access. Which steps should a solutions architect take before sharing the snapshot with that account?",
+    "options": {
+      "A": "Edit the key policy of the aws/ebs key to add the auditors' account.",
+      "B": "Make the snapshot public for a short time so that the auditors can copy it.",
+      "C": "Use a customer managed KMS key for the snapshot to be shared.",
+      "D": "Send the auditors an exported copy of the key material of the aws/ebs key.",
+      "E": "Give the auditors' account permission to use the KMS key that encrypts the shared snapshot."
+    },
+    "answer": [
+      "C",
+      "E"
+    ],
+    "explanation": "A snapshot that is encrypted with an AWS managed key cannot be shared with another account as it is, so the company first needs a customer managed KMS key for the snapshot. The auditors' account must also be allowed to use that key, because permission on the snapshot alone does not let it decrypt the data. After both steps, the company shares the snapshot with that account ID.\nThe key policy of the aws/ebs key is managed by AWS and cannot be edited, which is why a customer managed key is needed. Only unencrypted snapshots can be made public, and a public snapshot would be available to every AWS account instead of only the auditors. The key material of an AWS managed key never leaves AWS KMS in plaintext and cannot be exported.",
+    "isMultiAnswer": true,
+    "taskStatement": "1.3",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "Amazon Elastic Block Store (Amazon EBS)",
+      "AWS Key Management Service (AWS KMS)"
+    ]
+  },
+  {
+    "id": "saa-d1-021",
+    "question": "A pharmaceutical company stores the signed results of its clinical trials in Amazon S3 and must keep them for 15 years. An external auditor requires proof that no one, not even the root user of the AWS account, can delete or overwrite a result or shorten its retention period during that time. Which solution meets these requirements?",
+    "options": {
+      "A": "Turn on S3 Object Lock in governance mode with a retention period of 15 years.",
+      "B": "Turn on S3 Versioning and require multi-factor authentication (MFA) to delete objects.",
+      "C": "Add a bucket policy that denies the s3:DeleteObject action to all principals.",
+      "D": "Turn on S3 Object Lock in compliance mode with a retention period of 15 years."
+    },
+    "answer": "D",
+    "explanation": "In compliance mode, S3 Object Lock prevents every user, including the root user, from overwriting or deleting a protected object version until its retention period ends. The mode cannot be changed and the period cannot be shortened, which matches what the auditor asks for.\nGovernance mode blocks most users, but anyone with the s3:BypassGovernanceRetention permission can change the retention settings or delete the results. S3 Versioning with MFA delete adds a second factor before a version is permanently deleted, but the root user with the MFA device can still delete it, and there is no retention period. A bucket policy that denies s3:DeleteObject lasts only as long as the policy does, because an administrator can edit or remove it at any time.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.3",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "Amazon S3"
+    ]
+  },
+  {
+    "id": "saa-d1-022",
+    "question": "A company finds that a production Amazon RDS for PostgreSQL DB instance was created without encryption at rest. A new policy requires the database to be encrypted with a customer managed AWS KMS key. The company can stop the application during a maintenance window. Which solution meets the requirement?",
+    "options": {
+      "A": "Create a snapshot, copy it with encryption turned on using the KMS key, and restore a new DB instance from the copy.",
+      "B": "Modify the DB instance, turn on encryption with the KMS key, and apply the change in the maintenance window.",
+      "C": "Set the rds.force_ssl parameter to 1 in the DB parameter group and restart the DB instance.",
+      "D": "Turn on default Amazon EBS encryption for the Region with the KMS key and restart the DB instance."
+    },
+    "answer": "A",
+    "explanation": "Encryption at rest cannot be turned on for an existing unencrypted Amazon RDS DB instance, so the data must move to a new one. A copy of an unencrypted snapshot can be encrypted with the chosen KMS key, and a DB instance restored from that copy is encrypted. Stopping the application first avoids losing changes made after the snapshot, and the application then connects to the new instance.\nModifying the DB instance does not work because the encryption setting of an existing instance cannot be changed. The rds.force_ssl parameter requires clients to connect with SSL/TLS, which protects data in transit but leaves the storage unencrypted. Default Amazon EBS encryption applies to new EBS volumes and snapshot copies in the customer's account, and it does not encrypt the storage of an existing Amazon RDS DB instance.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.3",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "Amazon RDS",
+      "AWS Key Management Service (AWS KMS)"
+    ]
+  },
+  {
+    "id": "saa-d1-023",
+    "question": "A company runs its workloads in the eu-west-1 Region and serves a website through an Amazon CloudFront distribution. The website must use HTTPS with the custom domain shop.example.com, and the team has missed manual certificate renewals in the past. The company manages its DNS in Amazon Route 53. Which solution meets these requirements with the LEAST operational overhead?",
+    "options": {
+      "A": "Request a public certificate in AWS Certificate Manager (ACM) in eu-west-1 and validate it with DNS.",
+      "B": "Buy a certificate from a third-party CA, import it into AWS Certificate Manager (ACM), and set a calendar reminder.",
+      "C": "Request a public certificate in AWS Certificate Manager (ACM) in us-east-1 and validate it with DNS.",
+      "D": "Use the default CloudFront certificate and point shop.example.com to the distribution."
+    },
+    "answer": "C",
+    "explanation": "CloudFront uses ACM certificates from the us-east-1 Region, no matter where the rest of the workload runs. ACM renews a DNS-validated certificate automatically while the certificate is in use and the validation record stays in Route 53, so nobody has to remember the renewal.\nA DNS-validated certificate in eu-west-1 would also renew automatically, but a CloudFront distribution cannot use an ACM certificate from that Region. An imported certificate works with CloudFront if it is in the right Region, but ACM does not renew imported certificates, so the manual work remains. The default CloudFront certificate covers the cloudfront.net domain name of the distribution, and browsers would show a warning for shop.example.com.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.3",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "AWS Certificate Manager (ACM)",
+      "Amazon CloudFront"
+    ]
+  },
+  {
+    "id": "saa-d1-024",
+    "question": "An application encrypts customer records on the client side with the AWS Encryption SDK and an AWS KMS key in us-east-1. The encrypted records are replicated to us-west-2 for disaster recovery. If us-east-1 is unavailable, the application in us-west-2 must be able to decrypt the records without encrypting them again. Which solution meets these requirements?",
+    "options": {
+      "A": "Create a separate single-Region KMS key in us-west-2 with the same alias as the key in us-east-1.",
+      "B": "Encrypt the records with a multi-Region KMS key and create a replica of that key in us-west-2.",
+      "C": "Turn on automatic rotation for the KMS key so that its key material is copied to us-west-2.",
+      "D": "Add the application role from us-west-2 to the key policy of the KMS key in us-east-1."
+    },
+    "answer": "B",
+    "explanation": "Related multi-Region keys have the same key ID and key material in different Regions. Data that is encrypted with the primary key in us-east-1 can be decrypted with the replica key in us-west-2, with no call to us-east-1 and no need to encrypt it again.\nA separate single-Region key has its own key material, and giving it the same alias does not make it able to decrypt data that was encrypted with the other key. Automatic rotation creates new key material for a key over time, but it does not copy a single-Region key to another Region. Adding the role to the key policy in us-east-1 gives it permission, but every decrypt request would still depend on AWS KMS in the Region that is unavailable.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.3",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "AWS Key Management Service (AWS KMS)"
+    ]
+  },
+  {
+    "id": "saa-d1-025",
+    "question": "A healthcare company has collected files from several business units in hundreds of Amazon S3 buckets. Before setting retention rules, the compliance team must find out which buckets contain personal data such as names and ID numbers. The team wants a managed solution that keeps checking new data. Which service should a solutions architect recommend?",
+    "options": {
+      "A": "Amazon Inspector, to scan the buckets for vulnerabilities on a schedule.",
+      "B": "Amazon GuardDuty, to analyze access patterns to the buckets.",
+      "C": "AWS Config, to evaluate the configuration of each bucket against managed rules.",
+      "D": "Amazon Macie, to run automated sensitive data discovery on the buckets."
+    },
+    "answer": "D",
+    "explanation": "Amazon Macie uses machine learning and pattern matching to find sensitive data in Amazon S3, including personal data such as names and identification numbers. Automated sensitive data discovery keeps sampling the buckets and reports where such data is likely to be, so the compliance team can set retention rules based on what each bucket holds.\nAmazon Inspector looks for software vulnerabilities and unintended network exposure in workloads such as Amazon EC2 instances, container images, and AWS Lambda functions, and it does not classify files in Amazon S3. Amazon GuardDuty detects suspicious activity, such as unusual access to a bucket, but it does not report which files hold personal data. AWS Config checks settings such as encryption or public access on a bucket, and it does not read the contents of the objects.",
+    "isMultiAnswer": false,
+    "taskStatement": "1.3",
+    "lastVerified": "2026-12-28",
+    "services": [
+      "Amazon Macie",
+      "Amazon S3"
+    ]
   }
 ]

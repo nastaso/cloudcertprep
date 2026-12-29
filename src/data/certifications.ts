@@ -388,7 +388,7 @@ export const CERTIFICATIONS: Record<string, Certification> = {
     examTimeSeconds: 130 * 60,
     passingScore: 720,
     domains: [
-      { id: 1, name: 'Design Secure Architectures', questionCount: 5, examProportion: 0.30 },
+      { id: 1, name: 'Design Secure Architectures', questionCount: 25, examProportion: 0.30 },
       { id: 2, name: 'Design Resilient Architectures', questionCount: 5, examProportion: 0.26 },
       { id: 3, name: 'Design High-Performing Architectures', questionCount: 5, examProportion: 0.24 },
       { id: 4, name: 'Design Cost-Optimized Architectures', questionCount: 5, examProportion: 0.20 },
